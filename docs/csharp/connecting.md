@@ -338,7 +338,7 @@ static void TwoServers(ClientOptions cosmianOptions, ClientOptions otherOptions,
     using var other = Client.Connect(otherOptions);          // no profile: standard KMIP
     foreach (var client in new[] { cosmian, other })
     {
-        client.Create(request);                              // each as its server needs
+        client.Send(request);                              // each as its server needs
     }
     // One request with its mask written as its number, whatever the connection says.
     other.Send(request, new Call().WithMaskNames(MaskNames.Number));
@@ -414,7 +414,7 @@ With a `QueryResponse` already in hand, `Profile.Identify(answer)` runs the same
 matching locally, reading only `VendorIdentification` and `ServerInformation`:
 
 ```csharp
-QueryResponse answer = await pool.QueryAsync(
+QueryResponse answer = await pool.SendAsync(
     new QueryRequest().WithQueryFunctions([QueryFunction.QueryServerInformation]));
 DetectedProfile detected = Profile.Identify(answer);
 Console.WriteLine(detected);
@@ -486,7 +486,7 @@ A credential the program gets later, such as the ticket of a *Login*, is added
 to a connected client:
 
 ```csharp
-Item ticket = client.Login(new LoginRequest()).Ticket!;
+Item ticket = client.Send(new LoginRequest()).Ticket!;
 var cred = Item.Structure(Tag.Credential,
     Item.Enumeration(Tag.CredentialType, CredentialType.Ticket),
     Item.Structure(Tag.CredentialValue, ticket));
@@ -523,7 +523,7 @@ gives `"2.0"`, `"2.1"`, or `"3.0"`). Every version the server advertises —
 including older ones like 1.4 — can be read from `DiscoverVersions`:
 
 ```csharp
-var versions = client.DiscoverVersions(new DiscoverVersionsRequest()).ProtocolVersions;
+var versions = client.Send(new DiscoverVersionsRequest()).ProtocolVersions;
 foreach (Item v in versions ?? [])
 {
     Console.WriteLine(v.ProtocolVersionValue());
@@ -537,7 +537,7 @@ version is refused locally before sending, with a `KmipLibraryException` where
 ## What the server supports
 
 ```csharp
-QueryResponse answer = client.Query(new QueryRequest()
+QueryResponse answer = client.Send(new QueryRequest()
     .WithQueryFunctions([QueryFunction.QueryOperations, QueryFunction.QueryObjects]));
 foreach (uint op in answer.Operations ?? [])
 {

@@ -20,21 +20,21 @@ public sealed class Setting
     public static readonly Setting Constraints = new("constraints", Tag.Constraint,
         client =>
         {
-            GetConstraintsResponse answer = client.GetConstraints(new GetConstraintsRequest());
+            GetConstraintsResponse answer = client.Send(new GetConstraintsRequest());
             return Whole(answer.Constraints, answer);
         },
         (client, had) =>
         {
             try
             {
-                client.SetConstraints(new SetConstraintsRequest().WithConstraints(had));
+                client.Send(new SetConstraintsRequest().WithConstraints(had));
             }
             catch (KmipException) when (had is null)
             {
                 // None are taken away as the test cases TC-MD-22 to 24 do (no Constraints)
                 // and, if a server refuses that, with an empty Constraints (2.1 Table 325
                 // has the field REQUIRED).
-                client.SetConstraints(new SetConstraintsRequest().WithConstraints(Item.Structure(Tag.Constraints)));
+                client.Send(new SetConstraintsRequest().WithConstraints(Item.Structure(Tag.Constraints)));
             }
         });
 
@@ -42,11 +42,11 @@ public sealed class Setting
     public static readonly Setting Defaults = new("defaults", Tag.ObjectDefaults,
         client =>
         {
-            QueryResponse answer = client.Query(
+            QueryResponse answer = client.Send(
                 new QueryRequest().WithQueryFunctions([QueryFunction.QueryDefaultsInformation]));
             return Whole(answer.DefaultsInformation, answer);
         },
-        (client, had) => client.SetDefaults(new SetDefaultsRequest().WithDefaultsInformation(had)));
+        (client, had) => client.Send(new SetDefaultsRequest().WithDefaultsInformation(had)));
 
     private readonly uint _each;
     private readonly Func<Client, Item?> _read;

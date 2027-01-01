@@ -16,6 +16,8 @@ import (
 // Connection is how a store reaches a KMS or a central server: Options, or
 // the fields before it, which are those of TTLV over mutual TLS.
 type Connection struct {
+	_ struct{}
+
 	// Host is the server. Port is its port; 0: 5696.
 	Host string
 	Port uint16
@@ -348,6 +350,8 @@ const (
 
 // StoreOptions is how a store reads; the zero value of each field is its default.
 type StoreOptions struct {
+	_ struct{}
+
 	// Every is how often it reads, on a goroutine of its own (at least
 	// 10 ms); 0: never, the program calls Refresh. A central source is
 	// pushed to.
@@ -398,6 +402,8 @@ const (
 
 // Change is what happened to the policy Policy of a store, and why.
 type Change struct {
+	_ struct{}
+
 	// Policy is its name; empty for a file of the folder that does not say it.
 	Policy  string
 	Kind    ChangeKind
@@ -407,6 +413,8 @@ type Change struct {
 // Stored is a policy of a store, and the fingerprint of the text it was
 // read from.
 type Stored struct {
+	_ struct{}
+
 	Policy      *Policy
 	Fingerprint string
 }

@@ -319,10 +319,7 @@ pub fn watch(certificates: &Certificates, how: How) -> Watched {
     let acceptor = acceptor.build();
     let state = Shared::new(&[Version::V2_1, Version::V2_0]);
     state.0.lock().unwrap().sends_unreadable_attribute = how == How::UnreadableAttribute;
-    let policy = ManagedObject::OpaqueObject(OpaqueObject {
-        opaque_data_type: 0x8000_0001,
-        opaque_data_value: TEXT.to_vec().into(),
-    });
+    let policy = ManagedObject::OpaqueObject(OpaqueObject::new(0x8000_0001_u32, TEXT.to_vec()));
     Client::over(state.clone(), Version::V2_1)
         .register(policy)
         .name(POLICY)

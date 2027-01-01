@@ -64,9 +64,9 @@ class TelemetryTest {
             AutoCloseable observed = telemetry.observePool("kms", pool);
             try (Client client = pool.acquire()) {
                 assertEquals(1, pool.inUse());
-                client.discoverVersions(new DiscoverVersionsRequest());
+                client.send(new DiscoverVersionsRequest());
                 assertThrows(KmipException.class,
-                    () -> client.get(new GetRequest().uniqueIdentifier("no-such-object")));
+                    () -> client.send(new GetRequest().uniqueIdentifier("no-such-object")));
                 Collection<MetricData> metrics = reader.collectAllMetrics();
                 assertEquals(Kmip.libraryVersion(),
                     metrics.iterator().next().getInstrumentationScopeInfo().getVersion());
@@ -226,7 +226,7 @@ class TelemetryTest {
             on.taken();
             Span span = on.span("task");
             try (Scope current = span.makeCurrent()) {
-                client.query(QUERY);
+                client.send(QUERY);
                 Batch batch = client.batch();
                 batch.add(QUERY);
                 batch.send();
@@ -250,15 +250,15 @@ class TelemetryTest {
             try (AsyncPool pool = AsyncPool.open(TestServer.get().options().trace(on.telemetry), 2)) {
                 for (Span span : List.of(first, second)) {
                     try (Scope current = span.makeCurrent()) {
-                        asked.add(pool.query(QUERY));
+                        asked.add(pool.send(QUERY));
                         asked.add(pool.sendRaw(QUERY));
                         Batch batch = pool.batch();
                         batch.add(QUERY);
                         asked.add(batch.sendAsync());
                         // A request made where another is answered is of the same.
-                        asked.add(pool.query(QUERY).thenCompose(answer -> {
+                        asked.add(pool.send(QUERY).thenCompose(answer -> {
                             chained.add(Span.current().getSpanContext().getSpanId());
-                            return pool.query(QUERY);
+                            return pool.send(QUERY);
                         }));
                     }
                 }
@@ -305,7 +305,7 @@ class TelemetryTest {
                 }));
                 CompletableFuture<QueryResponse> underWay;
                 try (Scope current = span.makeCurrent()) {
-                    underWay = pool.query(QUERY);
+                    underWay = pool.send(QUERY);
                 }
                 assertTrue(transport.asked.await(30, TimeUnit.SECONDS));
                 assertTrue(underWay.cancel(true));
@@ -393,7 +393,7 @@ class TelemetryTest {
                 return context;
             }));
             List<CompletableFuture<QueryResponse>> ended = new ArrayList<>();
-            ended.add(pool.query(QUERY));
+            ended.add(pool.send(QUERY));
             ended.get(0).get(30, TimeUnit.SECONDS);
             ended.add(pool.send((QueryRequest) null));
             assertTrue(ended.get(1).isCompletedExceptionally());
@@ -411,16 +411,16 @@ class TelemetryTest {
     void whatIsCurrentIsOnlyAskedForATraceAndItsFailuresStopNothing() throws Exception {
         Asked asked = new Asked();
         try (AsyncPool pool = AsyncPool.open(TestServer.get().options(), 1)) {
-            pool.query(QUERY).get(30, TimeUnit.SECONDS);
+            pool.send(QUERY).get(30, TimeUnit.SECONDS);
             assertEquals(0, asked.current.get());
             pool.setTrace(asked);
-            pool.query(QUERY).get(30, TimeUnit.SECONDS);
+            pool.send(QUERY).get(30, TimeUnit.SECONDS);
             asked.fails = true;
-            pool.query(QUERY).get(30, TimeUnit.SECONDS);
+            pool.send(QUERY).get(30, TimeUnit.SECONDS);
             assertEquals(2, asked.current.get());
             assertEquals(2, asked.calls.get());
             pool.setTrace(null);
-            pool.query(QUERY).get(30, TimeUnit.SECONDS);
+            pool.send(QUERY).get(30, TimeUnit.SECONDS);
             assertEquals(2, asked.current.get());
         }
     }

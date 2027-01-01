@@ -110,10 +110,10 @@ fn example(
 
 /// Keeps `text` on the server as an *Opaque Object* named `name`.
 fn publish(admin: &mut Client, name: &str, text: &str) -> Result<Identifier, Error> {
-    let object = ManagedObject::OpaqueObject(OpaqueObject {
-        opaque_data_type: POLICY_DATA_TYPE,
-        opaque_data_value: text.as_bytes().to_vec().into(),
-    });
+    let object = ManagedObject::OpaqueObject(OpaqueObject::new(
+        POLICY_DATA_TYPE,
+        text.as_bytes().to_vec(),
+    ));
     Ok(admin.register(object).name(name).send()?.unique_identifier)
 }
 

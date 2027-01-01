@@ -122,6 +122,8 @@ func (p *Policy) Recipes() []string { return append([]string(nil), p.recipes...)
 
 // Recipe is what a recipe of a policy says (Policy.Recipe). From 1.3.0 on.
 type Recipe struct {
+	_ struct{}
+
 	// Name is its name in the policy.
 	Name string
 	// Makes is what it makes and the attributes it sets, as the request that

@@ -50,6 +50,8 @@ pub(crate) struct Payload {
     pub(crate) docs: Vec<String>,
     pub(crate) name: String,
     pub(crate) fields: Vec<Field>,
+    /// The fields that its `new` takes; with none it has a `Default`.
+    pub(crate) new: Vec<String>,
 }
 
 /// An operation: its payloads and the module they are declared in.
@@ -308,6 +310,7 @@ pub(crate) fn load(root: &Path) -> Result<Vec<Operation>, String> {
                 docs: payloads[index].docs.clone(),
                 name: payloads[index].name.clone(),
                 fields: payloads[index].fields.iter().map(Field::copy).collect(),
+                new: payloads[index].new.clone(),
             };
             let request = take(request);
             operations.push(Operation {
@@ -651,17 +654,19 @@ fn payloads(source: &str) -> Vec<Payload> {
             inside = rest.ends_with('{');
             found.push(Payload {
                 docs: std::mem::take(&mut docs),
+                new: new_of(source, &name),
                 name,
                 fields: Vec::new(),
             });
         } else if inside && line.starts_with("pub ") && line.ends_with(',') {
             let declaration = &line["pub ".len()..line.len() - 1];
             if let Some(field) = field(declaration, std::mem::take(&mut docs)) {
-                found
-                    .last_mut()
-                    .expect("inside a struct")
-                    .fields
-                    .push(field);
+                let of = found.last_mut().expect("inside a struct");
+                // As `made_of!` of the library does.
+                if declaration.contains(" = Required<") && field.rust_type != "Vec<Attribute>" {
+                    of.new.push(field.name.clone());
+                }
+                of.fields.push(field);
             }
         } else {
             inside &= !line.starts_with('}');
@@ -669,6 +674,91 @@ fn payloads(source: &str) -> Vec<Payload> {
         }
     }
     found
+}
+
+/// What `new` of a structure that is not declared in a table takes: what `made!`
+/// says, or the function itself.
+fn new_of(source: &str, name: &str) -> Vec<String> {
+    let names = |list: &str| -> Vec<String> {
+        let names = list
+            .split(": ")
+            .filter_map(|before| before.split_whitespace().last());
+        let names = names.map(|name| name.trim_start_matches(['(', ',']).to_string());
+        let mut names: Vec<String> = names.collect();
+        names.pop();
+        names
+    };
+    let made = format!("\nmade! {{ {name} {{ ");
+    if let Some((_, after)) = source.split_once(&made) {
+        return names(after.split_once(" } [").map_or("", |(list, _)| list));
+    }
+    let by_hand = source.split_once(&format!("\nimpl {name} {{\n"));
+    let by_hand = by_hand.map_or("", |(_, after)| after);
+    let by_hand = by_hand.split_once("\n}\n").map_or("", |(body, _)| body);
+    let by_hand = by_hand
+        .split_once("pub fn new(")
+        .map_or("", |(_, after)| after);
+    names(by_hand.split_once(") -> ").map_or("", |(list, _)| list))
+}
+
+/// The expression that makes a structure with a value for each of its fields. One
+/// of the library is not a literal outside it; one of `mirror.rs` is.
+pub(crate) fn made(path: &str, payload: &Payload, values: &[(String, String)]) -> String {
+    let mut out = String::new();
+    if path.starts_with("crate::") {
+        let _ = writeln!(out, "{path} {{");
+        for (name, value) in values {
+            let _ = writeln!(out, "{name}: {value},");
+        }
+        out.push('}');
+        return out;
+    }
+    if values.is_empty() {
+        return format!("{path}::default()");
+    }
+    let needed = |name: &String| payload.new.contains(name);
+    out.push_str("{\n");
+    // `new` takes what becomes the type of the field, so that is said here.
+    for (name, value) in values.iter().filter(|(name, _)| needed(name)) {
+        let of = payload.fields.iter().find(|field| field.name == *name);
+        let of = of.map_or("_".into(), |field| from_outside(&field.rust_type));
+        let _ = writeln!(out, "let {name}: {of} = {value};");
+    }
+    let start = match payload.new.is_empty() {
+        true => "default()".to_string(),
+        false => format!("new({})", payload.new.join(", ")),
+    };
+    if values.iter().all(|(name, _)| needed(name)) {
+        let _ = write!(out, "{path}::{start}\n}}");
+        return out;
+    }
+    let _ = writeln!(out, "let mut made = {path}::{start};");
+    for (name, value) in values.iter().filter(|(name, _)| !needed(name)) {
+        let _ = writeln!(out, "made.{name} = {value};");
+    }
+    out.push_str("made\n}");
+    out
+}
+
+/// A type of the library with the path of each name in it.
+fn from_outside(rust_type: &str) -> String {
+    if let Some((generic, inner)) = rust_type.split_once('<') {
+        let inner = inner.strip_suffix('>').unwrap_or(inner);
+        return match generic {
+            "Enumerated" => format!("kmipkit::protocol::Enumerated<kmipkit::spec::{inner}>"),
+            "Secret" => format!("kmipkit::Secret<{}>", from_outside(inner)),
+            _ => format!("{generic}<{}>", from_outside(inner)),
+        };
+    }
+    let module = match rust_type {
+        "Identifier" => "",
+        "Attribute" | "CryptographicParameters" => "attributes::",
+        "KeyBlock" | "ManagedObject" => "objects::",
+        "Ticket" => "credential::",
+        "AttributeReference" | "DerivationParameters" | "Rights" => "operations::",
+        _ => return rust_type.to_string(),
+    };
+    format!("kmipkit::protocol::{module}{rust_type}")
 }
 
 /// `name: Type` or, in a payload table, `name: Type = Layout[Tag]`.
@@ -920,11 +1010,9 @@ fn rust(operations: &[Operation], types: &[Type]) -> Result<String, String> {
         }
         out.push_str(
             "\nuse crate::attributes::kmip_attributes;\n\
-             use crate::convert::{Context, get, kmip_data, kmip_id, put};\n\
+             use crate::convert::{kmip_data, kmip_id, structure};\n\
              use crate::item::kmip_item;\n\
-             use crate::memory::{kmip_bytes, kmip_list, kmip_owner};\n\
-             use crate::operations::Structure;\n\
-             use crate::status::Failure;\n\n",
+             use crate::memory::{kmip_bytes, kmip_list, kmip_owner};\n\n",
         );
         let name = |kind| format!("kmip_{}_{kind}", operation.snake);
         let path = |payload: &Payload| format!("{OPERATIONS}::{}", payload.name);
@@ -978,11 +1066,9 @@ fn rust_types(out: &mut String, types: &[Type]) {
         "/// The structures of KMIP a program builds and reads on their own.\n\
          pub mod types {\nuse std::ffi::c_char;\n\n\
          use crate::attributes::kmip_attributes;\n\
-         use crate::convert::{Context, get, kmip_id, put};\n\
+         use crate::convert::{kmip_id, structure};\n\
          use crate::item::kmip_item;\n\
          use crate::memory::{kmip_bytes, kmip_list, kmip_owner};\n\
-         use crate::operations::Structure;\n\
-         use crate::status::Failure;\n\
          use crate::structures::kmip_cryptographic_parameters;\n\
          use crate::types::Typed;\n\n",
     );
@@ -1071,101 +1157,54 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
         rust_declaration(out, name, payload, &crossings, shape);
     }
 
-    let tag = |field: &Field, crossing: &Crossing| match (&field.tag, crossing.with_tag) {
-        (Some(tag), true) => format!("kmipkit::spec::Tag::{tag}, "),
-        _ => String::new(),
+    let start = if path.starts_with("crate::") {
+        "literal()".to_string()
+    } else {
+        format!("new({})", payload.new.join(", "))
     };
-    let _ = writeln!(
-        out,
-        "// SAFETY: integers, booleans and pointers: all valid when zero.\n\
-         unsafe impl Structure for {name} {{\n\
-         type Rust = {path};\n\n\
-         fn read(&self, context: Context) -> Result<Self::Rust, Failure> {{\n\
-         Ok({path} {{"
-    );
+    let shared = if response { ", response" } else { "" };
+    let _ = writeln!(out, "structure! {{\n    {name} = {path}, {start}{shared};");
     let in_rust = |field: &Field| shape != Shape::Type || field.name != TAG_FIELD;
-    let fields = || {
-        payload
-            .fields
-            .iter()
-            .zip(&crossings)
-            .filter(|(field, _)| in_rust(field))
-    };
-    for (field, crossing) in fields() {
+    let fields = payload.fields.iter().zip(&crossings);
+    for (field, crossing) in fields.filter(|(field, _)| in_rust(field)) {
+        let tagged = |function: &str, tag: Option<&str>| match tag {
+            Some(tag) => format!("{function}[{tag}]"),
+            None => function.to_string(),
+        };
+        let tag = field.tag.as_deref().filter(|_| crossing.with_tag);
+        // One of several tags is said by the structure inside too: it may be
+        // written on its own.
+        let other = other_tag(field).filter(|_| shape == Shape::Type);
+        let written = match (shape, crossing.function) {
+            (Shape::Type, "text") => "whole_text",
+            (Shape::Type, "optional_text") => "optional_whole_text",
+            (Shape::Type, "texts") => "whole_texts",
+            (_, "optional_nested") if other.is_some() => "optional_nested_as",
+            (_, function) => function,
+        };
+        let read = tagged(crossing.function, tag);
+        let written = tagged(written, other.or(tag));
         // The usage of one key of a pair may be that of its purpose, which gives
         // way to one that is said for both.
         let of_key = matches!(
             &*field.name,
             "private_key_attributes" | "public_key_attributes"
         ) && crossing.function == "optional_attributes";
-        let _ = writeln!(
-            out,
-            "{f}: get::{}(&self.{c}, {}context).map_err(|failure| failure.at(\"{f}\"))?,",
-            if of_key {
-                "attributes_of_key"
-            } else {
-                crossing.function
-            },
-            if of_key {
-                "self.common_attributes, ".into()
-            } else {
-                tag(field, crossing)
-            },
-            f = field.name,
-            c = field.c_name()
-        );
+        // `new` takes what becomes the type of the field, so that is said here.
+        let needed = payload.new.contains(&field.name) && !path.starts_with("crate::");
+        let of = match needed {
+            true => format!("{}: ", from_outside(&field.rust_type)),
+            false => String::new(),
+        };
+        let how = match (of_key, read == written, field.c_name() == field.name) {
+            (true, ..) => "of_key".to_string(),
+            (_, true, true) => read,
+            (_, false, true) => format!("{read} / {written}"),
+            (_, _, false) => format!("{read} / {written} as {}", field.c_name()),
+        };
+        let _ = writeln!(out, "    {} ({of}{how}),", field.name);
     }
-    if response {
-        out.push_str(
-            "raw_ttlv: Default::default(),\n\
-             raw_json: Default::default(),\n\
-             raw_xml: Default::default(),\n\
-             extensions: get::items(&self.extensions, context)?,\n\
-             unread_attributes: get::items(&self.unread_attributes, context)?,\n\
-             message_extensions: get::structures(&self.message_extensions, kmipkit::spec::Tag::MessageExtension, context)?,\n",
-        );
-    }
-    out.push_str(
-        "})\n}\n\n\
-         fn write(&mut self, rust: &Self::Rust, owner: &mut kmip_owner, context: Context) \
-         -> Result<(), Failure> {\n",
-    );
-    for (field, crossing) in fields() {
-        // One of several tags is said by the structure inside too: it may be
-        // written on its own.
-        let other = other_tag(field).filter(|_| shape == Shape::Type);
-        let _ = writeln!(
-            out,
-            "self.{c} = put::{}(&rust.{f}, {}owner, context)?;",
-            match (shape, crossing.function) {
-                (Shape::Type, "text") => "whole_text",
-                (Shape::Type, "optional_text") => "optional_whole_text",
-                (Shape::Type, "texts") => "whole_texts",
-                (_, "optional_nested") if other.is_some() => "optional_nested_as",
-                (_, function) => function,
-            },
-            other.map_or_else(
-                || tag(field, crossing),
-                |other| format!("kmipkit::spec::Tag::{other}, ")
-            ),
-            f = field.name,
-            c = field.c_name()
-        );
-    }
-    if response {
-        out.push_str(
-            "self.raw_ttlv = put::raw(&rust.raw_ttlv, owner);\n\
-             self.raw_json = put::raw(&rust.raw_json, owner);\n\
-             self.raw_xml = put::raw(&rust.raw_xml, owner);\n\
-             self.extensions = put::items(&rust.extensions, owner, context)?;\n\
-             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;\n\
-             self.message_extensions = put::structures(&rust.message_extensions, kmipkit::spec::Tag::MessageExtension, owner, context)?;\n",
-        );
-    }
-    // A structure the library fills says how much of it there is, whether
-    // the caller's or one the library lends.
-    out.push_str("self.size = size_of::<Self>();\n");
-    out.push_str("Ok(())\n}\n}\n\n");
+    out.push_str("}\n\n");
 }
 
 fn rust_declaration(

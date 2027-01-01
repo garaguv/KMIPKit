@@ -22,7 +22,7 @@ answer later, to a request sent asynchronously.
 Brings a key back from the archive, and reads it.
 
 ```java
-client.recover(new RecoverRequest().uniqueIdentifier(key));
+client.send(new RecoverRequest().uniqueIdentifier(key));
 byte[] material = client.keyBytes(client.get(key).send().object());
 System.out.println("recovered: " + material.length * 8 + " bits");
 Arrays.fill(material, (byte) 0);
@@ -49,7 +49,7 @@ static void recoverSlowly(Client client, String key) throws InterruptedException
     while (true) {
         Thread.sleep(10_000);
         try {
-            client.poll(new PollRequest().asynchronousCorrelationValue(correlation));
+            client.send(new PollRequest().asynchronousCorrelationValue(correlation));
             return;                               // recovered
         } catch (KmipException still) {
             if (still.kind() != ErrorKind.PENDING) {

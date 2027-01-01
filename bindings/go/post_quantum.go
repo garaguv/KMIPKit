@@ -164,6 +164,8 @@ func (l *Attributes) AddProtection(years int, level ProtectionLevel) *Attributes
 // (GetProtection). Nil is that it does not say it, unless it is in Unread. That it says it is
 // not that it does something with it. From 2.0.0 on.
 type Protection struct {
+	_ struct{}
+
 	// Period is the Protection Period, in seconds. A year of WithProtection has 31,557,600.
 	Period *uint32
 	// Level is the Protection Level.

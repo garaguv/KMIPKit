@@ -15,6 +15,7 @@ use crate::spec::{Enumeration, PutFunction, Tag};
 use crate::ttlv::Ttlv;
 
 /// The request payload of *Put*.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PutRequest {
     /// *Unique Identifier* of the object.
@@ -29,6 +30,8 @@ pub struct PutRequest {
     /// *Attributes* the server sends with the object.
     pub attributes: Option<Vec<Attribute>>,
 }
+
+made! { PutRequest { unique_identifier: Identifier, put_function: Enumerated<PutFunction>, object: ManagedObject, } [replaced_unique_identifier attributes] [] }
 
 operation!(PutRequest, Put, PutResponse);
 

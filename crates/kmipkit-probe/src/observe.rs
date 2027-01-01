@@ -274,10 +274,8 @@ impl Look<'_> {
             if !entry.versions.contains(self.version) || self.session.interrupted() {
                 continue;
             }
-            let request = QueryRequest {
-                query_functions: vec![entry.item.into()],
-                ..QueryRequest::default()
-            };
+            let request =
+                QueryRequest::default().with(|made| made.query_functions = vec![entry.item.into()]);
             let (number, result) = self.send(&format!("Query ({})", entry.name), &request);
             let (verdict, text) = match result {
                 Ok(answer) => {
@@ -312,9 +310,8 @@ impl Look<'_> {
         if self.session.interrupted() {
             return;
         }
-        let query = |function: QueryFunction| QueryRequest {
-            query_functions: vec![function.into()],
-            ..QueryRequest::default()
+        let query = |function: QueryFunction| {
+            QueryRequest::default().with(|made| made.query_functions = vec![function.into()])
         };
         let Place {
             channel, choice, ..
@@ -385,77 +382,54 @@ impl Look<'_> {
         let id = || Some(self.absent.clone().into());
         let data = || Some(b"kmipkit-probe".to_vec().into());
         let bytes = || Some(vec![0; 16]);
-        let sha_256 = CryptographicParameters {
-            hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-            ..CryptographicParameters::default()
-        };
-        let get = GetRequest {
-            unique_identifier: id(),
-            key_format_type: Some(KeyFormatType::Raw.into()),
-            ..GetRequest::default()
-        };
-        let get_attributes = GetAttributesRequest {
-            unique_identifier: id(),
-            attribute_references: vec![AttributeReference::Standard(Tag::State.into())],
-        };
-        let list = GetAttributeListRequest {
-            unique_identifier: id(),
-        };
-        let check = CheckRequest {
-            unique_identifier: id(),
-            usage_limits_count: None,
-            cryptographic_usage_mask: Some(CryptographicUsageMask::ENCRYPT),
-            lease_time: None,
-        };
-        let lease = ObtainLeaseRequest {
-            unique_identifier: id(),
-        };
-        let encrypt = EncryptRequest {
-            unique_identifier: id(),
-            data: data(),
-            ..EncryptRequest::default()
-        };
-        let decrypt = DecryptRequest {
-            unique_identifier: id(),
-            data: data(),
-            iv_counter_nonce: bytes(),
-            ..DecryptRequest::default()
-        };
-        let sign = SignRequest {
-            unique_identifier: id(),
-            data: data(),
-            ..SignRequest::default()
-        };
-        let verify = SignatureVerifyRequest {
-            unique_identifier: id(),
-            data: data(),
-            signature_data: bytes(),
-            ..SignatureVerifyRequest::default()
-        };
-        let mac = MacRequest {
-            unique_identifier: id(),
-            cryptographic_parameters: Some(sha_256.clone()),
-            data: data(),
-            ..MacRequest::default()
-        };
-        let mac_verify = MacVerifyRequest {
-            unique_identifier: id(),
-            cryptographic_parameters: Some(sha_256.clone()),
-            data: data(),
-            mac_data: bytes(),
-            ..MacVerifyRequest::default()
-        };
-        let validate = ValidateRequest {
-            unique_identifiers: id().into_iter().collect(),
-            ..ValidateRequest::default()
-        };
-        let hash = HashRequest {
-            cryptographic_parameters: sha_256,
-            data: data(),
-            correlation_value: None,
-            init_indicator: None,
-            final_indicator: None,
-        };
+        let sha_256 = CryptographicParameters::default()
+            .with(|made| made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into()));
+        let get = GetRequest::default().with(|made| {
+            made.unique_identifier = id();
+            made.key_format_type = Some(KeyFormatType::Raw.into());
+        });
+        let get_attributes = GetAttributesRequest::default().with(|made| {
+            made.unique_identifier = id();
+            made.attribute_references = vec![AttributeReference::Standard(Tag::State.into())];
+        });
+        let list = GetAttributeListRequest::default().with(|made| made.unique_identifier = id());
+        let check = CheckRequest::default().with(|made| {
+            made.unique_identifier = id();
+            made.cryptographic_usage_mask = Some(CryptographicUsageMask::ENCRYPT);
+        });
+        let lease = ObtainLeaseRequest::default().with(|made| made.unique_identifier = id());
+        let encrypt = EncryptRequest::default().with(|made| {
+            made.unique_identifier = id();
+            made.data = data();
+        });
+        let decrypt = DecryptRequest::default().with(|made| {
+            made.unique_identifier = id();
+            made.data = data();
+            made.iv_counter_nonce = bytes();
+        });
+        let sign = SignRequest::default().with(|made| {
+            made.unique_identifier = id();
+            made.data = data();
+        });
+        let verify = SignatureVerifyRequest::default().with(|made| {
+            made.unique_identifier = id();
+            made.data = data();
+            made.signature_data = bytes();
+        });
+        let mac = MacRequest::default().with(|made| {
+            made.unique_identifier = id();
+            made.cryptographic_parameters = Some(sha_256.clone());
+            made.data = data();
+        });
+        let mac_verify = MacVerifyRequest::default().with(|made| {
+            made.unique_identifier = id();
+            made.cryptographic_parameters = Some(sha_256.clone());
+            made.data = data();
+            made.mac_data = bytes();
+        });
+        let validate = ValidateRequest::default()
+            .with(|made| made.unique_identifiers = id().into_iter().collect());
+        let hash = HashRequest::new(sha_256).with(|made| made.data = data());
         self.one(claimed, Operation::Get, &get, true);
         match self.get_absent.take() {
             Some((number, answer)) => {
@@ -475,7 +449,7 @@ impl Look<'_> {
         // It may answer that a certificate it does not find is not valid.
         self.one(claimed, Operation::Validate, &validate, false);
         self.one(claimed, Operation::Hash, &hash, false);
-        let random = RngRetrieveRequest { data_length: 16 };
+        let random = RngRetrieveRequest::new(16);
         self.one(claimed, Operation::RngRetrieve, &random, false);
         self.one(claimed, Operation::Ping, &PingRequest::default(), false);
         let constraints = GetConstraintsRequest::default();

@@ -1643,8 +1643,8 @@ mod tests {
         let text = |text: *const c_char| unsafe { std::ffi::CStr::from_ptr(text) }.to_owned();
         let offered = fields(Error::NoCommonVersion {
             server: vec![
-                kmipkit::protocol::operations::ProtocolVersion { major: 1, minor: 4 },
-                kmipkit::protocol::operations::ProtocolVersion { major: 1, minor: 2 },
+                kmipkit::protocol::operations::ProtocolVersion::new(1, 4),
+                kmipkit::protocol::operations::ProtocolVersion::new(1, 2),
             ],
         });
         assert_eq!(offered.c.server_versions.count, 2);

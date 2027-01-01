@@ -21,7 +21,7 @@ where it takes the place of the *Object Group* attribute of 2.0 and 2.1.
 A group with a name.
 
 ```java
-Id team = client.createGroup(new CreateGroupRequest()
+Id team = client.send(new CreateGroupRequest()
     .attributes(new Attributes().addName("payments"))).uniqueIdentifier();
 System.out.println("group " + team.text());
 ```

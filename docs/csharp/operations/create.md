@@ -51,7 +51,7 @@ request, with each attribute written by hand.
 
 ```csharp
 DateTimeOffset now = DateTimeOffset.UtcNow;
-CreateResponse made = client.Create(new CreateRequest()
+CreateResponse made = client.Send(new CreateRequest()
     .WithObjectType(ObjectType.SymmetricKey)
     .WithAttributes(new Attributes()
         .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Aes)

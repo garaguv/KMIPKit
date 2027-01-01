@@ -312,7 +312,7 @@ public static class Transfers
     {
         try
         {
-            IReadOnlyList<uint>? does = client.Query(
+            IReadOnlyList<uint>? does = client.Send(
                 new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations])).Operations;
             return does is not null && does.Contains(Operation.Encrypt) && does.Contains(Operation.Decrypt);
         }
@@ -545,12 +545,12 @@ public static class Transfers
             .AddItem(Kit.Mode(CryptographicAlgorithm.Aes, BlockCipherMode.AESKeyWrapPadding, 0));
         string here = Kit.Register(s, wrapping, Said());
         Kit.Activate(s, here);
-        string there = Kit.TextOf(ClientChecks.Named("Register in --to-host", () => client.Register(
+        string there = Kit.TextOf(ClientChecks.Named("Register in --to-host", () => client.Send(
             new RegisterRequest().WithObjectType(ObjectType.SymmetricKey).WithAttributes(Said().AddName(s.Name()))
                 .WithObject(wrapping))).UniqueIdentifier)!;
         made.Add(there);
         ClientChecks.Named("Activate in --to-host",
-            () => client.Activate(new ActivateRequest().WithUniqueIdentifier(there)));
+            () => client.Send(new ActivateRequest().WithUniqueIdentifier(there)));
 
         string key = Kit.ActiveAes(s, 256, Kit.CipherUsage);
         using var folder = new Folder(s);
@@ -568,7 +568,7 @@ public static class Transfers
     private static byte[] BytesThere(Client client, string id)
     {
         Item? got = ClientChecks.Named("Get in --to-host",
-            () => client.Get(new GetRequest().WithUniqueIdentifier(id))).Object;
+            () => client.Send(new GetRequest().WithUniqueIdentifier(id))).Object;
         return Kit.KeyBlock(got) is Item block && block.Child(Tag.KeyWrappingData) is null
             ? Kit.BlockBytes(block)
             : throw Fail.Wrong($"Get in --to-host returned {Kit.Describe(got)}");

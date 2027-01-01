@@ -21,7 +21,7 @@ new in KMIP 2.1; in 2.0, *Query* or *Discover Versions* do as well.
 Checks that the server answers.
 
 ```csharp
-client.Ping(new PingRequest());
+client.Send(new PingRequest());
 Console.WriteLine("the server answers");
 ```
 

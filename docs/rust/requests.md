@@ -42,10 +42,7 @@ let request = client.get(&key).into_request();
 
 // The same request written whole: every field is public, and `Default`
 // leaves the optional ones out.
-let written = GetRequest {
-    unique_identifier: Some(Identifier::from("backups-2026")),
-    ..Default::default()
-};
+let written = GetRequest::default().with(|made| made.unique_identifier = Some(Identifier::from("backups-2026")));
 let got = client.send(&written)?;
 ```
 
@@ -53,6 +50,9 @@ Both ways build the same request, and send the same message. A request
 built by hand is checked as a call is, before anything is sent: a field or
 value the connection's KMIP version does not have is refused with kind
 `InvalidRequest` ([versioning](../versioning.md)).
+
+In `OpaqueObject::new` and `Pkcs11Request::new` a number written alone says
+its type, as the field may be any `u32`: `Pkcs11Request::new(1_u32)`.
 
 ## Identifiers
 

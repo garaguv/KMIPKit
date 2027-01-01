@@ -90,21 +90,21 @@ class ServeTest {
     static void sendAsServer(Client server, Received received) {
         PutRequest put = new PutRequest().uniqueIdentifier("pushed-key").putFunction(PutFunction.NEW)
             .object(symmetricKey());
-        server.put(put);
+        server.send(put);
         assertEquals(1, received.puts.get());
         assertEquals("pushed-key", received.putId.get());
         assertEquals(Tag.SYMMETRIC_KEY, received.putObjectTag.get());
 
         KmipException refused = assertThrows(KmipException.class,
-            () -> server.put(put.uniqueIdentifier("refuse-me")));
+            () -> server.send(put.uniqueIdentifier("refuse-me")));
         assertEquals(ResultReason.PERMISSION_DENIED, refused.resultReason());
         assertEquals("not this one", refused.resultMessage());
 
-        server.notify(new NotifyRequest().uniqueIdentifier("changed-key")
+        server.send(new NotifyRequest().uniqueIdentifier("changed-key")
             .attributes(new Attributes().addEnumeration(Tag.STATE, State.ACTIVE)));
         assertEquals(1, received.notifications.get());
 
-        QueryResponse answer = server.query(new QueryRequest()
+        QueryResponse answer = server.send(new QueryRequest()
             .queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION)));
         assertEquals("java", answer.vendorIdentification());
         assertEquals(1, received.queries.get());
@@ -146,7 +146,7 @@ class ServeTest {
             throw new java.io.IOException("the tunnel is down");
         }, KmipVersion.V2_1)) {
             KmipException failure = assertThrows(KmipException.class,
-                () -> broken.get(new GetRequest().uniqueIdentifier("x")));
+                () -> broken.send(new GetRequest().uniqueIdentifier("x")));
             assertTrue(failure.getMessage().contains("the tunnel is down"), failure.getMessage());
         }
     }
@@ -157,11 +157,11 @@ class ServeTest {
             throw new IllegalStateException("a bug");
         });
         try (Client server = Client.over(request -> Kmip.respond(handler, request).reply(), KmipVersion.V2_1)) {
-            KmipException refused = assertThrows(KmipException.class, () -> server.put(new PutRequest()
+            KmipException refused = assertThrows(KmipException.class, () -> server.send(new PutRequest()
                 .uniqueIdentifier("k").putFunction(PutFunction.NEW).object(symmetricKey())));
             assertEquals(ResultReason.GENERAL_FAILURE, refused.resultReason());
             // Without a function, a Notify is refused as not supported.
-            KmipException unsupported = assertThrows(KmipException.class, () -> server.notify(
+            KmipException unsupported = assertThrows(KmipException.class, () -> server.send(
                 new NotifyRequest().uniqueIdentifier("k")
                     .attributes(new Attributes().addEnumeration(Tag.STATE, State.ACTIVE))));
             assertEquals(ResultReason.OPERATION_NOT_SUPPORTED, unsupported.resultReason());
@@ -339,7 +339,7 @@ class ServeTest {
                 Client client = connected(test, listener, relay.port(), accepted);
                 try (Connection connection = accepted.get()) {
                     relay.trickle(honest ? 1 : 100);
-                    CompletableFuture<Void> sending = CompletableFuture.runAsync(() -> client.notify(notify));
+                    CompletableFuture<Void> sending = CompletableFuture.runAsync(() -> client.send(notify));
                     if (honest) {
                         CompletableFuture<ServeEnd> serving = CompletableFuture.supplyAsync(
                             () -> connection.serve(received.handler()));
@@ -377,7 +377,7 @@ class ServeTest {
             CompletableFuture<KmipException> serving = CompletableFuture.supplyAsync(
                 () -> assertThrows(KmipException.class, () -> connection.serve(new Received().handler())));
             // Answered: it serves, and waits for the next one.
-            client.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
+            client.send(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
             // Without waiting for what it is doing.
             assertFalse(connection.isClosed());
             long closing = System.nanoTime();
@@ -410,8 +410,8 @@ class ServeTest {
                 return answered;
             });
             QueryRequest query = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION));
-            assertEquals("java", client.query(query).vendorIdentification());
-            assertEquals("java", client.query(query).vendorIdentification());
+            assertEquals("java", client.send(query).vendorIdentification());
+            assertEquals("java", client.send(query).vendorIdentification());
             client.close();
             assertEquals(2, answering.get(30, TimeUnit.SECONDS));
             assertEquals(null, connection.receive());
@@ -668,7 +668,7 @@ class ServeTest {
                     connection.close();
                     assertTrue(connection.isClosed());
                 }))));
-            assertThrows(KmipException.class, () -> client.query(new QueryRequest()
+            assertThrows(KmipException.class, () -> client.send(new QueryRequest()
                 .queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS))));
             assertTrue(serving.get(30, TimeUnit.SECONDS).closedHere());
             assertThrows(IllegalStateException.class, connection::receive);
@@ -700,7 +700,7 @@ class ServeTest {
         };
         QueryRequest query = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION));
         try (Client client = Client.over(keeping, KmipVersion.V2_1)) {
-            client.query(query);
+            client.send(query);
             assertTrue(!sent.get().contains("order-1234"));
             client.send(query, new Call().clientCorrelationValue("order-1234"));
             assertTrue(sent.get().contains("order-1234"));

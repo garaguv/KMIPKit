@@ -970,10 +970,7 @@ fn symmetric_encryption(s: &mut Session) {
             let seal =
                 |iv| local::ok(local::seal(Cipher::aes_256_gcm(), &material, iv, &[], &plaintext));
             let encrypt = |s: &mut Session, iv: &[u8], tag_length| {
-                let parameters = CryptographicParameters {
-                    tag_length,
-                    ..kit::mode(A::Aes, M::Gcm, None)
-                };
+                let parameters = (kit::mode(A::Aes, M::Gcm, None)).with(|made| made.tag_length = tag_length);
                 s.go("Encrypt", |c| {
                     c.encrypt(&id, plaintext.clone())
                         .parameters(parameters)
@@ -1238,11 +1235,10 @@ fn oaep(hash: HashingAlgorithm) -> CryptographicParameters {
 
 /// The same parameters with nothing of the mask.
 fn maskless(parameters: CryptographicParameters) -> CryptographicParameters {
-    CryptographicParameters {
-        mask_generator: None,
-        mask_generator_hashing_algorithm: None,
-        ..parameters
-    }
+    parameters.with(|made| {
+        made.mask_generator = None;
+        made.mask_generator_hashing_algorithm = None;
+    })
 }
 
 /// A check whose request leaves out the *Mask Generator Hashing Algorithm*,
@@ -1623,9 +1619,9 @@ const JWS_SIGNING_INPUT: &[u8] = b"eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ";
 fn signatures(s: &mut Session) {
     use DigitalSignatureAlgorithm as D;
     use HashingAlgorithm as H;
-    let by_algorithm = |algorithm: D| CryptographicParameters {
-        digital_signature_algorithm: Some(algorithm.into()),
-        ..CryptographicParameters::default()
+    let by_algorithm = |algorithm: D| {
+        CryptographicParameters::default()
+            .with(|made| made.digital_signature_algorithm = Some(algorithm.into()))
     };
     let rsa = |padding: PaddingMethod, hash: H| {
         kit::padded(CryptographicAlgorithm::Rsa, Some(padding), Some(hash))
@@ -1642,12 +1638,11 @@ fn signatures(s: &mut Session) {
         (
             "RSASSA-PSS, SHA-256",
             "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm",
-            CryptographicParameters {
-                padding_method: None,
-                cryptographic_algorithm: None,
-                digital_signature_algorithm: Some(D::RsassaPss.into()),
-                ..rsa(PaddingMethod::Pss, H::Sha256)
-            },
+            (rsa(PaddingMethod::Pss, H::Sha256)).with(|made| {
+                made.padding_method = None;
+                made.cryptographic_algorithm = None;
+                made.digital_signature_algorithm = Some(D::RsassaPss.into());
+            }),
             H::Sha256,
             RsaScheme::Pss,
         ),
@@ -1968,10 +1963,7 @@ fn signatures(s: &mut Session) {
         "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL over the message; Signature Verify (Digested Data)",
         |s| {
             let (private, public) = register_rsa(s)?;
-            let parameters = CryptographicParameters {
-                digital_signature_algorithm: Some(D::Sha256WithRsaEncryption.into()),
-                ..rsa(PaddingMethod::Pkcs1V1_5, H::Sha256)
-            };
+            let parameters = (rsa(PaddingMethod::Pkcs1V1_5, H::Sha256)).with(|made| made.digital_signature_algorithm = Some(D::Sha256WithRsaEncryption.into()));
             digested(s, &private, &public, local::rsa(), &parameters, Some(RsaScheme::Pkcs1))
         },
     );
@@ -2282,10 +2274,10 @@ fn macs(s: &mut Session) {
             ("no Cryptographic Parameters: the key's algorithm", None),
             (
                 "Hashing Algorithm in the parameters",
-                Some(CryptographicParameters {
-                    hashing_algorithm: Some(hash.into()),
-                    ..CryptographicParameters::default()
-                }),
+                Some(
+                    CryptographicParameters::default()
+                        .with(|made| made.hashing_algorithm = Some(hash.into())),
+                ),
             ),
         ];
         for (variant, parameters) in variants {
@@ -2495,10 +2487,8 @@ fn hashes(s: &mut Session) {
             "Hash (the Hashing Algorithm, 43 bytes of data); compare with OpenSSL",
             |s| {
                 let data = b"The quick brown fox jumps over the lazy dog".to_vec();
-                let parameters = CryptographicParameters {
-                    hashing_algorithm: Some(algorithm.into()),
-                    ..CryptographicParameters::default()
-                };
+                let parameters = CryptographicParameters::default()
+                    .with(|made| made.hashing_algorithm = Some(algorithm.into()));
                 let hashed = s.go("Hash", |c| c.hash(parameters, data.clone()))?;
                 let digest = hashed.data.ok_or_else(|| Fail::wrong("no Data"))?.to_vec();
                 match local::hashed(algorithm, &data) {
@@ -2543,10 +2533,7 @@ fn derive(
 }
 
 fn hashing(hash: HashingAlgorithm) -> Option<CryptographicParameters> {
-    Some(CryptographicParameters {
-        hashing_algorithm: Some(hash.into()),
-        ..CryptographicParameters::default()
-    })
+    Some(CryptographicParameters::default().with(|made| made.hashing_algorithm = Some(hash.into())))
 }
 
 /// A 256-bit AES key the check knows, allowed to derive keys.
@@ -2602,13 +2589,11 @@ fn derivations(s: &mut Session) {
                 let password = b"correct horse battery staple".to_vec();
                 let base = register_password(s, &password)?;
                 let salt = kit::bytes(70, 16);
-                let parameters = DerivationParameters {
-                    cryptographic_parameters: hashing(hash),
-                    initialization_vector: None,
-                    derivation_data: Vec::new(),
-                    salt: Some(salt.clone()),
-                    iteration_count: Some(1000),
-                };
+                let parameters = DerivationParameters::default().with(|made| {
+                    made.cryptographic_parameters = hashing(hash);
+                    made.salt = Some(salt.clone());
+                    made.iteration_count = Some(1000);
+                });
                 let key = derive(s, &base, DerivationMethod::Pbkdf2, parameters, 256)?;
                 let expected = local::pbkdf2(hash, &password, &salt, 1000, 32);
                 ensure(Some(&key) == expected.as_ref(), || {
@@ -2654,13 +2639,11 @@ fn derivations(s: &mut Session) {
                 let base = derivation_base(s, &material)?;
                 let salt = kit::bytes(72, 16);
                 let info = b"kmipkit-interop".to_vec();
-                let parameters = DerivationParameters {
-                    cryptographic_parameters: hashing(hash),
-                    initialization_vector: None,
-                    derivation_data: vec![info.clone().into()],
-                    salt: Some(salt.clone()),
-                    iteration_count: None,
-                };
+                let parameters = DerivationParameters::default().with(|made| {
+                    made.cryptographic_parameters = hashing(hash);
+                    made.derivation_data = vec![info.clone().into()];
+                    made.salt = Some(salt.clone());
+                });
                 let key = derive(s, &base, DerivationMethod::Hkdf, parameters, 256)?;
                 let expected = local::ok(local::hkdf(hash, &material, &salt, &info, 32))?;
                 ensure(key == expected, || {
@@ -2699,13 +2682,7 @@ fn derivations(s: &mut Session) {
         |s| {
             let material = kit::bytes(73, 32);
             let base = derivation_base(s, &material)?;
-            let parameters = DerivationParameters {
-                cryptographic_parameters: hashing(H::Sha256),
-                initialization_vector: None,
-                derivation_data: Vec::new(),
-                salt: None,
-                iteration_count: None,
-            };
+            let parameters = DerivationParameters::default().with(|made| made.cryptographic_parameters = hashing(H::Sha256));
             let key = derive(s, &base, DerivationMethod::Hash, parameters, 128)?;
             let expected = local::hashed(H::Sha256, &material).expect("SHA-256");
             ensure(key == expected[..16], || {
@@ -2744,13 +2721,10 @@ fn derivations(s: &mut Session) {
             let material = kit::bytes(74, 32);
             let base = derivation_base(s, &material)?;
             let data = b"kmipkit-interop".to_vec();
-            let parameters = DerivationParameters {
-                cryptographic_parameters: hashing(H::Sha256),
-                initialization_vector: None,
-                derivation_data: vec![data.clone().into()],
-                salt: None,
-                iteration_count: None,
-            };
+            let parameters = DerivationParameters::default().with(|made| {
+                made.cryptographic_parameters = hashing(H::Sha256);
+                made.derivation_data = vec![data.clone().into()];
+            });
             let key = derive(s, &base, DerivationMethod::Hmac, parameters, 128)?;
             let expected = local::hmac(H::Sha256, &material, &data).expect("HMAC-SHA256");
             ensure(key == expected[..16], || {
@@ -2809,13 +2783,7 @@ fn derivations(s: &mut Session) {
             let (private_a, public_a) = pair(s)?;
             let (private_b, public_b) = pair(s)?;
             let agree = |s: &mut Session, private: &Identifier, public: &Identifier| {
-                let parameters = DerivationParameters {
-                    cryptographic_parameters: None,
-                    initialization_vector: None,
-                    derivation_data: Vec::new(),
-                    salt: None,
-                    iteration_count: None,
-                };
+                let parameters = DerivationParameters::default();
                 let derived = s.go("Derive Key", |c| {
                     c.derive_key(
                         ObjectType::SecretData,
@@ -2831,13 +2799,11 @@ fn derivations(s: &mut Session) {
                 kit::activate(s, &derived.unique_identifier)?;
                 // The server does not let the shared secret out (Not
                 // Extractable), so a key derived from it is compared.
-                let parameters = DerivationParameters {
-                    cryptographic_parameters: hashing(H::Sha256),
-                    initialization_vector: None,
-                    derivation_data: vec![b"kmipkit-interop".to_vec().into()],
-                    salt: Some(kit::bytes(78, 16)),
-                    iteration_count: None,
-                };
+                let parameters = DerivationParameters::default().with(|made| {
+                    made.cryptographic_parameters = hashing(H::Sha256);
+                    made.derivation_data = vec![b"kmipkit-interop".to_vec().into()];
+                    made.salt = Some(kit::bytes(78, 16));
+                });
                 derive(
                     s,
                     &derived.unique_identifier,
@@ -2926,29 +2892,29 @@ fn derivations(s: &mut Session) {
                 let base = derivation_base(s, &material)?;
                 let (iv, data) = (kit::bytes(76, 16), kit::bytes(77, 16));
                 if aws {
-                    let parameters = |region: &str| DerivationParameters {
-                        cryptographic_parameters: hashing(H::Sha256),
-                        initialization_vector: None,
-                        derivation_data: ["20150830", region, "iam"]
-                            .map(|part| part.as_bytes().to_vec().into())
-                            .into(),
-                        salt: None,
-                        iteration_count: None,
+                    let parameters = |region: &str| {
+                        DerivationParameters::default().with(|made| {
+                            made.cryptographic_parameters = hashing(H::Sha256);
+                            made.derivation_data = ["20150830", region, "iam"]
+                                .map(|part| part.as_bytes().to_vec().into())
+                                .into();
+                        })
                     };
                     let region = [parameters("us-east-1"), parameters("eu-west-1")];
                     return repeatable(s, &base, method, region);
                 }
-                let parameters = |data: Vec<u8>| DerivationParameters {
-                    cryptographic_parameters: Some(CryptographicParameters {
-                        block_cipher_mode: Some(BlockCipherMode::Cbc.into()),
-                        hashing_algorithm: Some(H::Sha256.into()),
-                        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-                        ..CryptographicParameters::default()
-                    }),
-                    initialization_vector: Some(iv.clone()),
-                    derivation_data: vec![data.into()],
-                    salt: None,
-                    iteration_count: None,
+                let parameters = |data: Vec<u8>| {
+                    DerivationParameters::default().with(|made| {
+                        made.cryptographic_parameters =
+                            Some(CryptographicParameters::default().with(|made| {
+                                made.block_cipher_mode = Some(BlockCipherMode::Cbc.into());
+                                made.hashing_algorithm = Some(H::Sha256.into());
+                                made.cryptographic_algorithm =
+                                    Some(CryptographicAlgorithm::Aes.into());
+                            }));
+                        made.initialization_vector = Some(iv.clone());
+                        made.derivation_data = vec![data.into()];
+                    })
                 };
                 if method == DerivationMethod::Encrypt {
                     let key = derive(s, &base, method, parameters(data.clone()), 128)?;
@@ -3006,16 +2972,13 @@ fn specification(
     parameters: Option<CryptographicParameters>,
     encoding: Option<EncodingOption>,
 ) -> KeyWrappingSpecification {
-    KeyWrappingSpecification {
-        wrapping_method: WrappingMethod::Encrypt.into(),
-        encryption_key_information: Some(KeyInformation {
-            unique_identifier: kek.clone(),
-            cryptographic_parameters: parameters,
-        }),
-        mac_signature_key_information: None,
-        attribute_names: Vec::new(),
-        encoding_option: encoding.map(Into::into),
-    }
+    KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(|made| {
+        made.encryption_key_information = Some(
+            KeyInformation::new(kek.clone())
+                .with(|made| made.cryptographic_parameters = parameters),
+        );
+        made.encoding_option = encoding.map(Into::into);
+    })
 }
 
 /// The wrapped bytes of a key block, which must say how it was wrapped.
@@ -3729,13 +3692,7 @@ fn wrapping(s: &mut Session) {
                 expect_encoding(&data, EncodingOption::NoEncoding)?;
                 ensure(wrapped != key_material, || "the key came back unwrapped".into())?;
                 let mut block = got.object.key_block().expect("checked above").clone();
-                block.key_wrapping_data = Some(KeyWrappingData {
-                    encryption_key_information: Some(KeyInformation {
-                        unique_identifier: private.clone(),
-                        cryptographic_parameters: None,
-                    }),
-                    ..data
-                });
+                block.key_wrapping_data = Some(data.with(|made| made.encryption_key_information = Some(KeyInformation::new(private.clone()))));
                 let new_id = s.name();
                 let imported = s.go("Import", |c| {
                     c.import(new_id.as_str(), ManagedObject::SymmetricKey(block))
@@ -3783,16 +3740,10 @@ fn wrapping(s: &mut Session) {
             let parameters = kit::padded(CryptographicAlgorithm::HmacSha256, None, None);
             let mac_key = kit::register_symmetric_with(s, CryptographicAlgorithm::HmacSha256, &mac_material, mac_usage(), parameters.clone())?;
             let key = kit::register_symmetric(s, CryptographicAlgorithm::Aes, &key_material, cipher_usage())?;
-            let spec = KeyWrappingSpecification {
-                wrapping_method: WrappingMethod::MacSign.into(),
-                encryption_key_information: None,
-                mac_signature_key_information: Some(KeyInformation {
-                    unique_identifier: mac_key.clone(),
-                    cryptographic_parameters: Some(parameters),
-                }),
-                attribute_names: Vec::new(),
-                encoding_option: Some(EncodingOption::NoEncoding.into()),
-            };
+            let spec = KeyWrappingSpecification::new(WrappingMethod::MacSign).with(|made| {
+                made.mac_signature_key_information = Some(KeyInformation::new(mac_key.clone()).with(|made| made.cryptographic_parameters = Some(parameters)));
+                made.encoding_option = Some(EncodingOption::NoEncoding.into());
+            });
             let got = s.go("Get", |c| c.get(&key).wrapped_with(spec))?;
             let block = got.object.key_block().ok_or_else(|| Fail::wrong("no key block"))?;
             let data = block
@@ -3829,24 +3780,19 @@ fn wrapped_block(
     wrapped: &[u8],
     iv: Option<Vec<u8>>,
 ) -> KeyBlock {
-    KeyBlock {
-        key_format_type: KeyFormatType::Raw.into(),
-        key_compression_type: None,
-        key_value: Some(KeyValue::Wrapped(wrapped.into())),
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-        cryptographic_length: Some(256),
-        key_wrapping_data: Some(KeyWrappingData {
-            wrapping_method: WrappingMethod::Encrypt.into(),
-            encryption_key_information: Some(KeyInformation {
-                unique_identifier: kek.clone(),
-                cryptographic_parameters: Some(parameters),
-            }),
-            mac_signature_key_information: None,
-            mac_signature: None,
-            iv_counter_nonce: iv,
-            encoding_option: Some(EncodingOption::NoEncoding.into()),
-        }),
-    }
+    KeyBlock::new(KeyFormatType::Raw, Vec::new()).with(|made| {
+        made.key_value = Some(KeyValue::Wrapped(wrapped.into()));
+        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+        made.cryptographic_length = Some(256);
+        made.key_wrapping_data = Some(KeyWrappingData::new(WrappingMethod::Encrypt).with(|made| {
+            made.encryption_key_information = Some(
+                KeyInformation::new(kek.clone())
+                    .with(|made| made.cryptographic_parameters = Some(parameters)),
+            );
+            made.iv_counter_nonce = iv;
+            made.encoding_option = Some(EncodingOption::NoEncoding.into());
+        }));
+    })
 }
 
 /// The unwrapped bytes must be the TTLV encoding of a Key Value with the

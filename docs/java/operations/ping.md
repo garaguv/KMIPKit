@@ -21,7 +21,7 @@ new in KMIP 2.1; in 2.0, *Query* or *Discover Versions* do as well.
 Checks that the server answers.
 
 ```java
-client.ping(new PingRequest());
+client.send(new PingRequest());
 System.out.println("the server answers");
 ```
 

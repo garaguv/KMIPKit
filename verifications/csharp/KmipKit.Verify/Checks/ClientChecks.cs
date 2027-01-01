@@ -444,7 +444,7 @@ public static class ClientChecks
         Pool pool = Named("connect", () => Pool.Open(s.ConnectOptions(), 2));
         using Client client = Named("connect", pool.Acquire);
         pool.Dispose();
-        Closed("a request of the client that was lent", "the pool", () => client.DiscoverVersions(new()));
+        Closed("a request of the client that was lent", "the pool", () => client.Send(new DiscoverVersionsRequest()));
         Closed("asking the pool for another", "the pool", () => pool.Acquire());
     }
 
@@ -881,9 +881,9 @@ public static class ClientChecks
         }
         Wait(other.DisposeAsync().AsTask());
         Wait(other.DisposeAsync().AsTask());
-        Closed("a request of the client", "it", () => client.DiscoverVersions(new()));
+        Closed("a request of the client", "it", () => client.Send(new DiscoverVersionsRequest()));
         Closed("asking the pool for a client", "it", () => pool.Acquire());
-        Closed("a request of the asynchronous pool", "it", () => Wait(other.DiscoverVersionsAsync(new())));
+        Closed("a request of the asynchronous pool", "it", () => Wait(other.SendAsync(new DiscoverVersionsRequest())));
         Closed("sealing with the envelope", "it", () => envelope.Seal(s.Client(), [], []));
     }
 

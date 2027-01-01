@@ -26,7 +26,7 @@ another object may use it. It is new in KMIP 3.0.
 Removes an object and all its attributes from the server.
 
 ```java
-client.obliterate(new ObliterateRequest().uniqueIdentifier(key));
+client.send(new ObliterateRequest().uniqueIdentifier(key));
 System.out.println(key + " is gone");
 ```
 
@@ -42,7 +42,7 @@ included.
 static void removeCompletely(Client client, String key) {
     client.retire(key, Structures.revocationReason(
         RevocationReasonCode.CESSATION_OF_OPERATION, "the customer asked for it")).send();
-    client.obliterate(new ObliterateRequest().uniqueIdentifier(key));
+    client.send(new ObliterateRequest().uniqueIdentifier(key));
 
     try {
         client.getAttributes(key).attribute(Tag.STATE).send();

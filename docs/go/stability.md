@@ -51,10 +51,9 @@ may [be stricter](../releases.md#where-a-minor-may-be-stricter).
 
 The generated structs follow the C header. A field added to an operation
 there is one more field of its request and response structs. That breaks
-nothing written with field names (`kmipkit.GetRequest{UniqueIdentifier:
-id}`), which is how every example writes them; a struct literal without
-field names (`kmipkit.GetRequest{id, 0, 0, 0, nil}`) stops compiling, and
-`go vet` already warns about those for types of another package.
+nothing, as a struct is written with field names
+(`kmipkit.GetRequest{UniqueIdentifier: id}`): without them it does not compile,
+because each begins with a field that has no name, `_ struct{}`.
 
 KMIP 3.0 is still a draft at OASIS. What the library has of it follows the
 draft, and will follow the standard if it changes.

@@ -98,11 +98,12 @@ impl FakeServer {
         // *Import* keeps the one it is given (KMIP 2.1 §6.1.25).
         let has_digest = |attribute: &Attribute| matches!(attribute, Attribute::Digest(_));
         if self.digests && !all.iter().any(has_digest) {
-            all.push(Attribute::Digest(Digest {
-                hashing_algorithm: HashingAlgorithm::Sha256.into(),
-                digest_value: Some(openssl::sha::sha256(bytes).to_vec()),
-                key_format_type: format,
-            }));
+            all.push(Attribute::Digest(
+                Digest::new(HashingAlgorithm::Sha256).with(|made| {
+                    made.digest_value = Some(openssl::sha::sha256(bytes).to_vec());
+                    made.key_format_type = format;
+                }),
+            ));
         }
         Ok(all)
     }
@@ -122,17 +123,10 @@ impl FakeServer {
         if let Some(wrapping) = request.key_wrapping_specification {
             object = self.wrapped(&id, object, wrapping, version)?;
         }
-        let response = ExportResponse {
-            object_type: object.object_type().into(),
-            attributes: self.says(&id)?,
-            unique_identifier: id.into(),
-            object,
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
+        let response = {
+            let mut made = ExportResponse::new(object.object_type(), id.clone(), object);
+            made.attributes = self.says(&id)?;
+            made
         };
         response.encode(version).map_err(invalid)
     }
@@ -180,15 +174,7 @@ impl FakeServer {
         if let Some(state) = state.filter(|_| self.keeps_states) {
             self.object_mut(&id)?.state = state;
         }
-        let response = ImportResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = ImportResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -451,11 +437,10 @@ pub const PASSWORD: &[u8] = b"correct horse battery staple";
 pub const MADE: i64 = 1_500_000_000;
 
 fn key_wrap() -> Attribute {
-    Attribute::CryptographicParameters(CryptographicParameters {
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-        block_cipher_mode: Some(BlockCipherMode::AESKeyWrapPadding.into()),
-        ..Default::default()
-    })
+    Attribute::CryptographicParameters(CryptographicParameters::default().with(|made| {
+        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+        made.block_cipher_mode = Some(BlockCipherMode::AESKeyWrapPadding.into());
+    }))
 }
 
 /// The attributes of a key.
@@ -524,10 +509,9 @@ pub fn source(versions: &[Version], moves: Moves) -> FakeServer {
         link(LinkType::ReplacementObjectLink, "aes"),
     ]);
     if version >= Version::V3_0 {
-        its.push(Attribute::DeactivationReason(DeactivationReason {
-            code: spec::DeactivationReasonCode::Unspecified.into(),
-            message: None,
-        }));
+        its.push(Attribute::DeactivationReason(DeactivationReason::new(
+            spec::DeactivationReasonCode::Unspecified,
+        )));
     } else {
         its.push(Attribute::RevocationReason(
             kmipkit::protocol::attributes::RevocationReason::new(RevocationReasonCode::Superseded),
@@ -569,20 +553,20 @@ pub fn source(versions: &[Version], moves: Moves) -> FakeServer {
     let public = ManagedObject::PublicKey(public);
     server.place("rsa-public", public, State::Active, its);
 
-    let secret = ManagedObject::SecretData(SecretData {
-        secret_data_type: SecretDataType::Password.into(),
-        key_block: KeyBlock::opaque(PASSWORD.to_vec()),
-    });
+    let secret = ManagedObject::SecretData(SecretData::new(
+        SecretDataType::Password,
+        KeyBlock::opaque(PASSWORD.to_vec()),
+    ));
     let its = vec![
         Attribute::Name(Name::new("database")),
         Attribute::InitialDate(MADE),
     ];
     server.place("password", secret, State::PreActive, its);
 
-    let opaque = ManagedObject::OpaqueObject(OpaqueObject {
-        opaque_data_type: 0,
-        opaque_data_value: b"whatever the application keeps".to_vec().into(),
-    });
+    let opaque = ManagedObject::OpaqueObject(OpaqueObject::new(
+        0_u32,
+        b"whatever the application keeps".to_vec(),
+    ));
     let its = vec![
         Attribute::Name(Name::new("settings")),
         Attribute::InitialDate(MADE),

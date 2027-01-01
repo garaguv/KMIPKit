@@ -168,18 +168,16 @@ pub(crate) fn make_key(
 ) -> Result<(Identifier, String), String> {
     may_make(session)?;
     let name = ledger.reserve(place)?;
-    let request = CreateRequest {
-        object_type: ObjectType::SymmetricKey.into(),
-        attributes: vec![
+    let request = CreateRequest::new(ObjectType::SymmetricKey).with(|made| {
+        made.attributes = vec![
             Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
             Attribute::CryptographicLength(128),
             Attribute::CryptographicUsageMask(
                 CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT,
             ),
             Attribute::Name(Name::new(name.clone())),
-        ],
-        protection_storage_masks: None,
-    };
+        ]
+    });
     let what = format!("Create (an AES key of 128 bits, named {name})");
     let (number, result) = session.send(
         place.channel,
@@ -342,12 +340,12 @@ fn told_of(
     id: &Identifier,
     which: &str,
 ) -> (usize, Result<Told, Answer>) {
-    let request = GetAttributesRequest {
-        unique_identifier: Some(id.clone()),
-        attribute_references: [Tag::Name, Tag::ObjectType, Tag::State]
+    let request = GetAttributesRequest::default().with(|made| {
+        made.unique_identifier = Some(id.clone());
+        made.attribute_references = [Tag::Name, Tag::ObjectType, Tag::State]
             .map(|tag| AttributeReference::Standard(tag.into()))
-            .to_vec(),
-    };
+            .to_vec();
+    });
     let (number, result) = session.send(
         place.channel,
         place.version,
@@ -473,10 +471,8 @@ pub(crate) fn prove(session: &mut Session, place: Place, made: &Made) -> Proved 
         ));
     }
     // A certificate is public: reading it is not reading key material.
-    let request = GetRequest {
-        unique_identifier: Some(made.identifier()),
-        ..GetRequest::default()
-    };
+    let request =
+        GetRequest::default().with(|request| request.unique_identifier = Some(made.identifier()));
     let (read, result) = session.send(
         place.channel,
         place.version,
@@ -873,9 +869,8 @@ pub(crate) fn clean(session: &mut Session, work: &ToClean<'_>) -> Cleaned {
 /// more is asked unless the object is proved again to be the probe's.
 fn destroy(session: &mut Session, place: Place, made: &Made) -> (bool, String) {
     let id = &made.id;
-    let destroy = DestroyRequest {
-        unique_identifier: Some(made.identifier()),
-    };
+    let destroy = DestroyRequest::default()
+        .with(|request| request.unique_identifier = Some(made.identifier()));
     let what = format!("Destroy ({id}, the probe's own)");
     let (number, first) = change(session, place, &what, &destroy);
     if first == Answer::Done {
@@ -903,13 +898,12 @@ fn destroy(session: &mut Session, place: Place, made: &Made) -> (bool, String) {
         }
     }
     if revokes {
-        let revoke = RevokeRequest {
-            unique_identifier: Some(made.identifier()),
-            revocation_reason: Some(RevocationReason::new(
+        let revoke = RevokeRequest::default().with(|request| {
+            request.unique_identifier = Some(made.identifier());
+            request.revocation_reason = Some(RevocationReason::new(
                 RevocationReasonCode::CessationOfOperation,
-            )),
-            compromise_occurrence_date: None,
-        };
+            ));
+        });
         let what = format!("Revoke ({id}, the probe's own; Cessation of Operation)");
         let (number, revoked) = change(session, place, &what, &revoke);
         how = format!("{how}; #{number}: {}", revoked.describe());
@@ -955,10 +949,8 @@ fn change<O: Operation<Response: 'static>>(
 fn remains(session: &mut Session, place: Place, made: &Made, destroyed: bool) -> Remains {
     let settings = place.choice.settings();
     let forms = place.choice.forms(place.channel);
-    let get = GetRequest {
-        unique_identifier: Some(made.identifier()),
-        ..GetRequest::default()
-    };
+    let get =
+        GetRequest::default().with(|request| request.unique_identifier = Some(made.identifier()));
     let what = format!("Get ({}, after the cleanup)", made.id);
     let (got, result) = session.send(
         place.channel,
@@ -974,10 +966,10 @@ fn remains(session: &mut Session, place: Place, made: &Made, destroyed: bool) ->
         Ok(_) => Answer::Done,
         Err(error) => answer_of(&error),
     };
-    let request = GetAttributesRequest {
-        unique_identifier: Some(made.identifier()),
-        attribute_references: vec![AttributeReference::Standard(Tag::State.into())],
-    };
+    let request = GetAttributesRequest::default().with(|request| {
+        request.unique_identifier = Some(made.identifier());
+        request.attribute_references = vec![AttributeReference::Standard(Tag::State.into())];
+    });
     let what = format!("Get Attributes ({}, its State, after the cleanup)", made.id);
     let (asked, result) = session.send(
         place.channel,

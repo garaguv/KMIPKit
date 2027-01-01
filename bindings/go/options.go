@@ -135,6 +135,8 @@ const (
 // credentials and the number of requests are the library's to write. From
 // 1.4.0 on.
 type HeaderFields struct {
+	_ struct{}
+
 	// MaximumResponseSize is the most bytes of TTLV the program is able to
 	// receive in the response. A server that would answer with more refuses
 	// instead (ResultReasonResponseTooLarge). It is never said from
@@ -322,6 +324,8 @@ const (
 // Retry says when a request is sent again after the connection failed
 // (Options.Retry), or when connecting is tried again (Options.ConnectRetry).
 type Retry struct {
+	_ struct{}
+
 	// Attempts is how many times more, at most. 0: never, and then another
 	// field given is refused.
 	Attempts uint32
@@ -340,6 +344,8 @@ type Retry struct {
 // Vendor is a product of a vendor the server is, so that its extensions
 // have names.
 type Vendor struct {
+	_ struct{}
+
 	// Product is the product: "Cosmian KMS", or its first word.
 	Product string
 	// Versioned says whether the version below is given.
@@ -374,6 +380,8 @@ const (
 
 // Event is what a client does, told to the trace function.
 type Event struct {
+	_ struct{}
+
 	// Kind is what happened.
 	Kind EventKind
 	// Text is the event as text for a log: its first line says what
@@ -421,6 +429,8 @@ type Event struct {
 // required: what is zero is the default of the library
 // (docs/configuration.md).
 type Options struct {
+	_ struct{}
+
 	// Host is the server: a name, an IPv4 address or an IPv6 address
 	// without brackets, never with a port (Port).
 	Host string

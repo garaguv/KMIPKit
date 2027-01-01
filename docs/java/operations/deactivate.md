@@ -23,7 +23,7 @@ Ends the use of a key. It may still decrypt and verify what it protected
 before, if the server allows it.
 
 ```java
-DeactivateResponse done = client.deactivate(new DeactivateRequest().uniqueIdentifier(key));
+DeactivateResponse done = client.send(new DeactivateRequest().uniqueIdentifier(key));
 System.out.println(done.uniqueIdentifier().text() + " is out of use");
 ```
 
@@ -33,7 +33,7 @@ Says why the key is out of use, for whoever reads its attributes later, and
 checks that it is.
 
 ```java
-client.deactivate(new DeactivateRequest()
+client.send(new DeactivateRequest()
     .uniqueIdentifier(key)
     .deactivationReason(Item.structure(Tag.DEACTIVATION_REASON,
         Item.enumeration(Tag.DEACTIVATION_REASON_CODE, DeactivationReasonCode.UNSPECIFIED),

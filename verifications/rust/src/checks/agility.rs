@@ -619,10 +619,7 @@ fn policy_objects(s: &mut Session) {
             let value = kit::bytes(42, 64);
             let id = kit::register(
                 s,
-                ManagedObject::OpaqueObject(OpaqueObject {
-                    opaque_data_type: 0x8000_0001,
-                    opaque_data_value: value.clone().into(),
-                }),
+                ManagedObject::OpaqueObject(OpaqueObject::new(0x8000_0001_u32, value.clone())),
                 Vec::new(),
             )?;
             match kit::get(s, &id)? {
@@ -749,15 +746,10 @@ fn enforcing(s: &mut Session) {
         |s| {
             // Without the constraints first: the refusal is then theirs.
             kit::create_aes(s, 128, cipher_usage())?;
-            let constraints = Constraints {
-                constraints: vec![Constraint {
-                    object_types: Some(ObjectTypes {
-                        object_types: vec![ObjectType::SymmetricKey.into()],
-                    }),
-                    object_groups: None,
-                    attributes: Some(vec![Attribute::CryptographicLength(256)]),
-                }],
-            };
+            let constraints = Constraints::default().with(|made| made.constraints = vec![Constraint::default().with(|made| {
+                    made.object_types = Some(ObjectTypes::default().with(|made| made.object_types = vec![ObjectType::SymmetricKey.into()]));
+                    made.attributes = Some(vec![Attribute::CryptographicLength(256)]);
+                })]);
             let (outside, inside) = keeping_constraints(s, |s| {
                 s.go("Set Constraints", |c| c.set_constraints(Some(constraints)))?;
                 // 2.1 §6.1.52 says what the constraints are, not how a server
@@ -794,10 +786,9 @@ fn enforcing(s: &mut Session) {
 const NAMESPACE: &str = "kmipkit-agility";
 
 fn mark(data: &str) -> Attribute {
-    Attribute::ApplicationSpecificInformation(ApplicationSpecificInformation {
-        namespace: NAMESPACE.into(),
-        data: Some(data.into()),
-    })
+    Attribute::ApplicationSpecificInformation(
+        ApplicationSpecificInformation::new(NAMESPACE).with(|made| made.data = Some(data.into())),
+    )
 }
 
 /// The *Application Data* of each *Application Specific Information* of
@@ -857,10 +848,10 @@ fn marks(s: &mut Session) {
         "two namespaces",
         "Create (AES-256, two Application Specific Information); Get Attributes",
         |s| {
-            let other = Attribute::ApplicationSpecificInformation(ApplicationSpecificInformation {
-                namespace: "kmipkit-verify".into(),
-                data: Some("the program's".into()),
-            });
+            let other = Attribute::ApplicationSpecificInformation(
+                ApplicationSpecificInformation::new("kmipkit-verify")
+                    .with(|made| made.data = Some("the program's".into())),
+            );
             let id = s
                 .go("Create", |c| {
                     c.create_aes_key(256, KeyPurpose::Encrypt)
@@ -958,22 +949,21 @@ fn marks(s: &mut Session) {
         "Create Key Pair (Application Specific Information in the common attributes); Get Attributes of both keys",
         |s| {
             let name = s.name();
-            let request = CreateKeyPairRequest {
-                common_attributes: Some(vec![
+            let request = CreateKeyPairRequest::default().with(|made| {
+                made.common_attributes = Some(vec![
                     Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Rsa.into()),
                     Attribute::CryptographicLength(2048),
                     mark("pair"),
-                ]),
-                private_key_attributes: Some(vec![
+                ]);
+                made.private_key_attributes = Some(vec![
                     Attribute::Name(Name::new(format!("{name}-private"))),
                     Attribute::CryptographicUsageMask(spec::CryptographicUsageMask::SIGN),
-                ]),
-                public_key_attributes: Some(vec![
+                ]);
+                made.public_key_attributes = Some(vec![
                     Attribute::Name(Name::new(format!("{name}-public"))),
                     Attribute::CryptographicUsageMask(spec::CryptographicUsageMask::VERIFY),
-                ]),
-                ..CreateKeyPairRequest::default()
-            };
+                ]);
+            });
             let pair = s.send("Create Key Pair", &request)?;
             s.track(&pair.public_key_unique_identifier);
             s.track(&pair.private_key_unique_identifier);

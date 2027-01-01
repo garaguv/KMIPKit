@@ -38,9 +38,7 @@ fn config(certificates: &Certificates) -> TlsConfig {
 }
 
 fn discover() -> DiscoverVersionsRequest {
-    DiscoverVersionsRequest {
-        protocol_versions: Vec::new(),
-    }
+    DiscoverVersionsRequest::default()
 }
 
 fn requests(builder: &ClientBuilder, how_many: usize) {

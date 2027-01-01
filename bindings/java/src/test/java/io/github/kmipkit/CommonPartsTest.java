@@ -324,7 +324,7 @@ class CommonPartsTest {
             try (AsyncPool pool = AsyncPool.open(to(port), 1); AsyncClient client = pool.acquire().join()) {
                 AsyncParts<HashResponse> parts = begun(client);
                 parts.add(new byte[] {2}).join();
-                CompletableFuture<QueryResponse> asked = client.query(new QueryRequest());
+                CompletableFuture<QueryResponse> asked = client.send(new QueryRequest());
                 CompletableFuture<Void> lost = parts.add(new byte[] {3});
                 Thread.sleep(50);
                 assertTrue(lost.cancel(true));
@@ -369,7 +369,7 @@ class CommonPartsTest {
         for (String[] row : Cases.rows("async_pool_closed_with_parts_kept")) {
             AsyncPool pool = AsyncPool.open(to(row[0]), 1);
             AsyncParts<HashResponse> parts = begun(pool.acquire().join());
-            CompletableFuture<QueryResponse> waiting = pool.query(new QueryRequest());
+            CompletableFuture<QueryResponse> waiting = pool.send(new QueryRequest());
             CompletableFuture.runAsync(pool::close).get(20, TimeUnit.SECONDS);
             KmipException refused = (KmipException) assertThrows(CompletionException.class, waiting::join).getCause();
             assertTrue(refused.kind() == ErrorKind.CONFIGURATION && refused.nothingWasSent());

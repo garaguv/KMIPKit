@@ -107,12 +107,12 @@ fn common_shortcut_data_in_one_call() {
             assert_eq!(made.key, key);
             let sizes = (made.iv.len(), made.data.len(), made.tag.len());
             assert_eq!(sizes, (12, text.len(), 16));
-            let kept = EncryptedData {
-                key: made.key.clone(),
-                iv: made.iv.clone(),
-                data: made.data.clone(),
-                tag: made.tag.clone(),
-            };
+            let kept = EncryptedData::new(
+                made.key.clone(),
+                made.iv.clone(),
+                made.data.clone(),
+                made.tag.clone(),
+            );
             assert_eq!(*decrypt(&mut client, of, &kept, with).unwrap(), text);
         }
         let made = encrypt(&mut client, of, &key, b"a text", with).unwrap();
@@ -153,12 +153,7 @@ fn common_shortcut_data_of_a_vector() {
         let (mut client, _) = on("plain");
         let call = client.register_symmetric_key(of, hex(row[1]), Usage::DECRYPT);
         let key = call.unwrap().active().send().unwrap().unique_identifier;
-        let encrypted = EncryptedData {
-            key,
-            iv: hex(row[2]),
-            data: hex(row[4]),
-            tag: hex(row[5]),
-        };
+        let encrypted = EncryptedData::new(key, hex(row[2]), hex(row[4]), hex(row[5]));
         let text = decrypt(&mut client, of, &encrypted, Some(&hex(row[3]))).unwrap();
         assert_eq!(*text, hex(row[6]));
     }
@@ -170,12 +165,7 @@ fn common_shortcut_data_that_is_not_whole() {
         if row[0] == "before" {
             let (mut client, shared) = on("plain");
             let [iv, tag] = [row[1], row[2]].map(|size| vec![1; size.parse().unwrap()]);
-            let given = EncryptedData {
-                key: "a-key".into(),
-                iv,
-                data: vec![1, 2, 3],
-                tag,
-            };
+            let given = EncryptedData::new("a-key", iv, [1, 2, 3], tag);
             let error = client.decrypt_aes_gcm(&given).unwrap_err();
             is_said(&error, ErrorKind::InvalidRequest, row[3]);
             assert_eq!(sent(&shared), 0);

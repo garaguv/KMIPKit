@@ -27,7 +27,7 @@ The SHA-256 of some data, computed by the server. The algorithm goes in the
 
 ```csharp
 Item sha256 = new CryptographicParameters().WithHashingAlgorithm(HashingAlgorithm.Sha256).ToItem();
-byte[] digest = client.Hash(new HashRequest()
+byte[] digest = client.Send(new HashRequest()
     .WithCryptographicParameters(sha256)
     .WithData(data)).Data!;
 Console.WriteLine(Convert.ToHexString(digest));
@@ -50,7 +50,7 @@ static byte[] HashFile(Client client, string file)
     {
         byte[] next = ReadChunk(input, 1 << 20);
         bool last = next.Length == 0;
-        HashResponse answer = client.Hash(new HashRequest()
+        HashResponse answer = client.Send(new HashRequest()
             .WithCryptographicParameters(sha256)
             .WithData(part)
             .WithInitIndicator(correlation is null ? true : null)

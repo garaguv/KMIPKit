@@ -50,7 +50,7 @@ static byte[] macOf(Client client, String key, java.io.InputStream stream) throw
     while (true) {
         byte[] next = stream.readNBytes(1 << 20);
         boolean last = next.length == 0;
-        MacResponse answer = client.mac(new MacRequest()
+        MacResponse answer = client.send(new MacRequest()
             .uniqueIdentifier(key)
             .cryptographicParameters(hmac)
             .data(part)

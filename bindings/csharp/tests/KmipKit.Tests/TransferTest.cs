@@ -134,9 +134,9 @@ public class TransferTest
                 refused[1] = Record.Exception(() => Transfer.Run(b, a, "old", "old.journal", new TransferOptions { Everything = true }));
                 done.Set();
             };
-            Task other = Task.Run(() => clients[1 - inside].Query(new QueryRequest()));
+            Task other = Task.Run(() => clients[1 - inside].Send(new QueryRequest()));
             held.Wait();
-            clients[inside].Query(new QueryRequest());
+            clients[inside].Send(new QueryRequest());
             await other;
             Assert.True(inTime);
             Assert.All(refused, one => Assert.IsType<InvalidOperationException>(one));

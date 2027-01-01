@@ -158,7 +158,7 @@ public sealed class KmipRsa : RSA
         };
         uint hashing = Number(hash), mask = Number(maskHash);
         using Client client = Key.Pool.Acquire();
-        return PlaintextOf(client.Decrypt(new DecryptRequest()
+        return PlaintextOf(client.Send(new DecryptRequest()
             .WithUniqueIdentifier(_key.PrivateKey)
             .WithCryptographicParameters(new CryptographicParameters
             {

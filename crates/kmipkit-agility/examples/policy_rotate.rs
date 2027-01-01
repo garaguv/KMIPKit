@@ -71,18 +71,14 @@ fn example(
     // key with the data, not the name: the name will lead to another key.
     let key = guard.key(client, name)?;
     let order = b"order 1: 3 pens";
-    let gcm = CryptographicParameters {
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-        block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        iv_length: Some(96),  // in bits
-        tag_length: Some(16), // in bytes: GCM needs both
-        ..CryptographicParameters::default()
-    };
+    let gcm = CryptographicParameters::default().with(|made| {
+        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+        made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+        made.iv_length = Some(96); // in bits
+        made.tag_length = Some(16); // in bytes: GCM needs both
+    });
     // To encrypt, the server makes the IV, and returns it.
-    let random_iv = CryptographicParameters {
-        random_iv: Some(true),
-        ..gcm.clone()
-    };
+    let random_iv = gcm.clone().with(|made| made.random_iv = Some(true));
     let encrypted = client
         .encrypt(&key, &order[..])
         .parameters(random_iv)

@@ -37,14 +37,8 @@ macro_rules! call_everything {
             ManagedObject::SymmetricKey(KeyBlock::raw(vec![7; 16], CryptographicAlgorithm::Aes, 128))
         };
         let parameters = CryptographicParameters::default;
-        let ticket = Ticket {
-            ticket_type: TicketType::Login.into(),
-            ticket_value: vec![1].into(),
-        };
-        let reason = RevocationReason {
-            code: RevocationReasonCode::KeyCompromise.into(),
-            message: None,
-        };
+        let ticket = Ticket::new(TicketType::Login, vec![1]);
+        let reason = RevocationReason::new(RevocationReasonCode::KeyCompromise);
         let sign = CryptographicUsageMask::SIGN;
         let verify = CryptographicUsageMask::VERIFY;
 
@@ -104,13 +98,7 @@ macro_rules! call_everything {
         let _ = $client
             .create_credential(
                 CredentialType::UsernameAndPassword,
-                ManagedObject::PasswordCredential(PasswordCredential {
-                    password: Some("hunter2".into()),
-                    password_salt: None,
-                    password_salt_algorithm: None,
-                    salted_password: None,
-                    iteration_count: None,
-                }),
+                ManagedObject::PasswordCredential(PasswordCredential::default().with(|made| made.password = Some("hunter2".into()))),
             )
             .send()$($wait)*;
 
@@ -254,10 +242,8 @@ impl Transport for Canned {
 }
 
 fn response(version: Version, item: ResponseBatchItem) -> Vec<u8> {
-    let message = ResponseMessage {
-        header: ResponseHeader::new(version, 0),
-        batch_items: vec![item],
-    };
+    let message = ResponseMessage::new(ResponseHeader::new(version, 0))
+        .with(|made| made.batch_items = vec![item]);
     ttlv::encode(&message.encode().unwrap()).unwrap()
 }
 
@@ -281,13 +267,12 @@ impl Transport for SaysTtlv {
 #[test]
 fn a_transport_that_says_its_encoding_gets_hints_that_fit_it() {
     let version = Version::V2_1;
-    let refused = ResponseBatchItem {
-        result_status: ResultStatus::OperationFailed.into(),
-        result_reason: Some(ResultReason::UnknownEnumeration.into()),
-        result_message: Some("Invalid value for integer hex String: Encrypt|Decrypt".into()),
-        payload: None,
-        ..ResponseBatchItem::success(Operation::Create, vec![])
-    };
+    let refused = (ResponseBatchItem::success(Operation::Create, vec![])).with(|made| {
+        made.result_status = ResultStatus::OperationFailed.into();
+        made.result_reason = Some(ResultReason::UnknownEnumeration.into());
+        made.result_message = Some("Invalid value for integer hex String: Encrypt|Decrypt".into());
+        made.payload = None;
+    });
     // Over TTLV a mask is a number: the hint is about the values.
     let mut client = Client::over(SaysTtlv(response(version, refused.clone())), version);
     assert_eq!(client.tls_details().unwrap().version, "TLSv1.3");
@@ -361,16 +346,7 @@ fn a_pending_result_without_its_value_is_not_a_refusal() {
 #[test]
 fn poll_returns_the_response_of_the_operation_polled() {
     let version = Version::V2_1;
-    let created = CreateResponse {
-        object_type: ObjectType::SymmetricKey.into(),
-        unique_identifier: "id-1".into(),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: Vec::new(),
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
-    };
+    let created = CreateResponse::new(ObjectType::SymmetricKey, "id-1");
     // The server answers a Poll with the batch item of the Create.
     let item = ResponseBatchItem::success(Operation::Create, created.encode(version).unwrap());
     let mut client = Client::over(Canned(response(version, item)), version);
@@ -441,10 +417,8 @@ fn unreadable_attributes_fail_unless_kept() {
 
     // In a batch too.
     let mut batch = client.batch();
-    let request = GetAttributesRequest {
-        unique_identifier: Some("id-1".into()),
-        attribute_references: Vec::new(),
-    };
+    let request =
+        GetAttributesRequest::default().with(|made| made.unique_identifier = Some("id-1".into()));
     let receipt = batch.add(&request).unwrap();
     let results = batch.send().unwrap();
     let read = results.get(&receipt).unwrap();
@@ -465,10 +439,8 @@ fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
     );
     let fields = vec![id, attributes];
     let item = ResponseBatchItem::success(Operation::GetAttributes, fields.clone());
-    let request = GetAttributesRequest {
-        unique_identifier: Some("id-1".into()),
-        attribute_references: Vec::new(),
-    };
+    let request =
+        GetAttributesRequest::default().with(|made| made.unique_identifier = Some("id-1".into()));
     let whole = Ttlv::structure(Tag::ResponsePayload, fields);
 
     // The attributes a typed response would set apart are where the server
@@ -488,13 +460,12 @@ fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
     assert_eq!(read.unread_attributes, [short_id, later]);
 
     // A refusal is one, as always.
-    let refused = ResponseBatchItem {
-        result_status: ResultStatus::OperationFailed.into(),
-        result_reason: Some(ResultReason::ItemNotFound.into()),
-        result_message: Some("no object id-1".into()),
-        payload: None,
-        ..item
-    };
+    let refused = item.with(|made| {
+        made.result_status = ResultStatus::OperationFailed.into();
+        made.result_reason = Some(ResultReason::ItemNotFound.into());
+        made.result_message = Some("no object id-1".into());
+        made.payload = None;
+    });
     let mut client = Client::over(Canned(response(version, refused)), version);
     assert!(matches!(
         client.send_raw(&request, &none),
@@ -532,10 +503,10 @@ fn a_value_of_a_later_version_is_sent_as_given_when_asked() {
 fn a_call_can_be_checked_and_seen_without_sending_it() {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(shared.clone(), Version::V2_1);
-    client.add_credential(Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("hunter2".into()),
-    });
+    client.add_credential(Credential::username_and_password(
+        "ana",
+        Some("hunter2".into()),
+    ));
 
     let key = KeyBlock::raw(vec![0xAB; 32], CryptographicAlgorithm::Aes, 256);
     let call = client
@@ -1036,10 +1007,7 @@ fn the_test_server_carries_out_the_shortcuts_the_bindings_test() {
             .unwrap();
         assert_eq!(tier(&mut client), None);
 
-        let reason = RevocationReason {
-            code: RevocationReasonCode::CessationOfOperation.into(),
-            message: None,
-        };
+        let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
         client.revoke(created.clone(), reason).send().unwrap();
         // KMIP 3.0 makes whatever is revoked Compromised.
         assert_eq!(
@@ -1373,10 +1341,7 @@ fn a_method_of_a_call_gives_its_field() {
         object_class_mask(ObjectClassMask::USER) => storage_status_mask: Some(StorageStatusMask::ON_LINE_STORAGE),
         object_group_member: Some(ObjectGroupMember::GroupMemberFresh.into()), object_class_mask: Some(ObjectClassMask::USER));
     gives!(client.check("k"), usage_limits_count(5) lease_time(60) => usage_limits_count: Some(5), lease_time: Some(60));
-    let why = || DeactivationReason {
-        code: DeactivationReasonCode::UsageLimit.into(),
-        message: None,
-    };
+    let why = || DeactivationReason::new(DeactivationReasonCode::UsageLimit);
     gives!(client.deactivate("k"), reason(why()) deactivation_date(77) => deactivation_reason: Some(why()), deactivation_date: Some(77));
     let derive = |client: &mut Client| {
         let parameters = DerivationParameters::default();
@@ -1402,10 +1367,7 @@ fn a_method_of_a_call_gives_its_field() {
         made.source("l").unique_identifiers(["m"]).into_request(),
         expected
     );
-    let request = || CertificateRequest {
-        certificate_request_type: CertificateRequestType::Pkcs10.into(),
-        certificate_request_value: vec![3],
-    };
+    let request = || CertificateRequest::new(CertificateRequestType::Pkcs10, vec![3]);
     gives!(client.re_provision(), certificate_request(request()) => certificate_request: Some(request()));
     gives!(client.re_provision(), certificate(certificate()) => certificate: Some(certificate()));
     gives!(client.validate(), certificate(certificate()) certificates([certificate()]) unique_identifier("a")
@@ -1421,25 +1383,17 @@ fn a_method_of_a_call_gives_its_field() {
     gives!(client.delete_attribute("k", Tag::Comment), current_attribute(comment("c")) => current_attribute: Some(comment("c")));
     gives!(client.sign("k", vec![1]), digested_data([2]) => data: None, digested_data: Some(vec![2]));
     gives!(client.signature_verify("k", vec![1], vec![9]), digested_data([2]) => data: None, digested_data: Some(vec![2]));
-    let limits = || UsageLimits {
-        total: 5,
-        count: None,
-        unit: UsageLimitsUnit::Byte.into(),
-    };
+    let limits = || UsageLimits::new(5, UsageLimitsUnit::Byte);
     gives!(client.login(), usage_limits(limits()) => usage_limits: Some(limits()));
     gives!(client.delegated_login(Rights::default()), usage_limits(limits()) => usage_limits: Some(limits()));
     let version = || ProtocolVersion::from(Version::V2_1);
     gives!(client.discover_versions(), protocol_version(Version::V2_1) protocol_versions([Version::V2_1]) => protocol_versions: vec![version(), version()]);
-    let groups = || ObjectGroups {
-        groups: vec!["g".into()],
-    };
+    let groups = || ObjectGroups::default().with(|made| made.groups = vec!["g".into()]);
     gives!(client.query([QueryFunction::QueryOperations]), object_groups(groups()) => object_groups: Some(groups()));
-    let values = || AsynchronousCorrelationValues {
-        values: vec![vec![1]],
-    };
-    let operations = || Operations {
-        operations: vec![Operation::Create.into()],
-    };
+    let values =
+        || AsynchronousCorrelationValues::default().with(|made| made.values = vec![vec![1]]);
+    let operations =
+        || Operations::default().with(|made| made.operations = vec![Operation::Create.into()]);
     gives!(client.query_asynchronous_requests(), asynchronous_correlation_values(values()) operations(operations()) =>
         asynchronous_correlation_values: Some(values()), operations: Some(operations()));
     gives!(client.pkcs11(1), interface("PKCS 11") => interface: Some("PKCS 11".into()));

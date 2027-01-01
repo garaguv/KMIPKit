@@ -311,7 +311,7 @@ public sealed class Session : IDisposable
             string id = made[i];
             try
             {
-                client.Revoke(new RevokeRequest().WithUniqueIdentifier(id).WithRevocationReason(reason));
+                client.Send(new RevokeRequest().WithUniqueIdentifier(id).WithRevocationReason(reason));
             }
             catch (KmipException)
             {
@@ -346,19 +346,19 @@ public sealed class Session : IDisposable
     {
         try
         {
-            client.Destroy(new DestroyRequest().WithUniqueIdentifier(id));
+            client.Send(new DestroyRequest().WithUniqueIdentifier(id));
         }
         catch (KmipException refused) when (refused.Kind == ErrorKind.Server)
         {
             try
             {
-                client.Recover(new RecoverRequest().WithUniqueIdentifier(id));
+                client.Send(new RecoverRequest().WithUniqueIdentifier(id));
             }
             catch (KmipException)
             {
                 throw refused;
             }
-            client.Destroy(new DestroyRequest().WithUniqueIdentifier(id));
+            client.Send(new DestroyRequest().WithUniqueIdentifier(id));
         }
     }
 
@@ -375,7 +375,7 @@ public sealed class Session : IDisposable
     {
         try
         {
-            GetAttributesResponse answer = client.GetAttributes(new GetAttributesRequest().WithUniqueIdentifier(id)
+            GetAttributesResponse answer = client.Send(new GetAttributesRequest().WithUniqueIdentifier(id)
                 .WithAttributeReferences(new[] { Kit.MakeReference(Tag.State) }));
             uint? state = answer.Attributes?.Items.FirstOrDefault(item => item.Tag == Tag.State)?.EnumerationValue;
             return state is not (State.Destroyed or State.DestroyedCompromised);
@@ -394,7 +394,7 @@ public sealed class Session : IDisposable
         }
         try
         {
-            _client.Destroy(new DestroyRequest().WithUniqueIdentifier(id));
+            _client.Send(new DestroyRequest().WithUniqueIdentifier(id));
             return true;
         }
         catch (KmipException)
@@ -403,7 +403,7 @@ public sealed class Session : IDisposable
         }
         try
         {
-            _client.Obliterate(new ObliterateRequest().WithUniqueIdentifier(id));
+            _client.Send(new ObliterateRequest().WithUniqueIdentifier(id));
             return true;
         }
         catch (KmipException)
@@ -562,7 +562,7 @@ public sealed class Session : IDisposable
             try
             {
                 using Client client = AnotherClient(Way.Flexible);
-                QueryResponse answer = client.Query(
+                QueryResponse answer = client.Send(
                     new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]));
                 _operations.AddRange((answer.Operations ?? []).Select(one => Kit.EnumName(Tag.Operation, one)));
             }

@@ -24,8 +24,8 @@ Asks the server to finish a request now, and then asks for the result. After
 
 ```java
 static List<Item> finishNow(Client client, byte[] correlation) {
-    client.process(new ProcessRequest().asynchronousCorrelationValue(correlation));
-    return client.poll(new PollRequest().asynchronousCorrelationValue(correlation)).fields();
+    client.send(new ProcessRequest().asynchronousCorrelationValue(correlation));
+    return client.send(new PollRequest().asynchronousCorrelationValue(correlation)).fields();
 }
 ```
 
@@ -39,7 +39,7 @@ Asynchronous Requests](query-asynchronous-requests.md).
 
 ```java
 static void finishEverything(Client client) {
-    List<Item> pending = client.queryAsynchronousRequests(
+    List<Item> pending = client.send(
         new QueryAsynchronousRequestsRequest()).asynchronousRequests();
     if (pending == null) {
         return;
@@ -48,8 +48,8 @@ static void finishEverything(Client client) {
         byte[] correlation = request.child(Tag.ASYNCHRONOUS_CORRELATION_VALUE).bytesValue();
         String operation = Kmip.valueName(Tag.OPERATION, request.child(Tag.OPERATION).enumerationValue());
         try {
-            client.process(new ProcessRequest().asynchronousCorrelationValue(correlation));
-            List<Item> fields = client.poll(new PollRequest()
+            client.send(new ProcessRequest().asynchronousCorrelationValue(correlation));
+            List<Item> fields = client.send(new PollRequest()
                 .asynchronousCorrelationValue(correlation)).fields();
             System.out.println(operation + ": done");
             for (Item field : fields) {

@@ -28,7 +28,7 @@ The calls are the Rust client's, with the same names in PascalCase
 (`create_aes_key` is `CreateAesKey`): the
 [shortcuts](https://github.com/garaguv/KMIPKit/blob/main/docs/csharp/shortcuts.md) start the requests programs write
 most. Every operation of KMIP also has its request class
-(`connected.Create(new CreateRequest()...)`), with a property and fluent
+(`connected.Send(new CreateRequest()...)`), with a property and fluent
 `With...` setter for every field.
 
 **The guide is [`docs/csharp.md`](https://github.com/garaguv/KMIPKit/blob/main/docs/csharp.md)**: what it needs, a

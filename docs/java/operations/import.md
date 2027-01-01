@@ -31,8 +31,8 @@ identifier.
 
 ```java
 static Id copy(Client source, Client target, String key) {
-    ExportResponse exported = source.export(new ExportRequest().uniqueIdentifier(key));
-    ImportResponse imported = target.import_(new ImportRequest()
+    ExportResponse exported = source.send(new ExportRequest().uniqueIdentifier(key));
+    ImportResponse imported = target.send(new ImportRequest()
         .uniqueIdentifier(exported.uniqueIdentifier())
         .objectType(exported.objectType())
         .attributes(exported.attributes())
@@ -59,14 +59,14 @@ static Id importOrReplace(Client target, ExportResponse exported, boolean replac
         .attributes(exported.attributes())
         .object(exported.object());
     try {
-        return target.import_(request).uniqueIdentifier();
+        return target.send(request).uniqueIdentifier();
     } catch (KmipServerException refused) {
         if (refused.resultReason() != ResultReason.OBJECT_ALREADY_EXISTS || !replace) {
             throw refused;
         }
     }
     // The object of the target, its key included, is lost.
-    return target.import_(request.replaceExisting(true)).uniqueIdentifier();
+    return target.send(request.replaceExisting(true)).uniqueIdentifier();
 }
 ```
 

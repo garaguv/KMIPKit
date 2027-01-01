@@ -69,10 +69,10 @@ fn last_create_is_grouped(shared: &Shared) -> bool {
 fn the_hook_sees_each_request_without_credentials_and_lets_it_go() {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::negotiate(shared.clone()).unwrap();
-    client.add_credential(Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("secret".into()),
-    });
+    client.add_credential(Credential::username_and_password(
+        "ana",
+        Some("secret".into()),
+    ));
     let seen = Arc::new(Mutex::new(Vec::new()));
     let watcher = Arc::clone(&seen);
     client.set_request_hook(move |message| {

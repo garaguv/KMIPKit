@@ -9,6 +9,7 @@ use crate::protocol::layout::{Required, Target, Typed};
 
 payload! {
     /// The request payload of *Recover*.
+    #[derive(Default)]
     pub struct RecoverRequest in RequestPayload {
         /// *Unique Identifier* of the object to recover. `None`, only in KMIP
         /// 2.x, means the ID Placeholder.

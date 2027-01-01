@@ -135,45 +135,20 @@ public sealed class ShortcutsTest
         Assert.Throws<ArgumentNullException>(() => client.Encrypt("k", (OperationData)null!));
     }
 
-    /// <summary>A client of the program that writes only how a request is sent has a method for each operation.</summary>
-    [Fact]
-    public void AClientOfTheProgramHasAMethodForEachOperation()
+    /// <summary>The name of an operation only prepares it: what sends a request that is made is <c>Send</c>.</summary>
+    [Theory]
+    [InlineData(typeof(Client), "PreviewRequest Send SendRaw ValidateRequest")]
+    [InlineData(typeof(AsyncPool), "PreviewRequest SendAsync SendRawAsync ValidateRequest")]
+    [InlineData(typeof(IOperations), "Send")]
+    [InlineData(typeof(IAsyncOperations), "SendAsync")]
+    public void ARequestThatIsMadeIsSentWithSendAlone(Type of, string names)
     {
-        var one = new Sends();
-        using var cancel = new CancellationTokenSource();
-        foreach (Type of in new[] { typeof(IOperations), typeof(IAsyncOperations) })
-        {
-            MethodInfo[] methods = of.GetMethods().Where(each => !each.IsAbstract).ToArray();
-            Assert.Equal(66, methods.Length);
-            foreach (MethodInfo method in methods)
-            {
-                object request = Activator.CreateInstance(method.GetParameters()[0].ParameterType)!;
-                bool waits = of == typeof(IOperations);
-                method.Invoke(one, waits ? [request] : [request, cancel.Token]);
-                Assert.Same(request, one.Last);
-                Assert.Equal(waits ? default : cancel.Token, one.Token);
-            }
-        }
-    }
-
-    private sealed class Sends : IOperations, IAsyncOperations
-    {
-        internal object? Last { get; private set; }
-        internal CancellationToken Token { get; private set; }
-
-        public TResponse Send<TResponse>(Request<TResponse> request)
-            where TResponse : Response
-        {
-            (Last, Token) = (request, default);
-            return null!;
-        }
-
-        public Task<TResponse> SendAsync<TResponse>(Request<TResponse> request, CancellationToken cancellationToken = default)
-            where TResponse : Response
-        {
-            (Last, Token) = (request, cancellationToken);
-            return Task.FromResult<TResponse>(null!);
-        }
+        IEnumerable<string> found = of.GetMethods()
+            .Where(each => each.GetParameters().FirstOrDefault()?.ParameterType is Type first && first.IsAssignableTo(typeof(Request)))
+            // Those of data in parts send nothing yet (CommonPartsTest).
+            .Where(each => !each.Name.EndsWith("Parts", StringComparison.Ordinal))
+            .Select(each => each.Name).Distinct().Order(StringComparer.Ordinal);
+        Assert.Equal(names, string.Join(' ', found));
     }
 
     /// <summary>The methods of a class that begin a request, by its name and what it takes.</summary>

@@ -41,7 +41,7 @@ class CommonKemTest {
 
     /** An ML-KEM pair, active. */
     private static CreateKeyPairResponse pair(Client client) {
-        CreateKeyPairResponse pair = client.createKeyPair(new CreateKeyPairRequest()
+        CreateKeyPairResponse pair = client.send(new CreateKeyPairRequest()
             .commonAttributes(new Attributes()
                 .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.ML_KEM_768))
             .privateKeyAttributes(new Attributes()

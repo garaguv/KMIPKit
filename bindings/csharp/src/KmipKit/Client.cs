@@ -9,7 +9,7 @@ namespace KmipKit;
 
 /// <summary>
 /// A synchronous connection to a KMIP server (<c>kmip_client</c> in C), or a connection lent by a <see cref="Pool"/>.
-/// Implements every KMIP operation (<see cref="IOperations"/>) and every fluent shortcut.
+/// A request that is made is sent with <c>Send</c> (<see cref="IOperations"/>); the name of an operation prepares it.
 /// </summary>
 public sealed partial class Client : IOperations, IDisposable
 {

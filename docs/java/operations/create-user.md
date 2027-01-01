@@ -24,7 +24,7 @@ A user with a name and a credential. `credential` is the identifier
 
 ```java
 static Id createUser(Client client, String name, String credential) {
-    return client.createUser(new CreateUserRequest()
+    return client.send(new CreateUserRequest()
         .attributes(new Attributes()
             .addName(name)
             .addItem(Item.reference(Tag.CREDENTIAL_LINK, credential))))
@@ -42,17 +42,17 @@ so there is never a credential without its user.
 static Id enrol(Client client, String name, String password, String group) {
     List<Id> made = new ArrayList<>();
     try {
-        Id credential = client.createCredential(new CreateCredentialRequest()
+        Id credential = client.send(new CreateCredentialRequest()
             .credentialType(CredentialType.PASSWORD)
             .credential(Item.structure(Tag.PASSWORD_CREDENTIAL, Item.text(Tag.PASSWORD, password))))
             .uniqueIdentifier();
         made.add(credential);
 
-        Id team = client.createGroup(new CreateGroupRequest()
+        Id team = client.send(new CreateGroupRequest()
             .attributes(new Attributes().addName(group))).uniqueIdentifier();
         made.add(team);
 
-        return client.createUser(new CreateUserRequest()
+        return client.send(new CreateUserRequest()
             .attributes(new Attributes()
                 .addName(name)
                 .addItem(Item.reference(Tag.CREDENTIAL_LINK, credential.text()))

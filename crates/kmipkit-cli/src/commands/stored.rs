@@ -213,10 +213,8 @@ fn import_opaque(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<
         })?,
     };
     let attributes = given(args, client)?;
-    let object = ManagedObject::OpaqueObject(OpaqueObject {
-        opaque_data_type: kind,
-        opaque_data_value: items::bytes(args.operand()?)?,
-    });
+    let object =
+        ManagedObject::OpaqueObject(OpaqueObject::new(kind, items::bytes(args.operand()?)?));
     register(args, client, object, attributes)
 }
 
@@ -389,11 +387,10 @@ fn backup(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     };
     let names = Settings::read(args)?.names()?;
     let with = wrapping(client, args)?;
-    let request = ExportRequest {
-        unique_identifier: Some(id.into()),
-        key_wrapping_specification: with.clone().map(specification),
-        ..Default::default()
-    };
+    let request = ExportRequest::default().with(|made| {
+        made.unique_identifier = Some(id.into());
+        made.key_wrapping_specification = with.clone().map(specification);
+    });
     // One that cannot be read is told, and does not lose the others.
     let keep = CallOptions::new().unreadable_attributes(UnreadableAttributes::Keep);
     let answer = client.send_with(&request, &keep)?;
@@ -415,14 +412,10 @@ fn backup(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
         .collect();
     let left_out = names_of(&unread, version, &names);
     let kind = answer.object_type;
-    let import = ImportRequest {
-        unique_identifier: answer.unique_identifier,
-        object_type: kind,
-        replace_existing: None,
-        key_wrap_type,
-        attributes: answer.attributes,
-        object: answer.object,
-    };
+    let import = ImportRequest::new(answer.unique_identifier, kind, answer.object).with(|made| {
+        made.key_wrap_type = key_wrap_type;
+        made.attributes = answer.attributes;
+    });
     let failed = |error: kmipkit::protocol::Error| Failure::Other(error.to_string(), None);
     let item = RequestBatchItem::new(Operation::Import, import.encode(version).map_err(failed)?);
     let message = RequestMessage::new(version, vec![item]);

@@ -384,15 +384,13 @@ fn a_profile_knows_only_the_versions_it_was_prepared_for() {
             "{invalid}"
         );
     }
-    let mut answer = QueryResponse {
-        vendor_identification: Some("cosmian".into()),
-        server_information: Some(ServerInformation {
-            server_name: Some("Cosmian KMS".into()),
-            server_version: Some("+5.30.0".into()),
-            ..ServerInformation::default()
-        }),
-        ..QueryResponse::default()
-    };
+    let mut answer = QueryResponse::default().with(|made| {
+        made.vendor_identification = Some("cosmian".into());
+        made.server_information = Some(ServerInformation::default().with(|made| {
+            made.server_name = Some("Cosmian KMS".into());
+            made.server_version = Some("+5.30.0".into());
+        }));
+    });
     let detected = profiles::identify(&answer);
     assert_eq!((detected.version, detected.profile()), (None, None));
     // A version that is not one is written as a quoted text: what the
@@ -483,10 +481,9 @@ fn common_profile_without_settings() {
 #[test]
 fn a_server_that_says_no_version_gets_no_profile() {
     for vendor in ["keytend-kmip-server", "PyKMIP 0.11.0 Software Server"] {
-        let detected = profiles::identify(&QueryResponse {
-            vendor_identification: Some(vendor.into()),
-            ..QueryResponse::default()
-        });
+        let detected = profiles::identify(
+            &QueryResponse::default().with(|made| made.vendor_identification = Some(vendor.into())),
+        );
         assert_eq!((detected.product, detected.profile()), (None, None));
         assert_eq!(detected.nearest, None);
         assert!(detected.to_string().contains(vendor), "{detected}");

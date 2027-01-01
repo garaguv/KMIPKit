@@ -26,7 +26,7 @@ A new AES-256 key in three parts. With the method XOR all the parts are
 needed to have the key again, so the threshold is three too.
 
 ```csharp
-CreateSplitKeyResponse split = client.CreateSplitKey(new CreateSplitKeyRequest()
+CreateSplitKeyResponse split = client.Send(new CreateSplitKeyRequest()
     .WithObjectType(ObjectType.SplitKey)
     .WithSplitKeyParts(3)
     .WithSplitKeyThreshold(3)
@@ -49,7 +49,7 @@ rebuild it: one part may be lost, and one person alone can do nothing. This
 needs a method of polynomials; XOR always needs every part.
 
 ```csharp
-CreateSplitKeyResponse shares = client.CreateSplitKey(new CreateSplitKeyRequest()
+CreateSplitKeyResponse shares = client.Send(new CreateSplitKeyRequest()
     .WithObjectType(ObjectType.SplitKey)
     .WithUniqueIdentifier(key)                        // the key to split
     .WithSplitKeyParts(3)

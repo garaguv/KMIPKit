@@ -343,7 +343,7 @@ static void twoServers(ClientOptions cosmianOptions, ClientOptions otherOptions,
     try (Client cosmian = Client.connect(cosmianOptions.profile(Profile.find("Cosmian KMS", "5.30.0")));
          Client other = Client.connect(otherOptions)) {          // no profile: the standard
         for (Client client : List.of(cosmian, other)) {
-            client.create(request);                              // each as its server needs
+            client.send(request);                              // each as its server needs
         }
         // One request with its mask written as its number, whatever the connection says.
         other.send(request, new Call().maskNames(MaskNames.NUMBER));
@@ -565,7 +565,7 @@ and *Server Information* are read.
 
 ```java
 static void identifyFromAPool(AsyncPool pool) {
-    pool.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION)))
+    pool.send(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION)))
         .thenApply(Profile::identify)
         .thenAccept(System.out::println);
 }
@@ -649,7 +649,7 @@ A credential the program gets later is added to a client that is connected. A
 ticket comes from the server:
 
 ```java
-Item ticket = client.login(new LoginRequest()).ticket();
+Item ticket = client.send(new LoginRequest()).ticket();
 client.addCredential(Item.structure(Tag.CREDENTIAL,
     Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.TICKET),
     Item.structure(Tag.CREDENTIAL_VALUE, ticket)));
@@ -686,7 +686,7 @@ server lists, those this library does not speak too, are in its answer to
 
 ```java
 List<ProtocolVersion> listed = ProtocolVersion.all(
-    client.discoverVersions(new DiscoverVersionsRequest()).protocolVersions());
+    client.send(new DiscoverVersionsRequest()).protocolVersions());
 System.out.println("the server speaks KMIP " + listed);    // [2.1, 2.0, 1.4]
 ```
 
@@ -697,7 +697,7 @@ sent, with a `KmipException` whose `isNotInVersion()` is true
 ## What the server supports
 
 ```java
-QueryResponse answer = client.query(new QueryRequest().queryFunctions(List.of(
+QueryResponse answer = client.send(new QueryRequest().queryFunctions(List.of(
     QueryFunction.QUERY_OPERATIONS, QueryFunction.QUERY_OBJECTS)));
 for (int operation : answer.operations()) {
     System.out.println(Kmip.valueName(Tag.OPERATION, operation));

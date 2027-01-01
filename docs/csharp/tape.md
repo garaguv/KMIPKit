@@ -10,7 +10,7 @@ which the program adds the rest of the request. To make the key:
 // What the program writes on the tape: in LTO-6, at most 32 bytes that the drive does not
 // authenticate, and 60 that it does. Here there are none of these.
 byte[] kad = "backup-00042"u8.ToArray();
-CreateResponse created = client.Create(new CreateRequest()
+CreateResponse created = client.Send(new CreateRequest()
     .WithObjectType(ObjectType.SymmetricKey)
     .WithAttributes(Tape.AttributesToCreate(TapeFormat.Lto6, kad, [], "XXA012L6")
         .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Aes)
@@ -22,7 +22,7 @@ When the tape is back in the drive, its KAD finds the key:
 
 ```csharp
 byte[] kad = "backup-00042"u8.ToArray(); // read from the tape
-IReadOnlyList<Id> keys = client.Locate(new LocateRequest()
+IReadOnlyList<Id> keys = client.Send(new LocateRequest()
     .WithAttributes(Tape.AttributesToLocate(TapeFormat.Lto6, kad, []))).UniqueIdentifiers ?? [];
 if (keys.Count != 1)
 {

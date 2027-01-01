@@ -588,9 +588,7 @@ pub(crate) unsafe fn builder(
     }
     let password = text(options.password, "password")?.map(Secret::new);
     builder = match text(options.username, "username")? {
-        Some(username) => {
-            builder.credential(Credential::UsernameAndPassword { username, password })
-        }
+        Some(username) => builder.credential(Credential::username_and_password(username, password)),
         None if password.is_none() => builder,
         None => return Err(Failure::argument("options.password needs username")),
     };

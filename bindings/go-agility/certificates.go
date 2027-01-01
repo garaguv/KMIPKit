@@ -20,6 +20,8 @@ const RenewingSuffix = "-renewing"
 // what its X.509 value says. Its texts come from the server: print them with
 // %q. What is not known is nil, or "". From 1.2.0 on.
 type InventoryCertificate struct {
+	_ struct{}
+
 	// UniqueIdentifier is as the server wrote it, as PublicKey and ReplacedBy:
 	// a kmipkit.ReferenceID if as a Reference of KMIP 3.0.
 	UniqueIdentifier kmipkit.ID `json:"unique_identifier"`
@@ -114,6 +116,8 @@ func (i *CertificateInventory) written() (string, error) {
 // CertificateInventory is the certificates a client sees (Certificates).
 // From 1.2.0 on.
 type CertificateInventory struct {
+	_ struct{}
+
 	Certificates []InventoryCertificate `json:"certificates"`
 	// Complete is false if the server did not give every certificate it says
 	// it has.
@@ -127,6 +131,8 @@ type CertificateInventory struct {
 // Renewed is what RenewCertificate did: the server has the new certificate,
 // whatever the problems are. From 1.2.0 on.
 type Renewed struct {
+	_ struct{}
+
 	// Created is the new certificate, read afterwards.
 	Created InventoryCertificate `json:"created"`
 	// Replaced is the one it replaces, which the server keeps.
@@ -138,6 +144,8 @@ type Renewed struct {
 
 // RenewOptions are the options of RenewCertificate. From 1.2.0 on.
 type RenewOptions struct {
+	_ struct{}
+
 	// Offset is after how long the new certificate is Active in the server,
 	// in whole seconds. nil: at once.
 	Offset *time.Duration

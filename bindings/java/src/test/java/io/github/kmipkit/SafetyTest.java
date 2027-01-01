@@ -98,10 +98,10 @@ class SafetyTest {
         try (Client server = loopBack(handler)) {
             PutRequest put = new PutRequest()
                 .uniqueIdentifier("k").putFunction(PutFunction.NEW).object(ServeTest.symmetricKey());
-            server.put(put);
+            server.send(put);
             assertEquals("k", given.get());
             assertEquals(ResultReason.OPERATION_NOT_SUPPORTED,
-                assertThrows(KmipException.class, () -> server.put(put)).resultReason());
+                assertThrows(KmipException.class, () -> server.send(put)).resultReason());
         }
     }
 
@@ -114,7 +114,7 @@ class SafetyTest {
             return answer.withOperations(null).withVendorIdentification("mine");
         });
         try (Client client = loopBack(handler)) {
-            QueryResponse answer = client.query(QUERY);
+            QueryResponse answer = client.send(QUERY);
             assertEquals("mine", answer.vendorIdentification());
             assertTrue(answer.operations() == null || answer.operations().isEmpty(),
                 "operations: " + answer.operations());
@@ -127,7 +127,7 @@ class SafetyTest {
             answer.operations(), null, null, null, null, null, null, null, null, null, null, null, null,
             null, null, null, null, null, List.of(Item.text(0x540001, "ours")), null, null));
         try (Client client = loopBack(handler)) {
-            List<Item> extensions = client.query(QUERY).extensions();
+            List<Item> extensions = client.send(QUERY).extensions();
             assertEquals(1, extensions.size());
             assertEquals(0x540001, extensions.get(0).tag());
             assertEquals("ours", extensions.get(0).textValue());
@@ -146,7 +146,7 @@ class SafetyTest {
         java.util.logging.Handler capture = keepingIn(records);
         log.addHandler(capture);
         try (Client server = loopBack(handler)) {
-            KmipException refused = assertThrows(KmipException.class, () -> server.put(new PutRequest()
+            KmipException refused = assertThrows(KmipException.class, () -> server.send(new PutRequest()
                 .uniqueIdentifier("k").putFunction(PutFunction.NEW).object(ServeTest.symmetricKey())));
             assertEquals(ResultReason.GENERAL_FAILURE, refused.resultReason());
             assertEquals(Handler.UNEXPECTED, refused.resultMessage());
@@ -188,7 +188,7 @@ class SafetyTest {
                 throw new IllegalStateException("the file is gone");
             });
             log.addHandler(capture);
-            client.discoverVersions(new DiscoverVersionsRequest());
+            client.send(new DiscoverVersionsRequest());
         } finally {
             log.removeHandler(capture);
         }
@@ -216,7 +216,7 @@ class SafetyTest {
             throw new AssertionError("the tunnel broke hard");
         }, KmipVersion.V2_1)) {
             KmipException failure = assertThrows(KmipException.class,
-                () -> client.get(new GetRequest().uniqueIdentifier("x")));
+                () -> client.send(new GetRequest().uniqueIdentifier("x")));
             assertTrue(failure.getMessage().contains("the tunnel broke hard"), failure.getMessage());
         }
     }
@@ -225,7 +225,7 @@ class SafetyTest {
     void aTransportThatAnswersNullFailsTheExchangeSayingSo() {
         try (Client client = Client.over(request -> null, KmipVersion.V2_1)) {
             KmipException failure = assertThrows(KmipException.class,
-                () -> client.get(new GetRequest().uniqueIdentifier("x")));
+                () -> client.send(new GetRequest().uniqueIdentifier("x")));
             assertEquals(ErrorKind.CONNECTION, failure.kind(), failure.toString());
             assertTrue(failure.getMessage().contains("Transport.exchange returned null"), failure.getMessage());
         }
@@ -245,10 +245,10 @@ class SafetyTest {
             throw new java.io.IOException("the tunnel broke");
         };
         try (Client client = Client.over(keeping, KmipVersion.V3_0)) {
-            client.query(QUERY);
+            client.send(QUERY);
         }
         try (Client client = Client.over(failing, KmipVersion.V3_0)) {
-            assertThrows(KmipException.class, () -> client.query(QUERY));
+            assertThrows(KmipException.class, () -> client.send(QUERY));
         }
         assertEquals(2, handed.size());
         for (byte[] request : handed) {
@@ -395,7 +395,7 @@ class SafetyTest {
             assertTrue(preview.contains("Credential"), preview);
             assertTrue(preview.contains("someone"), preview);
             assertFalse(preview.contains("hunter2"), preview);
-            client.query(QUERY);
+            client.send(QUERY);
             // Removed once; a second time there is none, and it is not sent.
             assertTrue(client.removeCredential(credential));
             assertFalse(client.removeCredential(credential));
@@ -406,7 +406,7 @@ class SafetyTest {
             assertThrows(KmipException.class, () -> client.addVendor(Vendor.of("nobody we know")));
             client.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.KEEP));
             client.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.FAIL));
-            client.query(QUERY);
+            client.send(QUERY);
         }
     }
 
@@ -424,7 +424,7 @@ class SafetyTest {
                 String preview = client.previewRequest(QUERY);
                 assertTrue(preview.contains("SN-0042") && preview.contains("someone"), preview);
                 assertFalse(preview.contains("hunter2"), preview);
-                client.query(QUERY);
+                client.send(QUERY);
             }
         }
         try (AsyncPool pool = AsyncPool.open(options, 1)) {
@@ -451,7 +451,7 @@ class SafetyTest {
             .encode(Encoding.TTLV);
         try (Client client = Client.over(pending, KmipVersion.V2_1)) {
             KmipException later = assertThrows(KmipException.class,
-                () -> client.get(new GetRequest().uniqueIdentifier("x")));
+                () -> client.send(new GetRequest().uniqueIdentifier("x")));
             assertEquals(ErrorKind.PENDING, later.kind(), later.toString());
             assertArrayEquals(correlation, later.correlationValue());
         }
@@ -487,19 +487,19 @@ class SafetyTest {
         GetRequest missing = new GetRequest().uniqueIdentifier("no-such");
         try (Pool pool = Pool.open(TestServer.get().options().trace(event -> poolTrace.incrementAndGet()), 1)) {
             try (Client first = pool.acquire()) {
-                assertThrows(KmipException.class, () -> first.get(missing));
+                assertThrows(KmipException.class, () -> first.send(missing));
             }
             int afterFirst = poolTrace.get();
             assertTrue(afterFirst > 0);
             try (Client second = pool.acquire()) {
                 second.setTrace(event -> own.incrementAndGet());
-                assertThrows(KmipException.class, () -> second.get(missing));
+                assertThrows(KmipException.class, () -> second.send(missing));
             }
             assertEquals(afterFirst, poolTrace.get(), "the pool's trace was told of the second borrower's calls");
             int owned = own.get();
             assertTrue(owned > 0);
             try (Client third = pool.acquire()) {
-                assertThrows(KmipException.class, () -> third.get(missing));
+                assertThrows(KmipException.class, () -> third.send(missing));
             }
             assertTrue(poolTrace.get() > afterFirst, "the third borrower has no trace");
             assertEquals(owned, own.get(), "the second borrower's trace outlived it");

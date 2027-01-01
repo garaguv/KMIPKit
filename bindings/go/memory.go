@@ -491,6 +491,8 @@ const (
 // ID is a Unique Identifier: almost always the text a server returned. The
 // zero ID is no identifier at all.
 type ID struct {
+	_ struct{}
+
 	// Text is the identifier, for the kinds that have one.
 	Text string
 	// Kind is its form.
@@ -571,6 +573,8 @@ const (
 // OperationData is the Data of a cryptographic operation: the bytes or, in
 // a batch, data an earlier item of it produced. The zero value is no data.
 type OperationData struct {
+	_ struct{}
+
 	// Bytes is the data (DataKindBytes); nil is no data.
 	Bytes Secret
 	// Kind is its form.
@@ -599,6 +603,8 @@ func (d *OperationData) Wipe() { d.Bytes.Wipe() }
 
 // ResponseInfo is what every response has besides its fields.
 type ResponseInfo struct {
+	_ struct{}
+
 	// RawTTLV is the response message as it arrived, if it was TTLV.
 	RawTTLV Secret
 	// RawJSON is the response message as it arrived, if it was JSON.

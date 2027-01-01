@@ -673,11 +673,10 @@ impl FakeServer {
     pub fn identity(&mut self, vendor: &str, name: &str, version: &str) {
         let text = |text: &str| (!text.is_empty()).then(|| text.to_string());
         self.vendor_identification = text(vendor);
-        self.server_information = Some(ServerInformation {
-            server_name: text(name),
-            server_version: text(version),
-            ..ServerInformation::default()
-        });
+        self.server_information = Some(ServerInformation::default().with(|made| {
+            made.server_name = text(name);
+            made.server_version = text(version);
+        }));
     }
 
     /// The number of objects stored, without the records of destroyed ones.
@@ -773,10 +772,8 @@ impl FakeServer {
                 }
                 let longest = request.header.maximum_response_size;
                 self.received.push(request);
-                let response = ResponseMessage {
-                    header: ResponseHeader::new(version, NOW),
-                    batch_items: results,
-                };
+                let response = ResponseMessage::new(ResponseHeader::new(version, NOW))
+                    .with(|made| made.batch_items = results);
                 match longest {
                     Some(longest) => within(response, longest),
                     None => response,
@@ -784,16 +781,16 @@ impl FakeServer {
             }
             // A version this server does not speak, or not a valid message:
             // answered in the server's preferred version.
-            Ok(_) | Err(_) => ResponseMessage {
-                header: ResponseHeader::new(self.versions[0], NOW),
-                batch_items: vec![failure(
-                    None,
-                    (
-                        ResultReason::InvalidMessage,
-                        "cannot read the request".into(),
-                    ),
-                )],
-            },
+            Ok(_) | Err(_) => ResponseMessage::new(ResponseHeader::new(self.versions[0], NOW))
+                .with(|made| {
+                    made.batch_items = vec![failure(
+                        None,
+                        (
+                            ResultReason::InvalidMessage,
+                            "cannot read the request".into(),
+                        ),
+                    )]
+                }),
         };
         ttlv::encode(&response.encode().expect("valid response")).expect("encodable response")
     }
@@ -802,7 +799,7 @@ impl FakeServer {
     fn knows(&self, credentials: &[Credential]) -> bool {
         self.password.as_ref().is_none_or(|(user, wanted)| {
             credentials.iter().any(|credential| {
-                matches!(credential, Credential::UsernameAndPassword { username, password: Some(given) }
+                matches!(credential, Credential::UsernameAndPassword { username, password: Some(given), .. }
                     if username == user && given.as_str() == wanted)
             })
         })
@@ -1030,16 +1027,7 @@ impl FakeServer {
         };
         let id = self.store(object, attributes);
         let id = self.named_for(Operation::Create, id);
-        let response = CreateResponse {
-            object_type: request.object_type,
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = CreateResponse::new(request.object_type, id);
         response.encode(version).map_err(invalid)
     }
 
@@ -1127,26 +1115,15 @@ impl FakeServer {
         let private = ids.pop().expect("two keys");
         self.link(&private, LinkType::PublicKeyLink, &public, version);
         self.link(&public, LinkType::PrivateKeyLink, &private, version);
-        let response = CreateKeyPairResponse {
-            private_key_unique_identifier: self.named_for(Operation::CreateKeyPair, private).into(),
-            public_key_unique_identifier: public.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response =
+            CreateKeyPairResponse::new(self.named_for(Operation::CreateKeyPair, private), public);
         response.encode(version).map_err(invalid)
     }
 
     /// Adds to `from` the link `kind` to `to`, as `version` writes it.
     fn link(&mut self, from: &str, kind: LinkType, to: &str, version: Version) {
         let link = if version < Version::V3_0 {
-            Attribute::Link(Link {
-                link_type: kind.into(),
-                linked_object: Identifier::Id(to.to_string()),
-            })
+            Attribute::Link(Link::new(kind, Identifier::Id(to.to_string())))
         } else {
             let to = Identifier::Reference(to.to_string());
             match kind {
@@ -1252,15 +1229,7 @@ impl FakeServer {
             request.offset,
             version,
         )?;
-        let response = ReKeyResponse {
-            unique_identifier: new.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = ReKeyResponse::new(new);
         response.encode(version).map_err(invalid)
     }
 
@@ -1290,16 +1259,7 @@ impl FakeServer {
         let new_public = self.replace(&public, other, request.offset, version)?;
         self.link(&new_private, LinkType::PublicKeyLink, &new_public, version);
         self.link(&new_public, LinkType::PrivateKeyLink, &new_private, version);
-        let response = ReKeyKeyPairResponse {
-            private_key_unique_identifier: new_private.into(),
-            public_key_unique_identifier: new_public.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = ReKeyKeyPairResponse::new(new_private, new_public);
         response.encode(version).map_err(invalid)
     }
 
@@ -1330,20 +1290,9 @@ impl FakeServer {
             attributes.retain(|attribute| !has_name(attribute));
         }
         attributes.retain(|attribute| !matches!(attribute, Attribute::Other(_)));
-        let certificate = Certificate {
-            certificate_type: CertificateType::X509.into(),
-            certificate_value: certificate_of(&subject),
-        };
+        let certificate = Certificate::new(CertificateType::X509, certificate_of(&subject));
         let id = self.store(ManagedObject::Certificate(certificate), attributes);
-        let response = CertifyResponse {
-            unique_identifier: self.named_for(Operation::Certify, id).into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = CertifyResponse::new(self.named_for(Operation::Certify, id));
         response.encode(version).map_err(invalid)
     }
 
@@ -1390,17 +1339,7 @@ impl FakeServer {
                 format!("{id} is not in that format"),
             ));
         }
-        let response = GetResponse {
-            object_type: object.object_type().into(),
-            unique_identifier: id.into(),
-            object,
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = GetResponse::new(object.object_type(), id, object);
         response.encode(version).map_err(invalid)
     }
 
@@ -1484,16 +1423,8 @@ impl FakeServer {
                 *attribute = Attribute::Other(Ttlv::new(tag, Value::LongInteger(0)));
             }
         }
-        let response = GetAttributesResponse {
-            unique_identifier: id.clone().into(),
-            attributes,
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response =
+            GetAttributesResponse::new(id.clone()).with(|made| made.attributes = attributes);
         response.encode(version).map_err(invalid)
     }
 
@@ -1512,15 +1443,7 @@ impl FakeServer {
             _ => State::Destroyed,
         };
         self.object_mut(&id)?.state = state;
-        let response = DestroyResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = DestroyResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -1541,15 +1464,7 @@ impl FakeServer {
             self.free(&request.attributes, "")?;
             self.store(request.object, request.attributes)
         };
-        let response = RegisterResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = RegisterResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -1564,18 +1479,15 @@ impl FakeServer {
         if let Some(takes) = self.lists_for_ever {
             self.listed += 1;
             std::thread::sleep(takes(self.listed));
-            let response = LocateResponse {
-                unique_identifiers: vec![format!("listed-{}", self.listed).into()],
-                ..Default::default()
-            };
+            let response = LocateResponse::default().with(|made| {
+                made.unique_identifiers = vec![format!("listed-{}", self.listed).into()]
+            });
             return response.encode(version).map_err(invalid);
         }
         if self.never_ends {
             let next = format!("endless-{}", request.offset_items.unwrap_or(0));
-            let response = LocateResponse {
-                unique_identifiers: vec![next.into()],
-                ..Default::default()
-            };
+            let response =
+                LocateResponse::default().with(|made| made.unique_identifiers = vec![next.into()]);
             return response.encode(version).map_err(invalid);
         }
         let date = |attribute: &Attribute| match attribute {
@@ -1622,18 +1534,17 @@ impl FakeServer {
             .and_then(|maximum| usize::try_from(maximum).ok())
             .unwrap_or(usize::MAX)
             .min(self.longest_page);
-        let response = LocateResponse {
-            located_items: (self.says_located_items && !self.ignores_offset_items)
-                .then(|| i32::try_from(located).unwrap_or(i32::MAX)),
-            unique_identifiers: found
+        let response = LocateResponse::default().with(|made| {
+            made.located_items = (self.says_located_items && !self.ignores_offset_items)
+                .then(|| i32::try_from(located).unwrap_or(i32::MAX));
+            made.unique_identifiers = found
                 .into_iter()
                 .take(self.furthest)
                 .skip(offset)
                 .take(maximum)
                 .map(|(_, id)| id.clone().into())
-                .collect(),
-            ..Default::default()
-        };
+                .collect();
+        });
         response.encode(version).map_err(invalid)
     }
 
@@ -1647,15 +1558,7 @@ impl FakeServer {
         }
         stored.state = State::Active;
         self.note(&id, vec![Attribute::ActivationDate(today())]);
-        let response = ActivateResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = ActivateResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -1689,15 +1592,7 @@ impl FakeServer {
             false => Attribute::DeactivationDate(today()),
         });
         self.note(&id, noted);
-        let response = RevokeResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = RevokeResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -1709,15 +1604,7 @@ impl FakeServer {
         let reason = request.deactivation_reason;
         noted.extend(reason.map(Attribute::DeactivationReason));
         self.note(&id, noted);
-        let response = DeactivateResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = DeactivateResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -1735,15 +1622,7 @@ impl FakeServer {
             return Err((reason, format!("{tag} is not kept here")));
         }
         self.object_mut(&id)?.attributes.push(request.new_attribute);
-        let response = AddAttributeResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = AddAttributeResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -1756,15 +1635,7 @@ impl FakeServer {
         let tag = request.new_attribute.tag();
         attributes.retain(|attribute| attribute.tag() != tag);
         attributes.push(request.new_attribute);
-        let response = SetAttributeResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = SetAttributeResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -1790,15 +1661,7 @@ impl FakeServer {
             return Err(no_instance(&id));
         };
         attributes[position] = request.new_attribute;
-        let response = ModifyAttributeResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = ModifyAttributeResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -1834,15 +1697,7 @@ impl FakeServer {
         if attributes.len() == before {
             return Err(no_instance(&id));
         }
-        let response = DeleteAttributeResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = DeleteAttributeResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -1867,13 +1722,12 @@ impl FakeServer {
                 &request,
             )?;
             self.outputs.insert(spec::Data::Encrypt, data.clone());
-            let response = EncryptResponse {
-                unique_identifier: Some(id.into()),
-                data: Some(Secret::new(data)),
-                iv_counter_nonce: self.own_iv.clone().or(made),
-                authenticated_encryption_tag: tag,
-                ..Default::default()
-            };
+            let response = EncryptResponse::default().with(|answer| {
+                answer.unique_identifier = Some(id.into());
+                answer.data = Some(Secret::new(data));
+                answer.iv_counter_nonce = self.own_iv.clone().or(made);
+                answer.authenticated_encryption_tag = tag;
+            });
             return self.left_out(response).encode(version).map_err(invalid);
         }
         let data = match request.data {
@@ -1898,13 +1752,12 @@ impl FakeServer {
             true => vec![0],
             false => tag_of(&self.known_as(&id), iv, additional.as_deref(), &data),
         });
-        let response = EncryptResponse {
-            unique_identifier: Some(id.into()),
-            data: Some(Secret::new(data)),
-            iv_counter_nonce: iv,
-            authenticated_encryption_tag: tag,
-            ..Default::default()
-        };
+        let response = EncryptResponse::default().with(|made| {
+            made.unique_identifier = Some(id.into());
+            made.data = Some(Secret::new(data));
+            made.iv_counter_nonce = iv;
+            made.authenticated_encryption_tag = tag;
+        });
         response.encode(version).map_err(invalid)
     }
 
@@ -1921,12 +1774,11 @@ impl FakeServer {
                 &request,
             )?;
             self.outputs.insert(spec::Data::Decrypt, data.clone());
-            let response = DecryptResponse {
-                unique_identifier: Some(id.clone().into()),
-                data: (self.leaves_out != Some(daily::LeavesOut::Decrypted))
-                    .then(|| Secret::new(data)),
-                ..Default::default()
-            };
+            let response = DecryptResponse::default().with(|made| {
+                made.unique_identifier = Some(id.clone().into());
+                made.data = (self.leaves_out != Some(daily::LeavesOut::Decrypted))
+                    .then(|| Secret::new(data));
+            });
             return response.encode(version).map_err(invalid);
         }
         if let (true, Some(Data::Bytes(data))) = (self.authenticates, &request.data) {
@@ -1945,11 +1797,10 @@ impl FakeServer {
         }
         let data = self.transform(&id, request.data)?;
         self.outputs.insert(spec::Data::Decrypt, data.clone());
-        let response = DecryptResponse {
-            unique_identifier: Some(id.into()),
-            data: Some(Secret::new(data)),
-            ..Default::default()
-        };
+        let response = DecryptResponse::default().with(|made| {
+            made.unique_identifier = Some(id.into());
+            made.data = Some(Secret::new(data));
+        });
         response.encode(version).map_err(invalid)
     }
 
@@ -1966,11 +1817,10 @@ impl FakeServer {
             true => real::sign(self.active(&id)?, &request, self.hashes_digests_again)?,
             false => signature_of(&self.known_as(&id), request.data),
         };
-        let response = SignResponse {
-            signature_data: Some(signature),
-            unique_identifier: Some(id.into()),
-            ..Default::default()
-        };
+        let response = SignResponse::default().with(|made| {
+            made.signature_data = Some(signature);
+            made.unique_identifier = Some(id.into());
+        });
         response.encode(version).map_err(invalid)
     }
 
@@ -2006,11 +1856,10 @@ impl FakeServer {
             true => spec::ValidityIndicator::Valid,
             false => spec::ValidityIndicator::Invalid,
         };
-        let response = SignatureVerifyResponse {
-            unique_identifier: Some(id.into()),
-            validity_indicator: Some(validity.into()),
-            ..Default::default()
-        };
+        let response = SignatureVerifyResponse::default().with(|made| {
+            made.unique_identifier = Some(id.into());
+            made.validity_indicator = Some(validity.into());
+        });
         response.encode(version).map_err(invalid)
     }
 
@@ -2322,16 +2171,7 @@ impl FakeServer {
         ];
         self.says_quantum_safe(&mut response, of_quantum.map(asked));
         if asked(QueryFunction::QueryRNGs) {
-            response.rng_parameters = vec![RngParameters {
-                rng_algorithm: RngAlgorithm::Unspecified.into(),
-                cryptographic_algorithm: None,
-                cryptographic_length: None,
-                hashing_algorithm: None,
-                drbg_algorithm: None,
-                recommended_curve: None,
-                fips186_variation: None,
-                prediction_resistance: None,
-            }];
+            response.rng_parameters = vec![RngParameters::new(RngAlgorithm::Unspecified)];
         }
         if asked(QueryFunction::QueryServerInformation) {
             response.vendor_identification = self.vendor_identification.clone();
@@ -2357,20 +2197,14 @@ impl FakeServer {
             .iter()
             .map(|version| ProtocolVersion::from(*version));
         let asked = request.protocol_versions;
-        let response = DiscoverVersionsResponse {
-            protocol_versions: match &self.advertised {
+        let response = DiscoverVersionsResponse::default().with(|made| {
+            made.protocol_versions = match &self.advertised {
                 Some(advertised) => advertised.clone(),
                 None => own
                     .filter(|v| asked.is_empty() || asked.contains(v))
                     .collect(),
-            },
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+            }
+        });
         response.encode(version).map_err(invalid)
     }
 }
@@ -2598,16 +2432,11 @@ fn invalid(error: Error) -> Failure {
 }
 
 pub fn failure(operation: Option<Operation>, (reason, message): Failure) -> ResponseBatchItem {
-    ResponseBatchItem {
-        operation: operation.map(Into::into),
-        unique_batch_item_id: None,
-        result_status: ResultStatus::OperationFailed.into(),
-        result_reason: Some(reason.into()),
-        result_message: Some(message),
-        asynchronous_correlation_value: None,
-        payload: None,
-        message_extensions: Vec::new(),
-    }
+    ResponseBatchItem::new(ResultStatus::OperationFailed).with(|made| {
+        made.operation = operation.map(Into::into);
+        made.result_reason = Some(reason.into());
+        made.result_message = Some(message);
+    })
 }
 
 /// The answer of a server that only shows what it received: the request
@@ -2629,13 +2458,12 @@ pub fn echo(request: &[u8], document: &str) -> Vec<u8> {
         ),
         None => (Version::V2_1, None),
     };
-    let response = ResponseMessage {
-        header: ResponseHeader::new(version, NOW),
-        batch_items: vec![failure(
+    let response = ResponseMessage::new(ResponseHeader::new(version, NOW)).with(|made| {
+        made.batch_items = vec![failure(
             operation,
             (ResultReason::GeneralFailure, document.to_string()),
-        )],
-    };
+        )]
+    });
     ttlv::encode(&response.encode().expect("valid response")).expect("encodable response")
 }
 

@@ -50,7 +50,7 @@ class DeepAnswersTest {
                     try (Client client = Client.connect(options)) {
                         id[0] = client.createAesKey(256, KeyPurpose.ENCRYPT).send().uniqueIdentifier().text();
                         for (int i = 0; encoding == Encoding.JSON && i < 1000; i++) {
-                            client.get(new GetRequest().uniqueIdentifier(id[0]));
+                            client.send(new GetRequest().uniqueIdentifier(id[0]));
                         }
                     }
                 });
@@ -71,7 +71,7 @@ class DeepAnswersTest {
         }
 
         private static void read(Client client, String id, Encoding encoding) {
-            GetResponse answer = client.get(new GetRequest().uniqueIdentifier(id));
+            GetResponse answer = client.send(new GetRequest().uniqueIdentifier(id));
             Item deep = answer.extensions().get(0);
             byte[] written = deep.encode(encoding);
             last = Item.decode(encoding, written).toString();

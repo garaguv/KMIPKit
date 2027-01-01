@@ -58,7 +58,7 @@ static String verifyDigest(Client client, String publicKey, byte[] sha256, byte[
         .item();
     int validity;
     try {
-        validity = client.signatureVerify(new SignatureVerifyRequest()
+        validity = client.send(new SignatureVerifyRequest()
             .uniqueIdentifier(publicKey)
             .cryptographicParameters(pss)
             .digestedData(sha256)

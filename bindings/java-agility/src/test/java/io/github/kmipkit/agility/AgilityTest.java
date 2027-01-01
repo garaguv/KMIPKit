@@ -872,11 +872,11 @@ class AgilityTest {
                      .retry(Retry.of(0, Duration.ZERO)))) {
                 relay.trickle(honest ? 1 : 200);
                 if (honest) {
-                    assertNotNull(client.discoverVersions(new DiscoverVersionsRequest()));
+                    assertNotNull(client.send(new DiscoverVersionsRequest()));
                 } else {
                     long started = System.nanoTime();
                     assertEquals(ErrorKind.CONNECTION, assertThrows(KmipException.class,
-                        () -> client.discoverVersions(new DiscoverVersionsRequest())).kind());
+                        () -> client.send(new DiscoverVersionsRequest())).kind());
                     assertTrue(System.nanoTime() - started < 15_000_000_000L);
                 }
             }

@@ -25,14 +25,7 @@ use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Version, profiles, vendors};
 
 fn device(serial: &str) -> Credential {
-    Credential::Device {
-        device_serial_number: Some(serial.into()),
-        password: None,
-        device_identifier: None,
-        network_identifier: None,
-        machine_identifier: None,
-        media_identifier: None,
-    }
+    Credential::device(Some(serial.into()), None, None, None, None, None)
 }
 
 #[test]
@@ -44,23 +37,14 @@ fn an_item_is_what_its_type_says() {
         assert_eq!(&<T as Item>::decode(&item, tag, version).unwrap(), value);
         item
     }
-    let nonce = Nonce {
-        id: vec![1, 2],
-        value: vec![3],
-    };
+    let nonce = Nonce::new(vec![1, 2], vec![3]);
     let item = same(&nonce, Tag::Nonce, version);
     assert_eq!(item.children()[0].value, Value::ByteString(vec![1, 2]));
-    let extension = MessageExtension {
-        vendor_identification: "acme".into(),
-        criticality_indicator: true,
-        vendor_extension: vec![Ttlv::new(Tag::Comment, Value::from("a"))],
-    };
+    let extension = MessageExtension::new("acme", true)
+        .with(|made| made.vendor_extension = vec![Ttlv::new(Tag::Comment, Value::from("a"))]);
     let item = same(&extension, Tag::MessageExtension, version);
     assert_eq!(item.children().len(), 3);
-    let request = CertificateRequest {
-        certificate_request_type: CertificateRequestType::Pkcs10.into(),
-        certificate_request_value: b"der".to_vec(),
-    };
+    let request = CertificateRequest::new(CertificateRequestType::Pkcs10, b"der".to_vec());
     // KMIP 2.0 and later have it.
     let item = same(&request, Tag::CertificateRequest, version);
     assert_eq!(item.children()[1].value, Value::ByteString(b"der".to_vec()));
@@ -320,11 +304,7 @@ fn the_options_of_a_get() {
     // What a vendor adds to a message goes with the request.
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(shared.clone(), Version::V2_1);
-    let extension = MessageExtension {
-        vendor_identification: "acme".into(),
-        criticality_indicator: false,
-        vendor_extension: Vec::new(),
-    };
+    let extension = MessageExtension::new("acme", false);
     let locate = client.locate().into_request();
     let options = CallOptions::new().message_extension(extension.clone());
     client.send_with(&locate, &options).unwrap();
@@ -536,9 +516,8 @@ mod asynchronous {
         let received = shared.0.lock().unwrap().received.clone();
         assert!(received.iter().all(|m| m.header.credentials.is_empty()));
 
-        let destroy = DestroyRequest {
-            unique_identifier: Some("the-key".into()),
-        };
+        let destroy =
+            DestroyRequest::default().with(|made| made.unique_identifier = Some("the-key".into()));
         let shown = client.preview_request(&destroy, &CallOptions::new());
         assert!(shown.unwrap().contains("the-key"));
         assert_eq!(shared.0.lock().unwrap().received.len(), received.len());
@@ -550,16 +529,13 @@ mod asynchronous {
         let shared = Shared::new(&[Version::V2_1]);
         let mut now = kmipkit::Client::over(shared.clone(), Version::V2_1);
         let mut later = Client::over(Least(shared), Version::V2_1);
-        let parameters = || CryptographicParameters {
-            block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-            ..Default::default()
+        let parameters = || {
+            CryptographicParameters::default()
+                .with(|made| made.block_cipher_mode = Some(BlockCipherMode::Gcm.into()))
         };
-        let wrapped = || KeyWrappingSpecification {
-            wrapping_method: WrappingMethod::Encrypt.into(),
-            encryption_key_information: None,
-            mac_signature_key_information: None,
-            attribute_names: vec!["Name".into()],
-            encoding_option: None,
+        let wrapped = || {
+            KeyWrappingSpecification::new(WrappingMethod::Encrypt)
+                .with(|made| made.attribute_names = vec!["Name".into()])
         };
         macro_rules! same {
             ($client:ident => $call:expr) => {{

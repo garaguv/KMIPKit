@@ -17,7 +17,7 @@ System.out.println("created " + created.uniqueIdentifier());
 That is the request form's
 
 ```java
-CreateResponse created = client.create(new CreateRequest()
+CreateResponse created = client.send(new CreateRequest()
     .objectType(ObjectType.SYMMETRIC_KEY)
     .attributes(new Attributes()
         .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
@@ -42,7 +42,7 @@ covers ([below](#a-field-no-shortcut-covers)).
 - **A start** is a method of `Client` (from the interface `Shortcuts`) and
   of `AsyncPool` (from `AsyncShortcuts`), next to the method of the same
   operation that takes a request: `client.get(key)` beside
-  `client.get(new GetRequest()...)`. A `Pool` lends `Client`s, which have
+  `client.send(new GetRequest()...)`. A `Pool` lends `Client`s, which have
   them.
 - **It returns the request being prepared**: a `CreateCall`, a `GetCall`...
   (one class per operation that has something to refine; `OperationCall`
@@ -66,14 +66,9 @@ programs write most. Each takes Rust's arguments in Rust's order; where
 Rust takes an identifier, Java takes a `String` or an `Id`. None takes
 `null`: it throws `NullPointerException` before anything is sent.
 
-A start has the name of the operation's method of the request form when
-Rust's call does (`register(Item)` and `register(RegisterRequest)`,
-`get(String)`, `get(Id)` and `get(GetRequest)`): Java chooses by the type
-of the argument, so the common calls are written as in Rust. A `null`
-written as is has no type to choose by, and `client.register(null)` does
-not compile (*reference to register is ambiguous*); neither method would
-take it anyway. A variable that may be null has its type, and chooses:
-`client.register(object)` with `Item object` is the shortcut.
+Java chooses between `get(String)` and `get(Id)` by the type of the argument.
+A `null` written as is has none to choose by, and `client.get(null)` does not
+compile (*reference to get is ambiguous*); neither would take it anyway.
 
 | Rust | Java | Returns, from a `Client` |
 |---|---|---|
@@ -330,7 +325,7 @@ LocateResponse archived = client.locate()
     .name("backups")
     .with(request -> request.storageStatusMask(StorageStatusMask.ARCHIVAL_STORAGE))
     .send();
-QueryResponse answer = client.query(new QueryRequest()
+QueryResponse answer = client.send(new QueryRequest()
     .queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
 System.out.println(created.uniqueIdentifier() + " " + archived.uniqueIdentifiers() + " "
     + answer.operations().size());

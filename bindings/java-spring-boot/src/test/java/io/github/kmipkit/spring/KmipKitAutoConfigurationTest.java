@@ -78,7 +78,7 @@ class KmipKitAutoConfigurationTest {
             assertThat(context).hasSingleBean(ClientOptions.class).hasSingleBean(Pool.class)
                 .doesNotHaveBean(Envelope.class).doesNotHaveBean(Guard.class);
             try (Client client = context.getBean(Pool.class).acquire()) {
-                assertThat(client.discoverVersions(new DiscoverVersionsRequest()).protocolVersions()).isNotEmpty();
+                assertThat(client.send(new DiscoverVersionsRequest()).protocolVersions()).isNotEmpty();
             }
         });
     }
@@ -246,8 +246,8 @@ class KmipKitAutoConfigurationTest {
                     "kmipkit.disable-tls-session-reuse=" + disabled)
                 .run(context -> {
                     try (Client client = context.getBean(Pool.class).acquire()) {
-                        client.discoverVersions(new DiscoverVersionsRequest());
-                        client.discoverVersions(new DiscoverVersionsRequest());
+                        client.send(new DiscoverVersionsRequest());
+                        client.send(new DiscoverVersionsRequest());
                     }
                     assertThat(server.say("resumed " + port).endsWith(" 0")).isEqualTo(disabled);
                 });
@@ -263,7 +263,7 @@ class KmipKitAutoConfigurationTest {
                 "kmipkit.connection=per-request", "kmipkit.pool.size=1", "kmipkit.pool.wait=50ms").run(context -> {
                     Pool pool = context.getBean(Pool.class);
                     try (Client client = pool.acquire()) {
-                        client.discoverVersions(new DiscoverVersionsRequest());
+                        client.send(new DiscoverVersionsRequest());
                         assertThatThrownBy(pool::acquire).isInstanceOfSatisfying(KmipException.class,
                             failure -> assertThat(failure.kind()).isEqualTo(ErrorKind.POOL_TIMEOUT));
                     }
@@ -308,7 +308,7 @@ class KmipKitAutoConfigurationTest {
                 "kmipkit.network-identifier=network-1", "kmipkit.machine-identifier=machine-1", "kmipkit.media-identifier=media-1")
                 .run(context -> {
                     try (Client client = context.getBean(Pool.class).acquire()) {
-                        assertThatThrownBy(() -> client.discoverVersions(new DiscoverVersionsRequest()))
+                        assertThatThrownBy(() -> client.send(new DiscoverVersionsRequest()))
                             .isInstanceOf(KmipException.class).hasMessageNotContaining("hunter2");
                     }
                 });
@@ -356,9 +356,9 @@ class KmipKitAutoConfigurationTest {
             .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 64));
         try (Client client = pool.acquire()) {
             if (refused) {
-                assertThatThrownBy(() -> client.create(des)).isInstanceOf(KmipException.class).hasMessageContaining("no-des");
+                assertThatThrownBy(() -> client.send(des)).isInstanceOf(KmipException.class).hasMessageContaining("no-des");
             } else {
-                client.create(des);
+                client.send(des);
             }
         }
     }
@@ -380,7 +380,7 @@ class KmipKitAutoConfigurationTest {
         ApplicationContextRunner on = with.withPropertyValues("kmipkit.telemetry=true");
         on.run(context -> {
             try (Client client = context.getBean(Pool.class).acquire()) {
-                client.discoverVersions(new DiscoverVersionsRequest());
+                client.send(new DiscoverVersionsRequest());
                 assertThat(reader.collectAllMetrics()).extracting(MetricData::getName).contains(
                     "rpc.client.call.duration", "kmip.client.connection.count", "kmip.client.connection.max");
             }
@@ -394,7 +394,7 @@ class KmipKitAutoConfigurationTest {
         on.withBean(KmipKitOptionsCustomizer.class, () -> options -> options.trace(event -> events.incrementAndGet()))
             .run(context -> {
                 try (Client client = context.getBean(Pool.class).acquire()) {
-                    client.discoverVersions(new DiscoverVersionsRequest());
+                    client.send(new DiscoverVersionsRequest());
                 }
             });
         assertThat(events.get()).isPositive();

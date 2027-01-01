@@ -214,7 +214,7 @@ public sealed class ItemsStructuresSafetyTest
         System.Diagnostics.Trace.Listeners.Add(listener);
         try
         {
-            client.DiscoverVersions(new DiscoverVersionsRequest());
+            client.Send(new DiscoverVersionsRequest());
         }
         finally
         {
@@ -235,7 +235,7 @@ public sealed class ItemsStructuresSafetyTest
         System.Diagnostics.Trace.Listeners.Add(listener);
         try
         {
-            client.DiscoverVersions(new DiscoverVersionsRequest());
+            client.Send(new DiscoverVersionsRequest());
         }
         finally
         {
@@ -376,7 +376,7 @@ public sealed class ItemsStructuresSafetyTest
         })))
         {
             clientRef = client;
-            client.DiscoverVersions(new DiscoverVersionsRequest());
+            client.Send(new DiscoverVersionsRequest());
         }
         Assert.NotNull(reentryError);
 
@@ -385,7 +385,7 @@ public sealed class ItemsStructuresSafetyTest
         closed.Dispose();
         closed.Dispose(); // idempotent
         Assert.True(closed.IsClosed);
-        Assert.Throws<ObjectDisposedException>(() => closed.DiscoverVersions(new DiscoverVersionsRequest()));
+        Assert.Throws<ObjectDisposedException>(() => closed.Send(new DiscoverVersionsRequest()));
     }
 
     /// <summary>A list another thread adds to: it has one more each time its length is asked.</summary>

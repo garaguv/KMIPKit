@@ -21,7 +21,7 @@ does both in one request.
 Prints which attributes an object has, without their values.
 
 ```csharp
-IReadOnlyList<Item> has = client.GetAttributeList(new GetAttributeListRequest()
+IReadOnlyList<Item> has = client.Send(new GetAttributeListRequest()
     .WithUniqueIdentifier(key)).AttributeReferences ?? [];
 foreach (Item reference in has)
 {
@@ -45,7 +45,7 @@ avoids replacing a contact that another person wrote.
 ```csharp
 static bool AddContactIfMissing(Client client, string key, string contact)
 {
-    IReadOnlyList<Item> refs = client.GetAttributeList(
+    IReadOnlyList<Item> refs = client.Send(
         new GetAttributeListRequest().WithUniqueIdentifier(key)).AttributeReferences ?? [];
     bool has = refs.Any(reference =>
         !reference.IsStructure && reference.EnumerationValue == Tag.ContactInformation);

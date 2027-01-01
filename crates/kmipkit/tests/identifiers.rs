@@ -216,11 +216,10 @@ fn a_multi_part_operation_goes_on_with_its_own_key_in_a_batch() {
         .create_aes_key(128, KeyPurpose::Encrypt)
         .unwrap()
         .into_request();
-    let next_part = EncryptRequest {
-        data: Some(b"more".to_vec().into()),
-        correlation_value: Some(vec![7; 8]),
-        ..Default::default()
-    };
+    let next_part = EncryptRequest::default().with(|made| {
+        made.data = Some(b"more".to_vec().into());
+        made.correlation_value = Some(vec![7; 8]);
+    });
     let mut batch = client.batch();
     let created = batch.add(&create).unwrap();
     let encrypted = batch.add(&next_part).unwrap();

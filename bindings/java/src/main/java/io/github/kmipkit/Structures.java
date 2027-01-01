@@ -13,13 +13,13 @@ import java.util.Objects;
  * builds it, so that no tag is written by hand.
  *
  * <pre>{@code
- * client.revoke(new RevokeRequest()
+ * client.send(new RevokeRequest()
  *     .uniqueIdentifier(id)
  *     .revocationReason(Structures.revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION)));
  *
  * Item key = Structures.symmetricKey(Structures.keyBlock(
  *     KeyFormatType.RAW, material, CryptographicAlgorithm.AES, 256));
- * client.register(new RegisterRequest()
+ * client.send(new RegisterRequest()
  *     .objectType(ObjectType.SYMMETRIC_KEY)
  *     .object(key)
  *     .attributes(attributes));

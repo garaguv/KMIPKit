@@ -15,18 +15,17 @@ use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::operations::CreateKeyPairRequest;
 use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
 
-let pair = client.send(&CreateKeyPairRequest {
-    common_attributes: Some(vec![Attribute::CryptographicAlgorithm(
+let pair = client.send(&CreateKeyPairRequest::default().with(|made| {
+    made.common_attributes = Some(vec![Attribute::CryptographicAlgorithm(
         CryptographicAlgorithm::MlDsa65.into(),
-    )]),
-    private_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+    )]);
+    made.private_key_attributes = Some(vec![Attribute::CryptographicUsageMask(
         CryptographicUsageMask::SIGN,
-    )]),
-    public_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+    )]);
+    made.public_key_attributes = Some(vec![Attribute::CryptographicUsageMask(
         CryptographicUsageMask::VERIFY,
-    )]),
-    ..CreateKeyPairRequest::default()
-})?;
+    )]);
+}))?;
 client.activate(&pair.private_key_unique_identifier).send()?;
 client.activate(&pair.public_key_unique_identifier).send()?;
 ```

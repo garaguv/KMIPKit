@@ -425,10 +425,8 @@ impl Pool {
     /// # fn example(pool: &kmipkit::client::Pool) -> Result<(), kmipkit::Error> {
     /// use kmipkit::protocol::operations::GetRequest;
     ///
-    /// let request = GetRequest {
-    ///     unique_identifier: Some("the-key-id".into()),
-    ///     ..GetRequest::default()
-    /// };
+    /// let request = GetRequest::default()
+    ///     .with(|request| request.unique_identifier = Some("the-key-id".into()));
     /// let key = pool.send(&request)?;
     /// # Ok(())
     /// # }

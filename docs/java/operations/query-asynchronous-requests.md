@@ -23,7 +23,7 @@ Lists the requests that are not finished, or whose result nobody has asked
 for.
 
 ```java
-List<Item> requests = client.queryAsynchronousRequests(
+List<Item> requests = client.send(
     new QueryAsynchronousRequestsRequest()).asynchronousRequests();
 for (Item request : requests == null ? List.<Item>of() : requests) {
     System.out.println(Kmip.valueName(Tag.OPERATION, request.child(Tag.OPERATION).enumerationValue())
@@ -41,7 +41,7 @@ the others.
 
 ```java
 static List<byte[]> creations(Client client, List<byte[]> ready) {
-    List<Item> requests = client.queryAsynchronousRequests(new QueryAsynchronousRequestsRequest()
+    List<Item> requests = client.send(new QueryAsynchronousRequestsRequest()
         .operations(Item.structure(Tag.OPERATIONS,
             Item.enumeration(Tag.OPERATION, Operation.CREATE)))).asynchronousRequests();
     List<byte[]> running = new ArrayList<>();
@@ -58,7 +58,7 @@ static List<byte[]> creations(Client client, List<byte[]> ready) {
 
 /** Whether the server still knows a request whose correlation value was stored. */
 static boolean stillKnown(Client client, byte[] correlation) {
-    List<Item> requests = client.queryAsynchronousRequests(new QueryAsynchronousRequestsRequest()
+    List<Item> requests = client.send(new QueryAsynchronousRequestsRequest()
         .asynchronousCorrelationValues(Item.structure(Tag.ASYNCHRONOUS_CORRELATION_VALUES,
             Item.bytes(Tag.ASYNCHRONOUS_CORRELATION_VALUE, correlation)))).asynchronousRequests();
     return requests != null && !requests.isEmpty();

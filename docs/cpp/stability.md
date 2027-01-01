@@ -39,6 +39,14 @@ start, or not know an option ([the rules](../releases.md#the-abi-of-the-c-librar
 which is refused: the call throws `InvalidArgumentError` with `the structure
 sets a field this library does not know`.
 
+## The members of a structure
+
+A structure with no constructor (`Handler`, `ClientOptions`, each request and
+response) is written with the names of its members:
+`Handler{.on_put = store}`. A MINOR may add one, at the end. A list without
+names, and a structured binding of one, depend on how many there are, and a
+MINOR may break them.
+
 ## Supported compilers and platforms
 
 - **C++ standard**: C++20 (`cxx_std_20`).

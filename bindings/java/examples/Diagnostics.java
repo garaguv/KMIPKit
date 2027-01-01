@@ -78,7 +78,7 @@ public final class Diagnostics {
             //    already. The first question: did the server answer, or was
             //    there nothing to act on?
             try {
-                client.get(new GetRequest().uniqueIdentifier("there is no such object"));
+                client.send(new GetRequest().uniqueIdentifier("there is no such object"));
             } catch (KmipServerException refusal) {
                 System.out.println("--- an error ---\n" + refusal.getMessage());
                 if (refusal.hint() != null) {
@@ -97,7 +97,7 @@ public final class Diagnostics {
 
             // 4. A response keeps the message it was read from, exactly as it
             //    arrived, for when even the trace is not enough.
-            GetResponse got = client.get(new GetRequest().uniqueIdentifier(key));
+            GetResponse got = client.send(new GetRequest().uniqueIdentifier(key));
             int length = got.rawTtlv() == null ? 0 : got.rawTtlv().length;
             System.out.println("\n--- the raw response: " + length + " bytes of TTLV ---");
         } finally {

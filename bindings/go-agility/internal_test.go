@@ -302,7 +302,7 @@ func TestEveryWordOfTheLibraryIsKnown(t *testing.T) {
 	want := &KMSReport{
 		VendorIdentification: "v", ServerName: "s", ProductName: "p", ServerVersion: "1", Version: kmipkit.Version30,
 		Measured: &MeasuredOn{Product: "m", Version: "2"},
-		Recipes:  []RecipeCheck{{"a", CapabilityYes, "w"}, {"b", CapabilityNo, "w"}, {"c", CapabilityUnknown, "w"}},
+		Recipes:  []RecipeCheck{{Recipe: "a", Can: CapabilityYes, Why: "w"}, {Recipe: "b", Can: CapabilityNo, Why: "w"}, {Recipe: "c", Can: CapabilityUnknown, Why: "w"}},
 	}
 	want.JSON = report.JSON // Its own: TestEachReportHasItsJSON.
 	if err != nil || !reflect.DeepEqual(report, want) {

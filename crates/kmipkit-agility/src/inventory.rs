@@ -308,14 +308,11 @@ pub(crate) async fn locate(
         let (mut of_kind, mut offset) = (Pages::default(), None);
         loop {
             let page = client
-                .send(&LocateRequest {
-                    maximum_items: Some(page_size),
-                    offset_items: offset,
-                    storage_status_mask: None,
-                    object_group_member: None,
-                    object_class_mask: None,
-                    attributes: vec![Attribute::ObjectType(kind.into())],
-                })
+                .send(&LocateRequest::default().with(|made| {
+                    made.maximum_items = Some(page_size);
+                    made.offset_items = offset;
+                    made.attributes = vec![Attribute::ObjectType(kind.into())];
+                }))
                 .await?;
             let before = of_kind.ids.len();
             let after = of_kind.add(page.unique_identifiers, page.located_items);
@@ -461,15 +458,14 @@ fn meant(
     let hedges = parameters.deterministic.is_none()
         && Tag::Deterministic.is_defined_in(version)
         && algorithm.is_some_and(|algorithm| algorithm.name().contains("-DSA-"));
-    CryptographicParameters {
-        digital_signature_algorithm: name.map(Into::into),
-        hashing_algorithm: hash.map(Into::into),
-        padding_method: padding.map(Into::into),
-        mask_generator: generator.then(|| MaskGenerator::Mgf1.into()),
-        mask_generator_hashing_algorithm: its_hash.then(|| H::Sha1.into()),
-        deterministic: hedges.then_some(false),
-        ..CryptographicParameters::default()
-    }
+    CryptographicParameters::default().with(|made| {
+        made.digital_signature_algorithm = name.map(Into::into);
+        made.hashing_algorithm = hash.map(Into::into);
+        made.padding_method = padding.map(Into::into);
+        made.mask_generator = generator.then(|| MaskGenerator::Mgf1.into());
+        made.mask_generator_hashing_algorithm = its_hash.then(|| H::Sha1.into());
+        made.deterministic = hedges.then_some(false);
+    })
 }
 
 /// `given`, with what it leaves out and `own` says. `None` if they are not of

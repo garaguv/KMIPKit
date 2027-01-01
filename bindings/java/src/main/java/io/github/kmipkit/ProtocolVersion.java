@@ -16,7 +16,7 @@ import java.util.Optional;
  * not speak (1.4) too. {@link #toString()} writes it as people do.
  *
  * <pre>{@code
- * DiscoverVersionsResponse answer = client.discoverVersions(new DiscoverVersionsRequest());
+ * DiscoverVersionsResponse answer = client.send(new DiscoverVersionsRequest());
  * List<ProtocolVersion> versions = ProtocolVersion.all(answer.protocolVersions());
  * System.out.println("the server speaks KMIP " + versions); // [2.1, 2.0, 1.4]
  * }</pre>

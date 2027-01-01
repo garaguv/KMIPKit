@@ -71,7 +71,7 @@ public sealed class CommonPostQuantumTest
         return Kmip.ObjectKeyBytes((format is null ? call : call.WithKeyFormat(format.Value)).Send().Object, on.Client.Version);
     }
 
-    private static Id Opened(On on, Id key, byte[] data) => on.Client.Decapsulate(
+    private static Id Opened(On on, Id key, byte[] data) => on.Client.Send(
         new DecapsulateRequest { UniqueIdentifier = key, Data = data, Attributes = ToDerive() }).UniqueIdentifier!;
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class CommonPostQuantumTest
                 return;
             }
             CreateKeyPairResponse pair = on.Client.CreateKeyPairOf(Value(row[0])).WithActive().Send();
-            EncapsulateResponse made = on.Client.Encapsulate(new EncapsulateRequest
+            EncapsulateResponse made = on.Client.Send(new EncapsulateRequest
             {
                 UniqueIdentifier = pair.PublicKeyUniqueIdentifier,
                 Attributes = ToDerive(),

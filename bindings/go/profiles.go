@@ -20,6 +20,8 @@ import (
 // that server's profile, and sends the same calls to all of them: it never
 // asks which server it is talking to.
 type Profile struct {
+	_ struct{}
+
 	// Product is the product, as people call it: "Cosmian KMS" (any case),
 	// or its Name, "cosmian_kms". FindProfile and Profiles give the first.
 	Product string
@@ -249,6 +251,8 @@ func (p Profile) Identifies() *ProfileIdentity {
 // its answer to Query (Profile.Identifies). Each text is compared whole,
 // without regard to ASCII case.
 type ProfileIdentity struct {
+	_ struct{}
+
 	// VendorIdentification is the Vendor Identification the server gives:
 	// "cosmian".
 	VendorIdentification string
@@ -357,6 +361,8 @@ func (p Profile) Negotiation() Negotiation {
 
 // ProfileEntry is one setting of a profile, with why the profile sets it.
 type ProfileEntry struct {
+	_ struct{}
+
 	// Setting is the setting, as docs/profiles.md and the tables of the
 	// profiles name it: "mask_names", "negotiation"...
 	Setting string
@@ -376,6 +382,8 @@ type ProfileEntry struct {
 // ProfileNote is why a profile sets a setting: the fields of the INTEROP
 // note the library keeps with it (docs/interop.md).
 type ProfileNote struct {
+	_ struct{}
+
 	// Date is when the behaviour of the server was observed, YYYY-MM-DD.
 	Date string
 	// Change is what the client does with the setting that it would not do
@@ -434,6 +442,8 @@ func settingValue(setting string, value uint32) any {
 // KeepUnreadAnswer is for diagnosing, not for a server: no profile sets it,
 // nor IdentifierCheck.
 type Settings struct {
+	_ struct{}
+
 	// TagNames says how the tags of KMIP are written in JSON and XML.
 	TagNames TagNames
 	// EnumerationNames says how enumeration values are written.
@@ -517,9 +527,9 @@ func (s Settings) Naming(vendors ...string) *Naming {
 // SetSettings sets the fields of the options that s says, over what they
 // said; what s does not say (0) stays.
 func (o *Options) SetSettings(s Settings) {
-	now := s.Or(Settings{o.TagNames, o.EnumerationNames, o.MaskNames, o.ExtensionNames,
-		o.JSONNumbers, o.JSONDateTimes, o.StructureTypes, o.XMLNamespace, o.TextReading,
-		o.UnreadableAttributes, o.KeepUnreadAnswer, o.IdentifierCheck})
+	now := s.Or(Settings{TagNames: o.TagNames, EnumerationNames: o.EnumerationNames, MaskNames: o.MaskNames, ExtensionNames: o.ExtensionNames,
+		JSONNumbers: o.JSONNumbers, JSONDateTimes: o.JSONDateTimes, StructureTypes: o.StructureTypes, XMLNamespace: o.XMLNamespace, TextReading: o.TextReading,
+		UnreadableAttributes: o.UnreadableAttributes, KeepUnreadAnswer: o.KeepUnreadAnswer, IdentifierCheck: o.IdentifierCheck})
 	o.TagNames, o.EnumerationNames, o.MaskNames, o.ExtensionNames = now.TagNames,
 		now.EnumerationNames, now.MaskNames, now.ExtensionNames
 	o.JSONNumbers, o.JSONDateTimes, o.StructureTypes, o.XMLNamespace = now.JSONNumbers,
@@ -531,9 +541,9 @@ func (o *Options) SetSettings(s Settings) {
 // SetSettings sets the fields of the call that s says, over what they
 // said; what s does not say (0) stays.
 func (o *CallOptions) SetSettings(s Settings) {
-	now := s.Or(Settings{o.TagNames, o.EnumerationNames, o.MaskNames, o.ExtensionNames,
-		o.JSONNumbers, o.JSONDateTimes, o.StructureTypes, o.XMLNamespace, o.TextReading,
-		o.UnreadableAttributes, o.KeepUnreadAnswer, o.IdentifierCheck})
+	now := s.Or(Settings{TagNames: o.TagNames, EnumerationNames: o.EnumerationNames, MaskNames: o.MaskNames, ExtensionNames: o.ExtensionNames,
+		JSONNumbers: o.JSONNumbers, JSONDateTimes: o.JSONDateTimes, StructureTypes: o.StructureTypes, XMLNamespace: o.XMLNamespace, TextReading: o.TextReading,
+		UnreadableAttributes: o.UnreadableAttributes, KeepUnreadAnswer: o.KeepUnreadAnswer, IdentifierCheck: o.IdentifierCheck})
 	o.TagNames, o.EnumerationNames, o.MaskNames, o.ExtensionNames = now.TagNames,
 		now.EnumerationNames, now.MaskNames, now.ExtensionNames
 	o.JSONNumbers, o.JSONDateTimes, o.StructureTypes, o.XMLNamespace = now.JSONNumbers,
@@ -545,9 +555,9 @@ func (o *CallOptions) SetSettings(s Settings) {
 // SetSettings sets the fields of the batch that s says, over what they
 // said; what s does not say (0) stays.
 func (b *Batch) SetSettings(s Settings) {
-	now := s.Or(Settings{b.TagNames, b.EnumerationNames, b.MaskNames, b.ExtensionNames,
-		b.JSONNumbers, b.JSONDateTimes, b.StructureTypes, b.XMLNamespace, b.TextReading,
-		b.UnreadableAttributes, b.KeepUnreadAnswer, b.IdentifierCheck})
+	now := s.Or(Settings{TagNames: b.TagNames, EnumerationNames: b.EnumerationNames, MaskNames: b.MaskNames, ExtensionNames: b.ExtensionNames,
+		JSONNumbers: b.JSONNumbers, JSONDateTimes: b.JSONDateTimes, StructureTypes: b.StructureTypes, XMLNamespace: b.XMLNamespace, TextReading: b.TextReading,
+		UnreadableAttributes: b.UnreadableAttributes, KeepUnreadAnswer: b.KeepUnreadAnswer, IdentifierCheck: b.IdentifierCheck})
 	b.TagNames, b.EnumerationNames, b.MaskNames, b.ExtensionNames = now.TagNames,
 		now.EnumerationNames, now.MaskNames, now.ExtensionNames
 	b.JSONNumbers, b.JSONDateTimes, b.StructureTypes, b.XMLNamespace = now.JSONNumbers,

@@ -1114,9 +1114,7 @@ fn operation_answers(
         answer.unique_batch_item_id = item.unique_batch_item_id.clone();
         answer
     };
-    let response = ResponseMessage {
-        header: ResponseHeader::new(version, 978_307_200),
-        batch_items: request.batch_items.iter().map(answer).collect(),
-    };
+    let response = ResponseMessage::new(ResponseHeader::new(version, 978_307_200))
+        .with(|made| made.batch_items = request.batch_items.iter().map(answer).collect());
     ttlv::encode(&response.encode().expect("a valid response")).unwrap()
 }

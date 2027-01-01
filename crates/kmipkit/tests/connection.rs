@@ -571,16 +571,11 @@ fn common_pool_sends_by_itself() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
     let pool = builder(&certificates, &server).pool(1).unwrap();
-    let discover = DiscoverVersionsRequest {
-        protocol_versions: Vec::new(),
-    };
+    let discover = DiscoverVersionsRequest::default();
     pool.send(&discover).unwrap();
     assert_eq!((pool.idle(), pool.in_use()), (1, 0));
 
-    let get = GetRequest {
-        unique_identifier: Some("not-there".into()),
-        ..GetRequest::default()
-    };
+    let get = GetRequest::default().with(|made| made.unique_identifier = Some("not-there".into()));
     let mut options = CallOptions::new();
     options.client_correlation_value = Some("by-the-pool".into());
     let refused = pool.send_with(&get, &options).unwrap_err();
@@ -689,10 +684,7 @@ fn what_a_borrower_changes_on_a_pooled_client_does_not_reach_the_next() {
         let mut client = pool.acquire().unwrap();
         let counted = Arc::clone(&of_the_borrower);
         client.set_trace(move |_| *counted.lock().unwrap() += 1);
-        client.add_credential(Credential::UsernameAndPassword {
-            username: "ana".into(),
-            password: None,
-        });
+        client.add_credential(Credential::username_and_password("ana", None));
         client.discover_versions().send().unwrap();
     }
     let told = *of_the_borrower.lock().unwrap();
@@ -715,10 +707,10 @@ fn a_trace_shows_every_exchange_without_its_secrets() {
     let events = Arc::new(Mutex::new(Vec::new()));
     let log = Arc::clone(&events);
     let mut client = builder(&certificates, &server)
-        .credential(Credential::UsernameAndPassword {
-            username: "ana".into(),
-            password: Some("hunter2".into()),
-        })
+        .credential(Credential::username_and_password(
+            "ana",
+            Some("hunter2".into()),
+        ))
         .trace(move |event| log.lock().unwrap().push(event.clone()))
         .connect()
         .unwrap();

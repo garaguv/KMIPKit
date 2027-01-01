@@ -26,12 +26,10 @@ use kmipkit::Secret;
 use kmipkit::protocol::objects::{ManagedObject, PasswordCredential};
 use kmipkit::spec::CredentialType;
 
-let credential = PasswordCredential {
-    password: Some(Secret::new(std::env::var("NEW_USER_PASSWORD")?)),
-    password_salt: None,
-    password_salt_algorithm: None,
-    salted_password: None,
-    iteration_count: None,
+let credential = {
+    let mut made = PasswordCredential::default();
+    made.password = Some(Secret::new(std::env::var("NEW_USER_PASSWORD")?));
+    made
 };
 let created = client
     .create_credential(CredentialType::Password, ManagedObject::PasswordCredential(credential))
@@ -58,14 +56,13 @@ fn show_to_anna(seed: &[u8]) {
 }
 
 let seed = client.rng_retrieve(20).send()?.data;
-let credential = OtpCredential {
-    otp_algorithm: OtpAlgorithm::Totp.into(),
-    otp_digest: Some(CryptographicAlgorithm::HmacSha1.into()),
-    otp_serial: Some("anna-phone".into()),
-    otp_seed: Some(seed.clone()),
-    otp_interval: Some(30),
-    otp_digits: Some(6),
-};
+let credential = OtpCredential::new(OtpAlgorithm::Totp).with(|made| {
+    made.otp_digest = Some(CryptographicAlgorithm::HmacSha1.into());
+    made.otp_serial = Some("anna-phone".into());
+    made.otp_seed = Some(seed.clone());
+    made.otp_interval = Some(30);
+    made.otp_digits = Some(6);
+});
 let created = client
     .create_credential(CredentialType::OneTimePassword, ManagedObject::OtpCredential(credential))
     .send()?;

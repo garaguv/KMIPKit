@@ -55,10 +55,10 @@ fn builder(files: &std::path::Path, port: u16, settings: &[(&str, &str)]) -> Cli
         tls = tls.identity_pkcs12(read(archive), KEY_PASSPHRASE);
     }
     if let Some(username) = take("username") {
-        client = client.credential(Credential::UsernameAndPassword {
-            username: username.into(),
-            password: take("password").map(Into::into),
-        });
+        client = client.credential(Credential::username_and_password(
+            username,
+            take("password").map(Into::into),
+        ));
     }
     let hexadecimal = |value| assert_eq!(value, "hexadecimal");
     let written = |value| assert_eq!(value, "written");
@@ -122,14 +122,14 @@ fn builder(files: &std::path::Path, port: u16, settings: &[(&str, &str)]) -> Cli
                 client = client.limits(limits);
             }
             "credentials" => {
-                client = client.credential(Credential::Device {
-                    device_serial_number: Some(value.into()),
-                    password: None,
-                    device_identifier: None,
-                    network_identifier: None,
-                    machine_identifier: None,
-                    media_identifier: None,
-                });
+                client = client.credential(Credential::device(
+                    Some(value.into()),
+                    None,
+                    None,
+                    None,
+                    None,
+                    None,
+                ));
             }
             "retry" => client = client.retry(retry(value)),
             "connect_retry" => client = client.connect_retry(retry(value)),

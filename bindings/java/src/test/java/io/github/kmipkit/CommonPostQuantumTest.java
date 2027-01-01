@@ -75,7 +75,7 @@ class CommonPostQuantumTest {
     }
 
     private static Id opened(On on, Id key, byte[] data) {
-        return on.client().decapsulate(
+        return on.client().send(
             new DecapsulateRequest().uniqueIdentifier(key).data(data).attributes(toDerive())).uniqueIdentifier();
     }
 
@@ -85,7 +85,7 @@ class CommonPostQuantumTest {
             try (On on = On.postQuantum()) {
                 CreateKeyPairResponse pair =
                     on.client().createKeyPairOf(Integer.parseInt(row[0])).active().send();
-                EncapsulateResponse made = on.client().encapsulate(new EncapsulateRequest()
+                EncapsulateResponse made = on.client().send(new EncapsulateRequest()
                     .uniqueIdentifier(pair.publicKeyUniqueIdentifier()).attributes(toDerive()));
                 assertEquals(Integer.parseInt(row[1]), made.data().length);
                 byte[] ours = derived(on, made.uniqueIdentifier());

@@ -30,7 +30,7 @@ Adds one day to the *Protection Period* of a key, without reading it first.
 
 ```csharp
 uint day = (uint)TimeSpan.FromDays(1).TotalSeconds;
-client.AdjustAttribute(new AdjustAttributeRequest()
+client.Send(new AdjustAttributeRequest()
     .WithUniqueIdentifier(key)
     .WithAttributeReference(Item.Enumeration(Tag.AttributeReference, Tag.ProtectionPeriod))
     .WithAdjustmentType(AdjustmentType.Increment)
@@ -56,7 +56,7 @@ static void ForbidReading(Client client, string key)
     {
         return;                                   // a second Negate would open it
     }
-    client.AdjustAttribute(new AdjustAttributeRequest()
+    client.Send(new AdjustAttributeRequest()
         .WithUniqueIdentifier(key)
         .WithAttributeReference(Item.Enumeration(Tag.AttributeReference, Tag.Extractable))
         .WithAdjustmentType(AdjustmentType.Negate));

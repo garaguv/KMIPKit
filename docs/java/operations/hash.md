@@ -27,7 +27,7 @@ The SHA-256 of some data, computed by the server. The algorithm goes in the
 
 ```java
 Item sha256 = new CryptographicParameters().hashingAlgorithm(HashingAlgorithm.SHA_256).item();
-byte[] digest = client.hash(new HashRequest()
+byte[] digest = client.send(new HashRequest()
     .cryptographicParameters(sha256)
     .data(data)).data();
 System.out.println(java.util.HexFormat.of().formatHex(digest));
@@ -48,7 +48,7 @@ static byte[] hashFile(Client client, Path file) throws java.io.IOException {
         while (true) {
             byte[] next = in.readNBytes(1 << 20);
             boolean last = next.length == 0;
-            HashResponse answer = client.hash(new HashRequest()
+            HashResponse answer = client.send(new HashRequest()
                 .cryptographicParameters(sha256)
                 .data(part)
                 .initIndicator(correlation == null ? true : null)

@@ -27,7 +27,7 @@ in KMIP 2.1.
 An AES key whose request does not give a length has 256 bits from now on.
 
 ```java
-client.setDefaults(new SetDefaultsRequest().defaultsInformation(
+client.send(new SetDefaultsRequest().defaultsInformation(
     Item.structure(Tag.DEFAULTS_INFORMATION,
         Item.structure(Tag.OBJECT_DEFAULTS,
             Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY),
@@ -35,7 +35,7 @@ client.setDefaults(new SetDefaultsRequest().defaultsInformation(
                 Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES),
                 Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256))))));
 
-QueryResponse answer = client.query(new QueryRequest()
+QueryResponse answer = client.send(new QueryRequest()
     .queryFunctions(List.of(QueryFunction.QUERY_DEFAULTS_INFORMATION)));
 System.out.print(answer.defaultsInformation().describe());
 ```
@@ -49,7 +49,7 @@ returns the current ones, and the request has them all.
 
 ```java
 static void addDefault(Client client, int objectType, Item... attributes) {
-    Item now = client.query(new QueryRequest()
+    Item now = client.send(new QueryRequest()
         .queryFunctions(List.of(QueryFunction.QUERY_DEFAULTS_INFORMATION))).defaultsInformation();
     List<Item> all = new ArrayList<>();
     if (now != null) {
@@ -63,7 +63,7 @@ static void addDefault(Client client, int objectType, Item... attributes) {
     all.add(Item.structure(Tag.OBJECT_DEFAULTS,
         Item.enumeration(Tag.OBJECT_TYPE, objectType),
         Item.structure(Tag.ATTRIBUTES, attributes)));
-    client.setDefaults(new SetDefaultsRequest()
+    client.send(new SetDefaultsRequest()
         .defaultsInformation(Item.structure(Tag.DEFAULTS_INFORMATION, all)));
 }
 

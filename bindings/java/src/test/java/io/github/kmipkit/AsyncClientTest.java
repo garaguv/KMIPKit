@@ -52,8 +52,8 @@ class AsyncClientTest {
             // What is changed on it is its own.
             kept.setTrace(event -> traced.incrementAndGet());
             kept.addCredential(new CredentialUsernameAndPassword().username("eva").password("hunter2").item());
-            CompletableFuture<QueryResponse> first = kept.query(QUERY);
-            CompletableFuture<QueryResponse> second = kept.query(QUERY);
+            CompletableFuture<QueryResponse> first = kept.send(QUERY);
+            CompletableFuture<QueryResponse> second = kept.send(QUERY);
             assertFalse(first.join().operations().isEmpty());
             assertFalse(second.join().operations().isEmpty());
             try (Batch batch = kept.batch()) {
@@ -73,9 +73,9 @@ class AsyncClientTest {
             assertTrue(kept.isClosed());
             assertEquals("AsyncClient[closed]", kept.toString());
             assertInstanceOf(IllegalStateException.class,
-                assertThrows(CompletionException.class, () -> kept.query(QUERY).join()).getCause());
+                assertThrows(CompletionException.class, () -> kept.send(QUERY).join()).getCause());
             int before = traced.get();
-            pool.query(QUERY).join();
+            pool.send(QUERY).join();
             assertEquals(before, traced.get());
             allBack(pool);
         }
@@ -106,7 +106,7 @@ class AsyncClientTest {
         try (AsyncPool pool = AsyncPool.open(TestServer.get().options().trace(new Failing()), 1, Runnable::run);
                 AsyncClient client = pool.acquire().join()) {
             assertFalse(client.isClosed());
-            assertFalse(client.query(QUERY).join().operations().isEmpty());
+            assertFalse(client.send(QUERY).join().operations().isEmpty());
         }
     }
 
@@ -123,7 +123,7 @@ class AsyncClientTest {
             try (AsyncClient client = waiting.join()) {
                 int before = first.asked.get();
                 int asked = second.asked.get();
-                client.query(QUERY).join();
+                client.send(QUERY).join();
                 assertEquals(before, first.asked.get());
                 assertEquals(asked + 1, second.asked.get());
                 List<WeakReference<Object>> replaced = new ArrayList<>();
@@ -138,7 +138,7 @@ class AsyncClientTest {
                     Thread.sleep(20);
                 }
                 assertTrue(replaced.stream().allMatch(each -> each.get() == null));
-                client.query(QUERY).join();
+                client.send(QUERY).join();
                 assertEquals(asked + 2, second.asked.get());
             }
         }
@@ -192,7 +192,7 @@ class AsyncClientTest {
     private static WeakReference<AsyncClient> forget(AsyncPool pool) {
         AsyncClient client = pool.acquire().join();
         client.setTrace(event -> client.isClosed());
-        client.query(QUERY).join();
+        client.send(QUERY).join();
         return new WeakReference<>(client);
     }
 
@@ -202,10 +202,10 @@ class AsyncClientTest {
         TestServer server = TestServer.get();
         AsyncPool pool = AsyncPool.open(server.options(), 2, Runnable::run);
         AsyncClient first = pool.acquire().join();
-        first.query(QUERY).thenRun(first::close).join();
+        first.send(QUERY).thenRun(first::close).join();
         assertTrue(first.isClosed());
         AsyncClient second = pool.acquire().join();
-        CompletableFuture<QueryResponse> underWay = second.query(QUERY);
+        CompletableFuture<QueryResponse> underWay = second.send(QUERY);
         pool.close();
         assertTrue(second.isClosed());
         assertFalse(underWay.join().operations().isEmpty());

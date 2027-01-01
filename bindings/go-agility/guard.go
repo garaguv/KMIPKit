@@ -77,6 +77,8 @@ const (
 
 // Finding is what a rule of a policy did or found in a request.
 type Finding struct {
+	_ struct{}
+
 	// Policy is the policy's name.
 	Policy string
 	// Rule is the rule's; "" for FindingUnavailable and FindingNotMarked.
@@ -94,6 +96,8 @@ type Finding struct {
 // ID. Each is as the server wrote it: a kmipkit.ReferenceID if as a Reference
 // of KMIP 3.0.
 type Created struct {
+	_ struct{}
+
 	UniqueIdentifier kmipkit.ID
 	PublicKey        kmipkit.ID
 }
@@ -101,6 +105,8 @@ type Created struct {
 // KeyRequest is the request CreateKey sends: Create (a key) or CreateKeyPair
 // (a pair); the other is nil.
 type KeyRequest struct {
+	_ struct{}
+
 	Create        *kmipkit.CreateRequest
 	CreateKeyPair *kmipkit.CreateKeyPairRequest
 }

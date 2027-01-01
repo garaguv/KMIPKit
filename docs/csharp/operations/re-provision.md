@@ -30,7 +30,7 @@ the request.
 
 ```csharp
 byte[] pkcs10 = File.ReadAllBytes("client-2027.csr.der");
-ReProvisionResponse provisioned = client.ReProvision(new ReProvisionRequest()
+ReProvisionResponse provisioned = client.Send(new ReProvisionRequest()
     .WithCertificateRequest(Item.Structure(Tag.CertificateRequest,
         Item.Enumeration(Tag.CertificateRequestType, CertificateRequestType.Pkcs10),
         Item.Bytes(Tag.CertificateRequestValue, pkcs10))));
@@ -53,7 +53,7 @@ back in until the new one works.
 static Client RenewCertificate(Client current, ClientOptions options,
     byte[] pkcs10, string newKey, string newCertificate)
 {
-    Id issued = current.ReProvision(new ReProvisionRequest()
+    Id issued = current.Send(new ReProvisionRequest()
         .WithCertificateRequest(Item.Structure(Tag.CertificateRequest,
             Item.Enumeration(Tag.CertificateRequestType, CertificateRequestType.Pkcs10),
             Item.Bytes(Tag.CertificateRequestValue, pkcs10)))).UniqueIdentifier!;
@@ -66,7 +66,7 @@ static Client RenewCertificate(Client current, ClientOptions options,
     Client renewed = Client.Connect(options.WithCertificateFile(newCertificate).WithKeyFile(newKey));
     try
     {
-        renewed.DiscoverVersions(new DiscoverVersionsRequest());   // the server accepts it
+        renewed.Send(new DiscoverVersionsRequest());   // the server accepts it
     }
     catch (KmipException)
     {

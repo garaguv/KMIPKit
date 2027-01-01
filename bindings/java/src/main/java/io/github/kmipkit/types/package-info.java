@@ -10,7 +10,7 @@
  * takes, and {@code of(Item)} reads the one of a response:
  *
  * <pre>{@code
- * client.get(new GetRequest()
+ * client.send(new GetRequest()
  *     .uniqueIdentifier(key)
  *     .keyWrappingSpecification(new KeyWrappingSpecification()
  *         .wrappingMethod(WrappingMethod.ENCRYPT)

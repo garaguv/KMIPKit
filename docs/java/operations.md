@@ -4,14 +4,14 @@ Part of the [Java guide](../java.md). KMIP has an operation for each thing a
 client asks of a server. Each one has a page here, with a basic and an
 advanced example, its fields and what can go wrong.
 
-Every operation is a method of `Client` that takes its request and returns
-its response: *Create* is `client.create(new CreateRequest()...)`, which
+Every operation has a request, which `client.send` sends and whose response it
+returns: *Create* is `client.send(new CreateRequest()...)`, which
 returns a `CreateResponse`. The ones programs use most also start with a
 [shortcut](shortcuts.md), which fills the request and ends with `.send()`:
 
 ```java
 // The request form: every operation has it.
-QueryResponse server = client.query(new QueryRequest()
+QueryResponse server = client.send(new QueryRequest()
     .queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION)));
 System.out.println(server.vendorIdentification());
 
@@ -21,8 +21,8 @@ System.out.println(created.uniqueIdentifier().text());
 ```
 
 Both throw a `KmipException` if it does not go well ([errors](errors.md)).
-`AsyncPool` has the same methods, each returning a `CompletableFuture` of
-the same response ([the asynchronous
+`AsyncPool` has `send`, which returns a `CompletableFuture` of the same
+response, and the shortcuts, whose `send()` returns one too ([the asynchronous
 pool](concurrency.md#without-blocking-the-asynchronous-pool)).
 
 In the tables, *KMIP* is the versions that have the operation. One that the
@@ -163,13 +163,12 @@ usually needs. The comment names the operation and, in parentheses, the
 KMIP versions that have it when they are not all three.
 
 This page is complete by construction: a test of the binding (`GuideTest`)
-fails if a method of `Operations`, the interface of these methods, is
-missing from it, and compiles every block of it and of the page of each
+fails if the request of an operation is missing from it, and compiles every block of it and of the page of each
 operation.
 
 The setters of a request are the fields of the specification. The compiler
 does not see a required field that was left out; the library does, before
-sending: `client.create(new CreateRequest())` throws a
+sending: `client.send(new CreateRequest())` throws a
 `KmipException` of the kind `INVALID_ARGUMENT` that says
 `objectType: is required`, the name of the setter that was not called.
 
@@ -188,46 +187,46 @@ Attributes rsa = new Attributes()
     .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 2048);
 Item reason = Structures.revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
 
-Item object = client.get(new GetRequest().uniqueIdentifier(key)).object();      // Get
-client.create(new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY).attributes(aes));   // Create
-client.createKeyPair(new CreateKeyPairRequest().commonAttributes(rsa));         // Create Key Pair
-client.register(new RegisterRequest().objectType(ObjectType.SYMMETRIC_KEY).object(object)); // Register
-client.import_(new ImportRequest()                                              // Import
+Item object = client.send(new GetRequest().uniqueIdentifier(key)).object();      // Get
+client.send(new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY).attributes(aes));   // Create
+client.send(new CreateKeyPairRequest().commonAttributes(rsa));         // Create Key Pair
+client.send(new RegisterRequest().objectType(ObjectType.SYMMETRIC_KEY).object(object)); // Register
+client.send(new ImportRequest()                                              // Import
     .uniqueIdentifier(key).objectType(ObjectType.SYMMETRIC_KEY).object(object));
-client.export(new ExportRequest().uniqueIdentifier(key));                       // Export
-client.locate(new LocateRequest().attributes(new Attributes().addName("backups")));        // Locate
-client.check(new CheckRequest().uniqueIdentifier(key));                         // Check
-client.activate(new ActivateRequest().uniqueIdentifier(key));                   // Activate
-client.revoke(new RevokeRequest().uniqueIdentifier(key).revocationReason(reason));          // Revoke
-client.deactivate(new DeactivateRequest().uniqueIdentifier(key));               // Deactivate (3.0)
-client.destroy(new DestroyRequest().uniqueIdentifier(key));                     // Destroy
-client.obliterate(new ObliterateRequest().uniqueIdentifier(key));               // Obliterate (3.0)
-client.archive(new ArchiveRequest().uniqueIdentifier(key));                     // Archive
-client.recover(new RecoverRequest().uniqueIdentifier(key));                     // Recover
-client.obtainLease(new ObtainLeaseRequest().uniqueIdentifier(key));             // Obtain Lease
-client.getUsageAllocation(new GetUsageAllocationRequest()                       // Get Usage Allocation
+client.send(new ExportRequest().uniqueIdentifier(key));                       // Export
+client.send(new LocateRequest().attributes(new Attributes().addName("backups")));        // Locate
+client.send(new CheckRequest().uniqueIdentifier(key));                         // Check
+client.send(new ActivateRequest().uniqueIdentifier(key));                   // Activate
+client.send(new RevokeRequest().uniqueIdentifier(key).revocationReason(reason));          // Revoke
+client.send(new DeactivateRequest().uniqueIdentifier(key));               // Deactivate (3.0)
+client.send(new DestroyRequest().uniqueIdentifier(key));                     // Destroy
+client.send(new ObliterateRequest().uniqueIdentifier(key));               // Obliterate (3.0)
+client.send(new ArchiveRequest().uniqueIdentifier(key));                     // Archive
+client.send(new RecoverRequest().uniqueIdentifier(key));                     // Recover
+client.send(new ObtainLeaseRequest().uniqueIdentifier(key));             // Obtain Lease
+client.send(new GetUsageAllocationRequest()                       // Get Usage Allocation
     .uniqueIdentifier(key).usageLimitsCount(1000));
-client.reKey(new ReKeyRequest().uniqueIdentifier(key));                         // Re-key
-client.reKeyKeyPair(new ReKeyKeyPairRequest().privateKeyUniqueIdentifier(privateKey));     // Re-key Key Pair
-client.deriveKey(new DeriveKeyRequest()                                         // Derive Key
+client.send(new ReKeyRequest().uniqueIdentifier(key));                         // Re-key
+client.send(new ReKeyKeyPairRequest().privateKeyUniqueIdentifier(privateKey));     // Re-key Key Pair
+client.send(new DeriveKeyRequest()                                         // Derive Key
     .objectType(ObjectType.SYMMETRIC_KEY)
     .uniqueIdentifiers(List.of(Id.of(key)))
     .derivationMethod(DerivationMethod.HMAC)
     .derivationParameters(Item.structure(Tag.DERIVATION_PARAMETERS))
     .attributes(aes));
-client.createSplitKey(new CreateSplitKeyRequest()                               // Create Split Key: 5 parts, any 3 rebuild it
+client.send(new CreateSplitKeyRequest()                               // Create Split Key: 5 parts, any 3 rebuild it
     .objectType(ObjectType.SPLIT_KEY)
     .splitKeyParts(5).splitKeyThreshold(3).splitKeyMethod(SplitKeyMethod.POLYNOMIAL_SHARING_GF_2_8)
     .attributes(aes));
-client.joinSplitKey(new JoinSplitKeyRequest()                                   // Join Split Key
+client.send(new JoinSplitKeyRequest()                                   // Join Split Key
     .objectType(ObjectType.SYMMETRIC_KEY).uniqueIdentifiers(List.of(Id.of(key))));
-client.certify(new CertifyRequest().uniqueIdentifier(publicKey));               // Certify
-client.reCertify(new ReCertifyRequest().uniqueIdentifier(certificate));         // Re-certify
-client.validate(new ValidateRequest().uniqueIdentifiers(List.of(Id.of(certificate))));     // Validate
-client.reProvision(new ReProvisionRequest());                                   // Re-Provision
-client.createUser(new CreateUserRequest().attributes(new Attributes().addName("ana")));    // Create User (3.0)
-client.createGroup(new CreateGroupRequest().attributes(new Attributes().addName("ops")));  // Create Group (3.0)
-client.createCredential(new CreateCredentialRequest()                           // Create Credential (3.0)
+client.send(new CertifyRequest().uniqueIdentifier(publicKey));               // Certify
+client.send(new ReCertifyRequest().uniqueIdentifier(certificate));         // Re-certify
+client.send(new ValidateRequest().uniqueIdentifiers(List.of(Id.of(certificate))));     // Validate
+client.send(new ReProvisionRequest());                                   // Re-Provision
+client.send(new CreateUserRequest().attributes(new Attributes().addName("ana")));    // Create User (3.0)
+client.send(new CreateGroupRequest().attributes(new Attributes().addName("ops")));  // Create Group (3.0)
+client.send(new CreateCredentialRequest()                           // Create Credential (3.0)
     .credentialType(CredentialType.PASSWORD)
     .credential(Item.structure(Tag.PASSWORD_CREDENTIAL,
         Item.text(Tag.PASSWORD, System.getenv("NEW_USER_PASSWORD")))));
@@ -240,17 +239,17 @@ Guides: [keys, certificates and attributes](keys.md);
 ### Attributes of an object
 
 ```java
-client.getAttributes(new GetAttributesRequest().uniqueIdentifier(key));         // Get Attributes
-client.getAttributeList(new GetAttributeListRequest().uniqueIdentifier(key));   // Get Attribute List
-client.addAttribute(new AddAttributeRequest()                                   // Add Attribute
+client.send(new GetAttributesRequest().uniqueIdentifier(key));         // Get Attributes
+client.send(new GetAttributeListRequest().uniqueIdentifier(key));   // Get Attribute List
+client.send(new AddAttributeRequest()                                   // Add Attribute
     .uniqueIdentifier(key).newAttribute(Item.text(Tag.COMMENT, "first")));
-client.setAttribute(new SetAttributeRequest()                                   // Set Attribute
+client.send(new SetAttributeRequest()                                   // Set Attribute
     .uniqueIdentifier(key).newAttribute(Item.text(Tag.COMMENT, "only")));
-client.modifyAttribute(new ModifyAttributeRequest()                             // Modify Attribute
+client.send(new ModifyAttributeRequest()                             // Modify Attribute
     .uniqueIdentifier(key).newAttribute(Item.text(Tag.COMMENT, "other")));
-client.deleteAttribute(new DeleteAttributeRequest()                             // Delete Attribute
+client.send(new DeleteAttributeRequest()                             // Delete Attribute
     .uniqueIdentifier(key).attributeReference(Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.COMMENT)));
-client.adjustAttribute(new AdjustAttributeRequest()                             // Adjust Attribute
+client.send(new AdjustAttributeRequest()                             // Adjust Attribute
     .uniqueIdentifier(key)
     .attributeReference(Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.PROTECTION_PERIOD))
     .adjustmentType(AdjustmentType.INCREMENT));
@@ -263,18 +262,18 @@ Guide: [attributes](keys.md#attributes).
 ```java
 Item parameters = new CryptographicParameters().hashingAlgorithm(HashingAlgorithm.SHA_256).item();
 
-client.encrypt(new EncryptRequest().uniqueIdentifier(key).data(data));          // Encrypt
-client.decrypt(new DecryptRequest().uniqueIdentifier(key).data(data));          // Decrypt
-client.sign(new SignRequest().uniqueIdentifier(privateKey).data(data));         // Sign
-client.signatureVerify(new SignatureVerifyRequest()                             // Signature Verify
+client.send(new EncryptRequest().uniqueIdentifier(key).data(data));          // Encrypt
+client.send(new DecryptRequest().uniqueIdentifier(key).data(data));          // Decrypt
+client.send(new SignRequest().uniqueIdentifier(privateKey).data(data));         // Sign
+client.send(new SignatureVerifyRequest()                             // Signature Verify
     .uniqueIdentifier(publicKey).data(data).signatureData(signature));
-client.mac(new MacRequest().uniqueIdentifier(key).data(data));                  // MAC
-client.macVerify(new MacVerifyRequest().uniqueIdentifier(key).data(data).macData(signature));  // MAC Verify
-client.hash(new HashRequest().cryptographicParameters(parameters).data(data));  // Hash
-client.rngRetrieve(new RngRetrieveRequest().dataLength(32));                    // RNG Retrieve
-client.rngSeed(new RngSeedRequest().data(data));                                // RNG Seed
-client.encapsulate(new EncapsulateRequest().uniqueIdentifier(publicKey));       // Encapsulate (3.0)
-client.decapsulate(new DecapsulateRequest().uniqueIdentifier(privateKey).data(data));         // Decapsulate (3.0)
+client.send(new MacRequest().uniqueIdentifier(key).data(data));                  // MAC
+client.send(new MacVerifyRequest().uniqueIdentifier(key).data(data).macData(signature));  // MAC Verify
+client.send(new HashRequest().cryptographicParameters(parameters).data(data));  // Hash
+client.send(new RngRetrieveRequest().dataLength(32));                    // RNG Retrieve
+client.send(new RngSeedRequest().data(data));                                // RNG Seed
+client.send(new EncapsulateRequest().uniqueIdentifier(publicKey));       // Encapsulate (3.0)
+client.send(new DecapsulateRequest().uniqueIdentifier(privateKey).data(data));         // Decapsulate (3.0)
 ```
 
 Guide: [cryptography on the server](cryptography.md).
@@ -283,24 +282,24 @@ Guide: [cryptography on the server](cryptography.md).
 
 ```java
 byte[] correlation = new byte[8];          // what a PENDING error gave: error.correlationValue()
-Item ticket = client.login(new LoginRequest()).ticket();                        // Login
+Item ticket = client.send(new LoginRequest()).ticket();                        // Login
 
-client.discoverVersions(new DiscoverVersionsRequest());                         // Discover Versions (ProtocolVersion reads the answer)
-client.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));  // Query
-client.ping(new PingRequest());                                                 // Ping (2.1, 3.0)
-client.log(new LogRequest().logMessage("a message for the server's log"));      // Log
-client.delegatedLogin(new DelegatedLoginRequest().rights(Item.structure(Tag.RIGHTS)));     // Delegated Login
-client.logout(new LogoutRequest().ticket(ticket));                              // Logout
-client.setDefaults(new SetDefaultsRequest());                                   // Set Defaults (2.1, 3.0)
-client.setConstraints(new SetConstraintsRequest());                             // Set Constraints (2.1, 3.0)
-client.getConstraints(new GetConstraintsRequest());                             // Get Constraints (2.1, 3.0)
-client.poll(new PollRequest().asynchronousCorrelationValue(correlation));       // Poll
-client.cancel(new CancelRequest().asynchronousCorrelationValue(correlation));   // Cancel
-client.process(new ProcessRequest().asynchronousCorrelationValue(correlation)); // Process (2.1, 3.0)
-client.queryAsynchronousRequests(new QueryAsynchronousRequestsRequest());       // Query Asynchronous Requests (2.1, 3.0)
-client.setEndpointRole(new SetEndpointRoleRequest().endpointRole(EndpointRole.SERVER));    // Set Endpoint Role
-client.pkcs11(new Pkcs11Request().function(Pkcs11Function.C_INITIALIZE));       // PKCS#11; the number of the function, from 1
-client.interop(new InteropRequest()                                             // Interop
+client.send(new DiscoverVersionsRequest());                         // Discover Versions (ProtocolVersion reads the answer)
+client.send(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));  // Query
+client.send(new PingRequest());                                                 // Ping (2.1, 3.0)
+client.send(new LogRequest().logMessage("a message for the server's log"));      // Log
+client.send(new DelegatedLoginRequest().rights(Item.structure(Tag.RIGHTS)));     // Delegated Login
+client.send(new LogoutRequest().ticket(ticket));                              // Logout
+client.send(new SetDefaultsRequest());                                   // Set Defaults (2.1, 3.0)
+client.send(new SetConstraintsRequest());                             // Set Constraints (2.1, 3.0)
+client.send(new GetConstraintsRequest());                             // Get Constraints (2.1, 3.0)
+client.send(new PollRequest().asynchronousCorrelationValue(correlation));       // Poll
+client.send(new CancelRequest().asynchronousCorrelationValue(correlation));   // Cancel
+client.send(new ProcessRequest().asynchronousCorrelationValue(correlation)); // Process (2.1, 3.0)
+client.send(new QueryAsynchronousRequestsRequest());       // Query Asynchronous Requests (2.1, 3.0)
+client.send(new SetEndpointRoleRequest().endpointRole(EndpointRole.SERVER));    // Set Endpoint Role
+client.send(new Pkcs11Request().function(Pkcs11Function.C_INITIALIZE));       // PKCS#11; the number of the function, from 1
+client.send(new InteropRequest()                                             // Interop
     .interopFunction(InteropFunction.BEGIN).interopIdentifier("TC-1"));
 ```
 
@@ -318,14 +317,14 @@ two methods exist for a program that plays the server's part, as the tests
 of the binding and of a listener do:
 
 ```java
-client.put(new PutRequest()                                                     // Put
+client.send(new PutRequest()                                                     // Put
     .uniqueIdentifier(key).putFunction(PutFunction.NEW)
-    .object(client.get(new GetRequest().uniqueIdentifier(key)).object()));
-client.notify(new NotifyRequest()                                               // Notify
+    .object(client.send(new GetRequest().uniqueIdentifier(key)).object()));
+client.send(new NotifyRequest()                                               // Notify
     .uniqueIdentifier(key).attributes(new Attributes().addEnumeration(Tag.STATE, State.ACTIVE)));
 ```
 
-## Not methods of `Operations`
+## The rest of a client
 
 | | How |
 |---|---|

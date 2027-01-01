@@ -109,20 +109,20 @@ fn a_probe_sends_every_credential() {
     let (server, mut options, _) = started(Deviation::COSMIAN);
     server.state().password = Some(("alice".into(), "hunter2".into()));
     options.read_only = true;
-    options.credentials = vec![Credential::Device {
-        device_serial_number: Some("serial-1".into()),
-        password: None,
-        device_identifier: None,
-        network_identifier: None,
-        machine_identifier: None,
-        media_identifier: None,
-    }];
+    options.credentials = vec![Credential::device(
+        Some("serial-1".into()),
+        None,
+        None,
+        None,
+        None,
+        None,
+    )];
     let refused = kmipkit_probe::run(&options);
     assert_eq!(refused.exit, Exit::Failed, "{}", refused.report);
-    options.credentials.push(Credential::UsernameAndPassword {
-        username: "alice".into(),
-        password: Some("hunter2".to_string().into()),
-    });
+    options.credentials.push(Credential::username_and_password(
+        "alice",
+        Some("hunter2".to_string().into()),
+    ));
     let probe = kmipkit_probe::run(&options);
     assert_eq!(probe.exit, Exit::Done, "{:?}", probe.problems);
     assert!(!probe.report.contains("hunter2"));

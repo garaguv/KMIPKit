@@ -4,8 +4,8 @@ Part of the [C# guide](../csharp.md). How KMIP concepts look in C#: operation
 fields, object attributes, and arbitrary KMIP structures.
 
 This page covers the request form: a request class per operation, with a
-property and fluent `With...` setter per field, passed to the operation's method
-on `Client` or `AsyncPool`. The [shortcuts](shortcuts.md)
+property and fluent `With...` setter per field, passed to `Send` of `Client`
+or to `SendAsync` of `AsyncPool`. The [shortcuts](shortcuts.md)
 (`client.CreateAesKey(256, KeyPurpose.Encrypt).WithName("k").Send()`) build the same request objects
 for the 22 operations programs write most. Use the request form when:
 
@@ -21,10 +21,9 @@ is written in the request form.
 
 | C# | What it is | In C |
 |---|---|---|
-| `client.Create(request)`, `client.Get(request)`... | One method per operation (`IOperations`; on `AsyncPool`, `IAsyncOperations` with `CreateAsync`, `GetAsync`...). | `kmip_create`... |
 | `client.CreateAesKey(256, KeyPurpose.Encrypt)`, `client.Get(key)`... | A shortcut building a request as Rust does ([shortcuts](shortcuts.md)); `.Request` exposes the underlying request. | `kmip_create_request_set_aes_key`... |
 | `CreateRequest`, `CreateResponse`... | The request class (`Request<TResponse>`) and immutable response class (`Response`) of each operation. | `kmip_create_request`... |
-| `client.Send(request)`, `client.Send(request, call)` | Sends any `Request<TResponse>` and returns `TResponse` (`SendAsync` on `AsyncPool`). | `kmip_send_with` |
+| `client.Send(request)`, `client.Send(request, call)` | Sends any `Request<TResponse>` and returns `TResponse` (`SendAsync` on `AsyncPool`). | `kmip_create`..., `kmip_send_with` |
 | `client.SendRaw(request)`, `client.SendRaw(request, call)` | Sends any `Request` and returns the raw decoded Response Payload `Item` ([below](#payloads-the-library-does-not-read)). | `kmip_send_raw` |
 | `client.SendOperation(number, fields)` | Sends an operation with a payload you write ([below](#a-payload-you-write-yourself)). | `kmip_send_operation` |
 | `client.Exchange(message)` | Sends a message you encoded ([below](#a-message-already-encoded)). | `kmip_client_exchange` |
@@ -35,9 +34,9 @@ is written in the request form.
 | `KmipKit.Spec` | Every tag, enumeration and mask of the specification as `uint` constants. | `KMIP_*` |
 | `Kmip` | Library loading, logging, tag/value names, vendor lookups, key extraction, stateless replies. | `kmip_tag_name`... |
 
-`client.Create(request)` and `client.Send(request)` do the same thing. `Send`
-also accepts a [`Call`](#more-than-the-fields-a-call) and works generically over
-`Request<TResponse>`.
+`Send` is the one method for a request that is made, of any operation
+(`IOperations`; on `AsyncPool`, `SendAsync` of `IAsyncOperations`), and accepts a
+[`Call`](#more-than-the-fields-a-call) too.
 
 ## The fields of an operation
 
@@ -68,7 +67,7 @@ Item parameters = new CryptographicParameters()
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
     .ToItem();
 
-EncryptResponse encrypted = client.Encrypt(new EncryptRequest()
+EncryptResponse encrypted = client.Send(new EncryptRequest()
     .WithUniqueIdentifier(key)
     .WithCryptographicParameters(parameters)
     .WithData(System.Text.Encoding.UTF8.GetBytes("hello")));
@@ -305,7 +304,7 @@ var wrapping = new KeyWrappingSpecification
             .WithBlockCipherMode(BlockCipherMode.NISTKeyWrap),
     },
 };
-GetResponse got = client.Get(new GetRequest()
+GetResponse got = client.Send(new GetRequest()
     .WithUniqueIdentifier(key)
     .WithKeyWrappingSpecification(wrapping.ToItem()));
 SymmetricKey wrapped = SymmetricKey.Of(got.Object!);
@@ -383,7 +382,7 @@ static void Later(Client client, string key, Item vendorField)
     }
     catch (KmipServerException pending) when (pending.Kind == ErrorKind.Pending)
     {
-        client.Poll(new PollRequest()
+        client.Send(new PollRequest()
             .WithAsynchronousCorrelationValue(pending.CorrelationValue));
     }
 }
@@ -523,7 +522,7 @@ All identifiers follow C# PascalCase derived from the KMIP specification:
 
 | KMIP | C# |
 |---|---|
-| The operation *Re-key Key Pair* | `client.ReKeyKeyPair(new ReKeyKeyPairRequest())`, `ReKeyKeyPairResponse` |
+| The operation *Re-key Key Pair* | `client.Send(new ReKeyKeyPairRequest())`, `ReKeyKeyPairResponse` |
 | The field *Unique Identifier* | `UniqueIdentifier`, `WithUniqueIdentifier(...)` |
 | The tag *Cryptographic Usage Mask* | `Tag.CryptographicUsageMask` |
 | The value *Symmetric Key* of *Object Type* | `ObjectType.SymmetricKey` |

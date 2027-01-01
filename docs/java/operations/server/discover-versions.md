@@ -38,7 +38,7 @@ function, and the function gives it to the handler.
 static List<ProtocolVersion> answered(Handler handler, List<ProtocolVersion> asked) {
     Transport toTheHandler = request -> Kmip.respond(handler, request).reply();
     try (Client server = Client.over(toTheHandler, KmipVersion.V2_1)) {
-        DiscoverVersionsResponse answer = server.discoverVersions(new DiscoverVersionsRequest()
+        DiscoverVersionsResponse answer = server.send(new DiscoverVersionsRequest()
             .protocolVersions(asked.stream().map(ProtocolVersion::item).toList()));
         return ProtocolVersion.all(answer.protocolVersions());
     }

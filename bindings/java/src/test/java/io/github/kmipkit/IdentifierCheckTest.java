@@ -57,7 +57,7 @@ class IdentifierCheckTest {
         try (Client client = Client.connect(TestServer.get().otherIdentifierOptions())) {
             String id = createKey(client);
             GetRequest get = new GetRequest().uniqueIdentifier(id);
-            KmipException error = mismatch(id, () -> client.get(get));
+            KmipException error = mismatch(id, () -> client.send(get));
             // The hint names the setting in the names of Java.
             assertTrue(error.hint().contains(
                 "`ClientOptions.identifierCheck(IdentifierCheck.OFF)` or `Call.identifierCheck(IdentifierCheck.OFF)`"),
@@ -77,7 +77,7 @@ class IdentifierCheckTest {
             assertEquals(IdentifierCheck.OFF, client.settings().identifierCheck());
             String id = createKey(client);
             GetRequest get = new GetRequest().uniqueIdentifier(id);
-            assertEquals(id + "-other", client.get(get).uniqueIdentifier().text());
+            assertEquals(id + "-other", client.send(get).uniqueIdentifier().text());
             // A call that says MATCH comes before the connection.
             mismatch(id, () -> client.send(get, new Call().identifierCheck(IdentifierCheck.MATCH)));
             mismatch(id, () -> client.send(get, new Call().settings(
@@ -85,9 +85,9 @@ class IdentifierCheckTest {
             // So do the settings changed later.
             client.setSettings(new Settings().identifierCheck(IdentifierCheck.MATCH));
             assertEquals(IdentifierCheck.MATCH, client.settings().identifierCheck());
-            mismatch(id, () -> client.get(get));
+            mismatch(id, () -> client.send(get));
             client.setSettings(new Settings().identifierCheck(IdentifierCheck.OFF));
-            assertEquals(id + "-other", client.get(get).uniqueIdentifier().text());
+            assertEquals(id + "-other", client.send(get).uniqueIdentifier().text());
             destroy(client, id);
         }
         // By default nobody says it, and the standard's (MATCH) applies.
@@ -158,14 +158,14 @@ class IdentifierCheckTest {
         // pass, is not among the test servers.)
         for (Duration bound : new Duration[] {Duration.ofSeconds(30), Duration.ofSeconds(-1)}) {
             try (Client client = Client.connect(server.options().exchangeTimeout(bound))) {
-                assertFalse(client.discoverVersions(discover).protocolVersions().isEmpty());
+                assertFalse(client.send(discover).protocolVersions().isEmpty());
             }
         }
         assertThrows(IllegalArgumentException.class, () -> new ClientOptions().exchangeTimeout(Duration.ZERO));
         assertTrue(new ClientOptions().host("h").exchangeTimeout(Duration.ofSeconds(5)).toString()
             .contains("exchangeTimeout=PT5S"));
         try (AsyncPool pool = AsyncPool.open(server.options().exchangeTimeout(Duration.ofSeconds(30)), 1)) {
-            assertFalse(pool.discoverVersions(discover).join().protocolVersions().isEmpty());
+            assertFalse(pool.send(discover).join().protocolVersions().isEmpty());
         }
     }
 
@@ -194,16 +194,16 @@ class IdentifierCheckTest {
         };
         QueryRequest query = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS));
         try (Client client = Client.over(transport, KmipVersion.V3_0)) {
-            client.query(query);
+            client.send(query);
             assertEquals(0, closed.get());
             down.set(true);
-            KmipException failed = assertThrows(KmipException.class, () -> client.query(query));
+            KmipException failed = assertThrows(KmipException.class, () -> client.send(query));
             assertTrue(failed.getMessage().contains("the tunnel is down"), failed.toString());
             // Closed at once, not when the client is.
             assertEquals(1, closed.get());
             int sent = exchanges.get();
             down.set(false);
-            KmipException later = assertThrows(KmipException.class, () -> client.query(query));
+            KmipException later = assertThrows(KmipException.class, () -> client.send(query));
             assertEquals(ErrorKind.CONNECTION, later.kind(), later.toString());
             // Nothing was sent.
             assertEquals(sent, exchanges.get());

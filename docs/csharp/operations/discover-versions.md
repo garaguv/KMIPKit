@@ -22,7 +22,7 @@ to choose one; a program needs it only to show them.
 Prints the KMIP versions the server speaks, the one it prefers first.
 
 ```csharp
-DiscoverVersionsResponse answer = client.DiscoverVersions(new DiscoverVersionsRequest());
+DiscoverVersionsResponse answer = client.Send(new DiscoverVersionsRequest());
 foreach (Item item in answer.ProtocolVersions ?? [])
 {
     if (item.ProtocolVersionValue() is ProtocolVersion version)
@@ -43,7 +43,7 @@ static KmipVersion? Common(Client client)
     IReadOnlyList<Item> accepted = // the preferred one first
         [new ProtocolVersion(2, 1).ToItem(), new ProtocolVersion(2, 0).ToItem()];
     var both = new HashSet<ProtocolVersion>();
-    foreach (Item item in client.DiscoverVersions(
+    foreach (Item item in client.Send(
         new DiscoverVersionsRequest().WithProtocolVersions(accepted)).ProtocolVersions ?? [])
     {
         if (item.ProtocolVersionValue() is ProtocolVersion version)

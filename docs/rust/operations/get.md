@@ -45,21 +45,15 @@ use kmipkit::protocol::objects::{KeyInformation, KeyValue};
 use kmipkit::protocol::operations::KeyWrappingSpecification;
 use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, EncodingOption, WrappingMethod};
 
-let specification = KeyWrappingSpecification {
-    wrapping_method: WrappingMethod::Encrypt.into(),
-    encryption_key_information: Some(KeyInformation {
-        unique_identifier: wrapping_key,
-        cryptographic_parameters: Some(
+let specification = KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(|made| {
+    made.encryption_key_information = Some(KeyInformation::new(wrapping_key).with(|made| made.cryptographic_parameters = Some(
             CryptographicParameters::new()
                 .cryptographic_algorithm(CryptographicAlgorithm::Aes)
                 .block_cipher_mode(BlockCipherMode::NISTKeyWrap),
-        ),
-    }),
-    mac_signature_key_information: None,
-    attribute_names: Vec::new(),
+        )));
     // Wrap the bytes of the key alone, without a KMIP structure around them.
-    encoding_option: Some(EncodingOption::NoEncoding.into()),
-};
+    made.encoding_option = Some(EncodingOption::NoEncoding.into());
+});
 let got = client.get(&key).wrapped_with(specification).send()?;
 let block = got.object.key_block().ok_or("the object has no key block")?;
 let Some(KeyValue::Wrapped(wrapped)) = &block.key_value else {

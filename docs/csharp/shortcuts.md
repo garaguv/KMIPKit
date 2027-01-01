@@ -16,7 +16,7 @@ Console.WriteLine($"created {created.UniqueIdentifier}");
 That builds the exact same `CreateRequest` as the request form:
 
 ```csharp
-CreateResponse created = client.Create(new CreateRequest()
+CreateResponse created = client.Send(new CreateRequest()
     .WithObjectType(ObjectType.SymmetricKey)
     .WithAttributes(new Attributes()
         .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Aes)
@@ -36,7 +36,7 @@ no shortcut covers ([below](#a-field-no-shortcut-covers)).
 ## How a shortcut is shaped
 
 - **A start** is a method of `Client` and of `AsyncPool`, overloaded alongside the request-form method on
-  `Client` (`client.Get(key)` next to `client.Get(new GetRequest()...)`). A
+  `Client` (`client.Get(key)` next to `client.Send(new GetRequest()...)`). A
   `Pool` lends `Client` instances, which inherit all shortcuts.
 - **It returns a fluent builder**: `CreateCall<TResult>`, `GetCall<TResult>`...
   (one class per operation with specialized refinements; `OperationCall<TRequest, TResult>`
@@ -304,7 +304,7 @@ LocateResponse archived = client.Locate()
     .With(req => req.WithStorageStatusMask(StorageStatusMask.ArchivalStorage))
     .Send();
 
-QueryResponse answer = client.Query(new QueryRequest()
+QueryResponse answer = client.Send(new QueryRequest()
     .WithQueryFunctions([QueryFunction.QueryOperations]));
 ```
 

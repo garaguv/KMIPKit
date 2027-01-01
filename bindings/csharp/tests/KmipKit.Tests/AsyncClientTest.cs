@@ -47,7 +47,7 @@ public sealed class AsyncClientTest
         // What is changed on it is its own.
         kept.SetTrace(_ => Interlocked.Increment(ref traced));
         kept.AddCredential(new CredentialUsernameAndPassword { Username = "eva", Password = "hunter2" }.ToItem());
-        QueryResponse[] answers = await Task.WhenAll(kept.QueryAsync(_query), kept.QueryAsync(_query));
+        QueryResponse[] answers = await Task.WhenAll(kept.SendAsync(_query), kept.SendAsync(_query));
         Assert.All(answers, answer => Assert.NotEmpty(answer.Operations!));
         using (Batch batch = kept.Batch())
         {
@@ -68,9 +68,9 @@ public sealed class AsyncClientTest
         kept.Dispose();
         Assert.True(kept.IsClosed);
         Assert.Equal("AsyncClient[closed]", kept.ToString());
-        await Assert.ThrowsAsync<ObjectDisposedException>(() => kept.QueryAsync(_query));
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => kept.SendAsync(_query));
         int before = traced;
-        await pool.QueryAsync(_query);
+        await pool.SendAsync(_query);
         Assert.Equal(before, traced);
         await AllBack(pool);
     }
@@ -116,7 +116,7 @@ public sealed class AsyncClientTest
         _ = pool.AcquireAsync();
         AsyncClient client = pool.AcquireAsync().GetAwaiter().GetResult();
         client.SetTrace(e => GC.KeepAlive(client));
-        client.QueryAsync(_query).GetAwaiter().GetResult();
+        client.SendAsync(_query).GetAwaiter().GetResult();
     }
 
     /// <summary>On the library's thread too; and closing the pool closes those it lent.</summary>
@@ -127,11 +127,11 @@ public sealed class AsyncClientTest
         AsyncClient first = await pool.AcquireAsync();
         Exception? refused = null;
         first.SetTrace(_ => refused ??= Record.Exception(first.Dispose));
-        await first.QueryAsync(_query);
+        await first.SendAsync(_query);
         Assert.Null(refused);
         Assert.True(first.IsClosed);
         AsyncClient second = await pool.AcquireAsync();
-        Task<QueryResponse> underWay = second.QueryAsync(_query);
+        Task<QueryResponse> underWay = second.SendAsync(_query);
         await pool.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30));
         Assert.True(second.IsClosed);
         Assert.NotEmpty((await underWay).Operations!);

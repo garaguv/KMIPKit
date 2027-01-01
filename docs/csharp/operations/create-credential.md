@@ -24,7 +24,7 @@ code.
 ```csharp
 string password = Environment.GetEnvironmentVariable("NEW_USER_PASSWORD")
     ?? throw new InvalidOperationException("NEW_USER_PASSWORD is not set");
-Id credential = client.CreateCredential(new CreateCredentialRequest()
+Id credential = client.Send(new CreateCredentialRequest()
     .WithCredentialType(CredentialType.Password)
     .WithCredential(Item.Structure(Tag.PasswordCredential, Item.Text(Tag.Password, password))))
     .UniqueIdentifier!;
@@ -41,7 +41,7 @@ file from its maker, and the server needs it to check the codes.
 
 ```csharp
 static Id CertificateCredential(Client client, string derFile) =>
-    client.CreateCredential(new CreateCredentialRequest()
+    client.Send(new CreateCredentialRequest()
         .WithCredentialType(CredentialType.Certificate)
         .WithCredential(Structures.Certificate(CertificateType.X509, File.ReadAllBytes(derFile))))
         .UniqueIdentifier!;
@@ -51,7 +51,7 @@ static Id OneTimePassword(Client client, string serial, string seedFile)
     byte[] seed = File.ReadAllBytes(seedFile);
     try
     {
-        return client.CreateCredential(new CreateCredentialRequest()
+        return client.Send(new CreateCredentialRequest()
             .WithCredentialType(CredentialType.OneTimePassword)
             .WithCredential(Item.Structure(Tag.OtpCredential,
                 Item.Enumeration(Tag.OtpAlgorithm, OtpAlgorithm.Totp),

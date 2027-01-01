@@ -113,14 +113,13 @@ fn key_agreement(client: &mut Client, made: &mut Vec<Identifier>) -> Result<(), 
     // AES-GCM decrypts only with the key it was encrypted with. That is also
     // the check that both have the same secret: ML-KEM gives no error, but
     // another secret, when what was sent arrives changed.
-    let gcm = CryptographicParameters {
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-        block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        iv_length: Some(96),   // in bits
-        tag_length: Some(16),  // in bytes: GCM needs both
-        random_iv: Some(true), // the server makes the IV
-        ..CryptographicParameters::default()
-    };
+    let gcm = CryptographicParameters::default().with(|made| {
+        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+        made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+        made.iv_length = Some(96); // in bits
+        made.tag_length = Some(16); // in bytes: GCM needs both
+        made.random_iv = Some(true); // the server makes the IV
+    });
     let encrypted = client
         .encrypt(&sender_key, &b"hello, receiver"[..])
         .parameters(gcm.clone())
@@ -154,12 +153,11 @@ fn active_pair(
     public_usage: CryptographicUsageMask,
     made: &mut Vec<Identifier>,
 ) -> Result<(Identifier, Identifier), Error> {
-    let pair = client.send(&CreateKeyPairRequest {
-        common_attributes: Some(vec![Attribute::CryptographicAlgorithm(algorithm.into())]),
-        private_key_attributes: Some(vec![Attribute::CryptographicUsageMask(private_usage)]),
-        public_key_attributes: Some(vec![Attribute::CryptographicUsageMask(public_usage)]),
-        ..CreateKeyPairRequest::default()
-    })?;
+    let pair = client.send(&CreateKeyPairRequest::default().with(|made| {
+        made.common_attributes = Some(vec![Attribute::CryptographicAlgorithm(algorithm.into())]);
+        made.private_key_attributes = Some(vec![Attribute::CryptographicUsageMask(private_usage)]);
+        made.public_key_attributes = Some(vec![Attribute::CryptographicUsageMask(public_usage)]);
+    }))?;
     let private = pair.private_key_unique_identifier;
     let public = pair.public_key_unique_identifier;
     made.extend([private.clone(), public.clone()]);
@@ -175,13 +173,11 @@ fn aes_key(
     secret: &Identifier,
     made: &mut Vec<Identifier>,
 ) -> Result<Identifier, Error> {
-    let parameters = DerivationParameters {
-        cryptographic_parameters: Some(
-            CryptographicParameters::new().hashing_algorithm(HashingAlgorithm::Sha256),
-        ),
-        derivation_data: vec![Secret::new(b"kmipkit example, messages".to_vec())],
-        ..DerivationParameters::default()
-    };
+    let parameters = DerivationParameters::default().with(|made| {
+        made.cryptographic_parameters =
+            Some(CryptographicParameters::new().hashing_algorithm(HashingAlgorithm::Sha256));
+        made.derivation_data = vec![Secret::new(b"kmipkit example, messages".to_vec())];
+    });
     let derived = client
         .derive_key(ObjectType::SymmetricKey, secret, DERIVATION, parameters)
         .cryptographic_algorithm(CryptographicAlgorithm::Aes)

@@ -47,11 +47,7 @@ use kmipkit::spec::{CryptographicUsageMask, ResultReason, UsageLimitsUnit};
 const BLOCK: i64 = 1_000_000;
 let key = client
     .create_aes_key(256, KeyPurpose::Encrypt)?
-    .usage_limits(UsageLimits {
-        total: 10 * BLOCK,
-        count: None,    // the server keeps it
-        unit: UsageLimitsUnit::Byte.into(),
-    })
+    .usage_limits(UsageLimits::new(10 * BLOCK, UsageLimitsUnit::Byte))
     .send()?
     .unique_identifier;
 client.activate(&key).send()?;

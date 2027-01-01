@@ -58,7 +58,7 @@ public final class PostQuantumExample {
      * {@code client.createKeyPair(algorithm, length, purpose)}.
      */
     static Pair activePair(Client client, int algorithm, int privateUsage, int publicUsage) {
-        CreateKeyPairResponse pair = client.createKeyPair(new CreateKeyPairRequest()
+        CreateKeyPairResponse pair = client.send(new CreateKeyPairRequest()
             .commonAttributes(new Attributes().addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm))
             .privateKeyAttributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, privateUsage))
             .publicKeyAttributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, publicUsage)));
@@ -103,13 +103,13 @@ public final class PostQuantumExample {
             .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.DERIVE_KEY)
             .addDateTime(Tag.ACTIVATION_DATE, System.currentTimeMillis() / 1000);
 
-        EncapsulateResponse sent = client.encapsulate(new EncapsulateRequest()
+        EncapsulateResponse sent = client.send(new EncapsulateRequest()
             .uniqueIdentifier(pair.publicKey()).cryptographicParameters(kem).attributes(attributes));
         made(sent.uniqueIdentifier());
         System.out.println("ML-KEM-768: " + sent.data().length + " bytes to send");
 
         // Only sent.data() travels from one to the other.
-        Id received = made(client.decapsulate(new DecapsulateRequest()
+        Id received = made(client.send(new DecapsulateRequest()
             .uniqueIdentifier(pair.privateKey()).cryptographicParameters(kem)
             .data(sent.data()).attributes(attributes)).uniqueIdentifier());
 
@@ -145,7 +145,7 @@ public final class PostQuantumExample {
      * same key on both sides.
      */
     static Id aesKey(Client client, Id secret) {
-        return made(client.deriveKey(new DeriveKeyRequest()
+        return made(client.send(new DeriveKeyRequest()
             .objectType(ObjectType.SYMMETRIC_KEY)
             .uniqueIdentifiers(List.of(secret))
             .derivationMethod(DERIVATION)

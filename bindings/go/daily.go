@@ -22,6 +22,8 @@ import (
 // For files, for data of any size and for what another program has to open, there is
 // Envelope, which has a format of its own. From 2.0.0 on.
 type EncryptedData struct {
+	_ struct{}
+
 	// Key is the key it was encrypted with.
 	Key ID
 	// IV is the nonce that the server made, of 12 bytes.
@@ -35,6 +37,8 @@ type EncryptedData struct {
 // Found is what FindByName found: nothing (All is empty), one object (One), or
 // several, among which the program chooses. From 2.0.0 on.
 type Found struct {
+	_ struct{}
+
 	// One is the object, only if exactly one has the name, and the zero ID if not.
 	// That is not that there is none: that is an empty All.
 	One ID
@@ -47,6 +51,8 @@ type Found struct {
 // far as it says so (Client.PostQuantumReadiness). Nil is that it is not known. From
 // 2.0.0 on.
 type PostQuantumReadiness struct {
+	_ struct{}
+
 	// Ready is all of the three that follow: false if one is not, and nil if one is
 	// not known and none is false.
 	Ready *bool

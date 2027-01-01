@@ -50,11 +50,10 @@ for file in ["service.der", "intermediate.der", "root.der"] {
     certificates.push(Certificate::new(CertificateType::X509, std::fs::read(file)?));
 }
 let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64;
-let request = ValidateRequest {
-    certificates,
-    validity_date: Some(now + 30 * 24 * 60 * 60),
-    ..ValidateRequest::default()
-};
+let request = ValidateRequest::default().with(|made| {
+    made.certificates = certificates;
+    made.validity_date = Some(now + 30 * 24 * 60 * 60);
+});
 match client.send(&request)?.validity_indicator {
     Enumerated::Known(ValidityIndicator::Valid) => println!("valid in 30 days"),
     Enumerated::Known(ValidityIndicator::Invalid) => println!("renew it now"),

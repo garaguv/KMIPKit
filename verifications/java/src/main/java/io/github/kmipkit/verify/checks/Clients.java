@@ -506,11 +506,11 @@ public final class Clients {
 
     private static void keyOfTheThread(Pool pool, List<String> made) {
         try (Client client = pool.acquire()) {
-            String id = Kit.text(client.create(aes(256)).uniqueIdentifier());
+            String id = Kit.text(client.send(aes(256)).uniqueIdentifier());
             made.add(id);
             // The client compares: an answer of another thread is an error.
-            client.get(new GetRequest().uniqueIdentifier(id));
-            client.destroy(new DestroyRequest().uniqueIdentifier(id));
+            client.send(new GetRequest().uniqueIdentifier(id));
+            client.send(new DestroyRequest().uniqueIdentifier(id));
         }
     }
 
@@ -519,7 +519,7 @@ public final class Clients {
             Client client = s.step("connect", pool::acquire);
             s.run("close the pool", pool::close);
             saysClosed("a request of the client that was lent",
-                () -> client.discoverVersions(new DiscoverVersionsRequest()));
+                () -> client.send(new DiscoverVersionsRequest()));
             saysClosed("asking the pool for another", pool::acquire);
         }
     }
@@ -577,7 +577,7 @@ public final class Clients {
     private static void asyncManyAtOnce(Session s) throws Fail {
         int many = concurrency();
         try (AsyncPool pool = s.step("connect", () -> AsyncPool.open(s.options(), 2))) {
-            List<CompletableFuture<CreateResponse>> created = all(many, i -> pool.create(aes(256)));
+            List<CompletableFuture<CreateResponse>> created = all(many, i -> pool.send(aes(256)));
             // Every one that was made, before the first failure ends it.
             for (CompletableFuture<CreateResponse> one : created) {
                 if (!one.isCompletedExceptionally()) {
@@ -589,13 +589,13 @@ public final class Clients {
                 made.add(Kit.text(s.await("Create", one).uniqueIdentifier()));
             }
             List<CompletableFuture<GetResponse>> got =
-                all(many, i -> pool.get(new GetRequest().uniqueIdentifier(made.get(i))));
+                all(many, i -> pool.send(new GetRequest().uniqueIdentifier(made.get(i))));
             for (int i = 0; i < many; i++) {
                 Session.ensure(made.get(i).equals(Kit.text(s.await("Get", got.get(i)).uniqueIdentifier())),
                     "a Get has the key that another asked for");
             }
             for (CompletableFuture<?> one : all(many,
-                    i -> pool.destroy(new DestroyRequest().uniqueIdentifier(made.get(i))))) {
+                    i -> pool.send(new DestroyRequest().uniqueIdentifier(made.get(i))))) {
                 s.await("Destroy", one);
             }
             atRest(pool);
@@ -607,12 +607,12 @@ public final class Clients {
     private static void asyncOneClient(Session s) throws Fail {
         try (AsyncPool pool = s.step("connect", () -> AsyncPool.open(s.options(), 2))) {
             try (AsyncClient client = s.await("connect", pool.acquire())) {
-                String id = Kit.text(s.await("Create", client.create(aes(256))).uniqueIdentifier());
+                String id = Kit.text(s.await("Create", client.send(aes(256))).uniqueIdentifier());
                 s.track(id);
-                s.await("Get", client.get(new GetRequest().uniqueIdentifier(id)));
+                s.await("Get", client.send(new GetRequest().uniqueIdentifier(id)));
                 Session.ensure(pool.inUse() == 1 && pool.idle() == 0,
                     () -> pool.inUse() + " connections in use and " + pool.idle() + " idle");
-                s.await("Destroy", client.destroy(new DestroyRequest().uniqueIdentifier(id)));
+                s.await("Destroy", client.send(new DestroyRequest().uniqueIdentifier(id)));
             }
             atRest(pool);
         }
@@ -622,7 +622,7 @@ public final class Clients {
         try (AsyncPool pool = s.step("connect", () -> AsyncPool.open(s.options(), 1))) {
             List<CompletableFuture<DiscoverVersionsResponse>> started = new ArrayList<>();
             for (int i = 0; i < 6; i++) {
-                started.add(pool.discoverVersions(new DiscoverVersionsRequest()));
+                started.add(pool.send(new DiscoverVersionsRequest()));
             }
             for (int i = 0; i < 6; i += 2) {
                 started.get(i).cancel(true);
@@ -634,7 +634,7 @@ public final class Clients {
                 }
             }
             s.await("Discover Versions after the cancelled ones",
-                pool.discoverVersions(new DiscoverVersionsRequest()));
+                pool.send(new DiscoverVersionsRequest()));
             atRest(pool);
         }
     }
@@ -797,7 +797,7 @@ public final class Clients {
         Client client = s.client();
         relay.next.set(Cut.REQUEST);
         try {
-            s.track(client.create(aes(256)).uniqueIdentifier());
+            s.track(client.send(aes(256)).uniqueIdentifier());
             throw Fail.wrong("the Create was sent again");
         } catch (KmipException e) {
             Session.ensure(e.isConnectionFailure(),
@@ -830,7 +830,7 @@ public final class Clients {
             withHook(s, message -> message.childrenWith(Tag.BATCH_ITEM).stream()
                 .anyMatch(item -> Kit.childEnumeration(item, Tag.OPERATION) == Operation.DESTROY)
                     ? Verdict.refuse("not on a friday") : Verdict.send(),
-                client -> client.destroy(destroy));
+                client -> client.send(destroy));
             throw Fail.wrong("the Destroy was sent");
         } catch (KmipException e) {
             Session.ensure(e.kind() == ErrorKind.REFUSED && e.getMessage().contains("not on a friday"),
@@ -848,7 +848,7 @@ public final class Clients {
         try {
             withHook(s, message -> Verdict.fill(Item.structure(message.tag(), message.children().stream()
                 .map(item -> Kit.childEnumeration(item, Tag.OPERATION) == Operation.CREATE ? withName(item, given) : item)
-                .toList())), client -> made.add(Kit.text(client.create(aes(256)).uniqueIdentifier())));
+                .toList())), client -> made.add(Kit.text(client.send(aes(256)).uniqueIdentifier())));
         } catch (KmipException e) {
             throw Session.fail("Create", s.keep(e));
         }
@@ -878,7 +878,7 @@ public final class Clients {
             });
             keyWith(s, client);
             try {
-                client.get(new GetRequest().uniqueIdentifier(NO_SUCH));
+                client.send(new GetRequest().uniqueIdentifier(NO_SUCH));
                 throw Fail.wrong("a Get of what is not there works");
             } catch (KmipException e) {
                 // As it must.
@@ -890,10 +890,10 @@ public final class Clients {
 
     /** Makes a key with a client that is not the one of the session, reads it and destroys it. */
     private static void keyWith(Session s, Client client) throws Fail {
-        String id = Kit.text(s.step("Create", () -> client.create(aes(256))).uniqueIdentifier());
+        String id = Kit.text(s.step("Create", () -> client.send(aes(256))).uniqueIdentifier());
         s.track(id);
-        s.step("Get", () -> client.get(new GetRequest().uniqueIdentifier(id)));
-        s.step("Destroy", () -> client.destroy(new DestroyRequest().uniqueIdentifier(id)));
+        s.step("Get", () -> client.send(new GetRequest().uniqueIdentifier(id)));
+        s.step("Destroy", () -> client.send(new DestroyRequest().uniqueIdentifier(id)));
     }
 
     private static final String LOGGED_PASSWORD = "kmipkit-hunter2-hunter2";
@@ -944,7 +944,7 @@ public final class Clients {
     private static void errorOfTheServer(Session s) throws Fail {
         Client client = s.client();
         try {
-            client.get(new GetRequest().uniqueIdentifier(NO_SUCH));
+            client.send(new GetRequest().uniqueIdentifier(NO_SUCH));
         } catch (KmipException e) {
             Session.ensure(!e.nothingWasSent(), "the error says that nothing was sent");
             if (e.kind() != ErrorKind.SERVER) {
@@ -972,9 +972,9 @@ public final class Clients {
                 }
             }
             DiscoverVersionsRequest ask = new DiscoverVersionsRequest();
-            saysClosed("a request of a client", () -> client.discoverVersions(ask));
+            saysClosed("a request of a client", () -> client.send(ask));
             saysClosed("asking a pool for a client", pool::acquire);
-            saysClosed("a request of an asynchronous pool", () -> async.discoverVersions(ask).join());
+            saysClosed("a request of an asynchronous pool", () -> async.send(ask).join());
             saysClosed("a setting of an envelope", () -> envelope.accept("another"));
         }
     }
@@ -993,7 +993,7 @@ public final class Clients {
             s.run("validate the request", () -> client.validateRequest(request));
             String shown = s.step("show the request", () -> client.previewRequest(request));
             Session.ensure(sent.isEmpty(), "showing it sent it");
-            s.track(s.step("Create", () -> client.create(request)).uniqueIdentifier());
+            s.track(s.step("Create", () -> client.send(request)).uniqueIdentifier());
             Session.ensure(sent.equals(List.of(shown)),
                 () -> "what was shown is not what was sent: " + shown + " / " + sent);
         }

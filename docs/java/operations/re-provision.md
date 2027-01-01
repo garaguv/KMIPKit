@@ -30,7 +30,7 @@ the request.
 
 ```java
 byte[] pkcs10 = Files.readAllBytes(Path.of("client-2027.csr.der"));
-ReProvisionResponse provisioned = client.reProvision(new ReProvisionRequest()
+ReProvisionResponse provisioned = client.send(new ReProvisionRequest()
     .certificateRequest(Item.structure(Tag.CERTIFICATE_REQUEST,
         Item.enumeration(Tag.CERTIFICATE_REQUEST_TYPE, CertificateRequestType.PKCS_10),
         Item.bytes(Tag.CERTIFICATE_REQUEST_VALUE, pkcs10))));
@@ -52,7 +52,7 @@ back in until the new one works.
 ```java
 static Client renewCertificate(Client current, ClientOptions options,
         byte[] pkcs10, Path newKey, Path newCertificate) throws java.io.IOException {
-    Id issued = current.reProvision(new ReProvisionRequest()
+    Id issued = current.send(new ReProvisionRequest()
         .certificateRequest(Item.structure(Tag.CERTIFICATE_REQUEST,
             Item.enumeration(Tag.CERTIFICATE_REQUEST_TYPE, CertificateRequestType.PKCS_10),
             Item.bytes(Tag.CERTIFICATE_REQUEST_VALUE, pkcs10)))).uniqueIdentifier();
@@ -65,7 +65,7 @@ static Client renewCertificate(Client current, ClientOptions options,
 
     Client renewed = Client.connect(options.certificateFile(newCertificate).keyFile(newKey));
     try {
-        renewed.discoverVersions(new DiscoverVersionsRequest());   // the server accepts it
+        renewed.send(new DiscoverVersionsRequest());   // the server accepts it
     } catch (KmipException refused) {
         renewed.close();
         throw refused;                            // current is still open

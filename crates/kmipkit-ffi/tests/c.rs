@@ -962,24 +962,21 @@ impl Ground {
             .connect()
             .unwrap();
         server
-            .send(&PutRequest {
-                unique_identifier: "key-1".into(),
-                put_function: PutFunction::New.into(),
-                replaced_unique_identifier: None,
-                object: ManagedObject::SymmetricKey(KeyBlock::raw(
+            .send(&PutRequest::new(
+                "key-1",
+                PutFunction::New,
+                ManagedObject::SymmetricKey(KeyBlock::raw(
                     vec![7; 32],
                     CryptographicAlgorithm::Aes,
                     256,
                 )),
-                attributes: None,
-            })
+            ))
             .unwrap();
         server
-            .send(&NotifyRequest {
-                unique_identifier: "key-1".into(),
-                attributes: Some(vec![Attribute::CryptographicLength(256)]),
-                deleted_attributes: vec![Tag::Name.into()],
-            })
+            .send(&NotifyRequest::new("key-1").with(|made| {
+                made.attributes = Some(vec![Attribute::CryptographicLength(256)]);
+                made.deleted_attributes = vec![Tag::Name.into()];
+            }))
             .unwrap();
         drop(server);
         while !next(&mut printed).starts_with("the connection ended") {}

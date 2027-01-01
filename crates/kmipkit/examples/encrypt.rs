@@ -35,12 +35,13 @@ fn main() -> ExitCode {
 
 fn example(client: &mut Client, key: &kmipkit::protocol::Identifier) -> Result<(), Error> {
     // How to encrypt: AES in GCM mode, which also authenticates the data.
-    let gcm = || CryptographicParameters {
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-        block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        iv_length: Some(96),  // in bits
-        tag_length: Some(16), // in bytes: GCM needs both
-        ..CryptographicParameters::default()
+    let gcm = || {
+        CryptographicParameters::default().with(|made| {
+            made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+            made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+            made.iv_length = Some(96); // in bits
+            made.tag_length = Some(16); // in bytes: GCM needs both
+        })
     };
     let plaintext = b"the invoice of March";
     // Data that is authenticated but not encrypted: decrypting with other

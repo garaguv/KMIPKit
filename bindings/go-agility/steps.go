@@ -15,6 +15,8 @@ import (
 
 // Step is a request of a task, for the program to send.
 type Step struct {
+	_ struct{}
+
 	// Request may have a plaintext: do not log it. It is wiped once its answer
 	// was given.
 	Request kmipkit.Request

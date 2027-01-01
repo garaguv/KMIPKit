@@ -337,10 +337,7 @@ fn an_option_at_zero_is_one_not_given() {
 }
 
 fn opaque(text: &str) -> ManagedObject {
-    ManagedObject::OpaqueObject(OpaqueObject {
-        opaque_data_type: 0x8000_0001,
-        opaque_data_value: text.as_bytes().to_vec().into(),
-    })
+    ManagedObject::OpaqueObject(OpaqueObject::new(0x8000_0001_u32, text.as_bytes().to_vec()))
 }
 
 #[test]
@@ -730,9 +727,7 @@ fn central(
 fn take_last(server: &mut fake::FakeServer) {
     let last = server.live().pop().unwrap();
     let id = last.split(':').next().unwrap();
-    let destroy = DestroyRequest {
-        unique_identifier: Some(id.into()),
-    };
+    let destroy = DestroyRequest::default().with(|made| made.unique_identifier = Some(id.into()));
     let payload = destroy.encode(Version::V2_1).unwrap();
     let item = RequestBatchItem::new(Operation::Destroy, payload);
     let message = RequestMessage::new(Version::V2_1, vec![item]);
@@ -848,10 +843,7 @@ fn an_object_of_a_kms_that_is_not_the_policy_is_said() {
     let mut admin = Client::over(shared.clone(), Version::V2_1);
     let long = format!("{}#{}", policy("DES"), "a".repeat(256 * 1024));
     let value = |bytes: &[u8]| {
-        ManagedObject::OpaqueObject(OpaqueObject {
-            opaque_data_type: 0x8000_0001,
-            opaque_data_value: bytes.to_vec().into(),
-        })
+        ManagedObject::OpaqueObject(OpaqueObject::new(0x8000_0001_u32, bytes.to_vec()))
     };
     for (object, says) in [
         (value(b"format: 1\nname: \xff\n"), "is not UTF-8 text"),

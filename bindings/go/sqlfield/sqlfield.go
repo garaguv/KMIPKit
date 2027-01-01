@@ -22,6 +22,8 @@ import (
 // Column is an encrypted column. It holds nothing of its own: the envelope
 // and the pool are the program's to close. Several goroutines may use it.
 type Column struct {
+	_ struct{}
+
 	// Envelope seals and opens the values, with the KMS key of the column.
 	Envelope *kmipkit.Envelope
 	// Pool is where each value takes a client from.

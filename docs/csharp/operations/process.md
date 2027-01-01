@@ -25,8 +25,8 @@ Asks the server to finish a request now, and then asks for the result. After
 ```csharp
 static IReadOnlyList<Item> FinishNow(Client client, byte[] correlation)
 {
-    client.Process(new ProcessRequest().WithAsynchronousCorrelationValue(correlation));
-    return client.Poll(new PollRequest().WithAsynchronousCorrelationValue(correlation)).Fields ?? [];
+    client.Send(new ProcessRequest().WithAsynchronousCorrelationValue(correlation));
+    return client.Send(new PollRequest().WithAsynchronousCorrelationValue(correlation)).Fields ?? [];
 }
 ```
 
@@ -41,7 +41,7 @@ Asynchronous Requests](query-asynchronous-requests.md).
 ```csharp
 static void FinishEverything(Client client)
 {
-    IReadOnlyList<Item>? pending = client.QueryAsynchronousRequests(
+    IReadOnlyList<Item>? pending = client.Send(
         new QueryAsynchronousRequestsRequest()).AsynchronousRequests;
     if (pending is null)
     {
@@ -53,8 +53,8 @@ static void FinishEverything(Client client)
         string? operation = Kmip.ValueName(Tag.Operation, request.Child(Tag.Operation)!.EnumerationValue!.Value);
         try
         {
-            client.Process(new ProcessRequest().WithAsynchronousCorrelationValue(correlation));
-            IReadOnlyList<Item> fields = client.Poll(new PollRequest()
+            client.Send(new ProcessRequest().WithAsynchronousCorrelationValue(correlation));
+            IReadOnlyList<Item> fields = client.Send(new PollRequest()
                 .WithAsynchronousCorrelationValue(correlation)).Fields ?? [];
             Console.WriteLine($"{operation}: done");
             foreach (Item field in fields)

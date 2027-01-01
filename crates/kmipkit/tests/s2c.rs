@@ -74,25 +74,18 @@ impl Handler for Recorder {
 }
 
 fn put(id: &str) -> PutRequest {
-    PutRequest {
-        unique_identifier: id.into(),
-        put_function: PutFunction::New.into(),
-        replaced_unique_identifier: None,
-        object: ManagedObject::SymmetricKey(KeyBlock::raw(
-            vec![7; 32],
-            CryptographicAlgorithm::Aes,
-            256,
-        )),
-        attributes: None,
-    }
+    PutRequest::new(
+        id,
+        PutFunction::New,
+        ManagedObject::SymmetricKey(KeyBlock::raw(vec![7; 32], CryptographicAlgorithm::Aes, 256)),
+    )
 }
 
 fn notify(id: &str) -> NotifyRequest {
-    NotifyRequest {
-        unique_identifier: id.into(),
-        attributes: Some(vec![Attribute::CryptographicLength(256)]),
-        deleted_attributes: vec![Tag::Name.into()],
-    }
+    NotifyRequest::new(id).with(|made| {
+        made.attributes = Some(vec![Attribute::CryptographicLength(256)]);
+        made.deleted_attributes = vec![Tag::Name.into()];
+    })
 }
 
 /// What a server does once it may send requests: push two objects, one of
@@ -159,23 +152,14 @@ fn role_accepted(request: &[u8], expected: EndpointRole) -> Vec<u8> {
     assert_eq!(item.operation, Operation::SetEndpointRole);
     let asked = SetEndpointRoleRequest::decode(&item.payload, version).unwrap();
     assert_eq!(asked.endpoint_role, expected);
-    let accepted = SetEndpointRoleResponse {
-        endpoint_role: asked.endpoint_role,
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: Vec::new(),
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
-    };
+    let accepted = SetEndpointRoleResponse::new(asked.endpoint_role);
     let payload = accepted.encode(version).unwrap();
-    let response = ResponseMessage {
-        header: ResponseHeader::new(version, 0),
-        batch_items: vec![ResponseBatchItem::success(
+    let response = ResponseMessage::new(ResponseHeader::new(version, 0)).with(|made| {
+        made.batch_items = vec![ResponseBatchItem::success(
             Operation::SetEndpointRole,
             payload,
-        )],
-    };
+        )]
+    });
     ttlv::encode(&response.encode().unwrap()).unwrap()
 }
 

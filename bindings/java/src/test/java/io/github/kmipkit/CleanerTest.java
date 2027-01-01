@@ -33,7 +33,7 @@ class CleanerTest {
                     public void close() {
                         freed.countDown();
                     }
-                }, KmipVersion.V3_0).query(new QueryRequest().queryFunctions(List.of(1))));
+                }, KmipVersion.V3_0).send(new QueryRequest().queryFunctions(List.of(1))));
             } catch (RuntimeException failure) {
                 answered.completeExceptionally(failure);
             }
@@ -82,7 +82,7 @@ class CleanerTest {
         AsyncPool async = AsyncPool.open(server.options(), 1);
         async.setTrace(event -> async.inFlight());
         async.setRequestHook(message -> async.inFlight() < 0 ? null : Verdict.send());
-        async.query(new QueryRequest().queryFunctions(List.of(1))).join();
+        async.send(new QueryRequest().queryFunctions(List.of(1))).join();
 
         Listener listener = Listener.bind(new ListenerOptions("127.0.0.1:0")
             .certificateFile(server.file("server.pem")).keyFile(server.file("server.key"))

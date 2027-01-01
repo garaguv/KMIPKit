@@ -12,6 +12,7 @@ use crate::protocol::layout::{OneAttribute, Optional, Required, Target, Typed};
 
 payload! {
     /// The request payload of *Delete Attribute*.
+    #[derive(Default)]
     pub struct DeleteAttributeRequest in RequestPayload {
         /// *Unique Identifier* of the object to delete the attribute from. `None`, only in KMIP
         /// 2.x, means the ID Placeholder.

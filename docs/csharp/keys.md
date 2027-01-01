@@ -128,7 +128,7 @@ Item derivation = Item.Structure(Tag.DerivationParameters,
     Item.Bytes(Tag.Salt, salt),
     Item.Integer(Tag.IterationCount, 600_000));
 
-Id derived = client.DeriveKey(new DeriveKeyRequest()
+Id derived = client.Send(new DeriveKeyRequest()
     .WithObjectType(ObjectType.SymmetricKey)
     .WithUniqueIdentifiers([Id.Of(key)])
     .WithDerivationMethod(DerivationMethod.Pbkdf2)
@@ -228,7 +228,7 @@ foreach (Item attribute in read)
 }
 
 // Which attributes exist on the object, without their values (request form).
-var has = client.GetAttributeList(new GetAttributeListRequest()
+var has = client.Send(new GetAttributeListRequest()
     .WithUniqueIdentifier(key)).AttributeReferences;
 Console.WriteLine($"{has?.Count ?? 0} attributes");
 ```
@@ -387,8 +387,8 @@ attributes and *Import* stores it on another server under the same identifier:
 ```csharp
 static void Copy(Client from, Client to, string key)
 {
-    ExportResponse exported = from.Export(new ExportRequest().WithUniqueIdentifier(key));
-    to.Import(new ImportRequest()
+    ExportResponse exported = from.Send(new ExportRequest().WithUniqueIdentifier(key));
+    to.Send(new ImportRequest()
         .WithUniqueIdentifier(exported.UniqueIdentifier)
         .WithObjectType(exported.ObjectType)
         .WithObject(exported.Object)

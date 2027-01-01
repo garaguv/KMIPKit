@@ -36,7 +36,7 @@ static Id KeyFromPassword(Client client, byte[] password, byte[] salt)
         .Send().UniqueIdentifier!;
     client.Activate(secret).Send();
 
-    return client.DeriveKey(new DeriveKeyRequest()
+    return client.Send(new DeriveKeyRequest()
         .WithObjectType(ObjectType.SymmetricKey)
         .WithUniqueIdentifiers([secret])
         .WithDerivationMethod(DerivationMethod.Pbkdf2)
@@ -66,7 +66,7 @@ give the same key. The *Derivation Data* is what makes each key different.
 static Id CustomerKey(Client client, string masterKey, string customer)
 {
     byte[] info = System.Text.Encoding.UTF8.GetBytes($"customer-key/v1/{customer}");
-    return client.DeriveKey(new DeriveKeyRequest()
+    return client.Send(new DeriveKeyRequest()
         .WithObjectType(ObjectType.SymmetricKey)
         .WithUniqueIdentifiers([Id.Of(masterKey)])
         .WithDerivationMethod(DerivationMethod.Hkdf)

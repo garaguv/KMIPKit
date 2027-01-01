@@ -110,6 +110,8 @@ const (
 // ProbeOptions is what a run of the probe is told. Only Connection is
 // required: what is its zero value is the default.
 type ProbeOptions struct {
+	_ struct{}
+
 	// Connection is the server and how to reach it: Host, the fields of
 	// TLS, the waiting (Timeout, ConnectTimeout, ExchangeTimeout), Username
 	// Password and Credentials, HTTPSPath, and in Versions the versions of KMIP to
@@ -167,6 +169,8 @@ type ProbeOptions struct {
 
 // ProbeFinding is what was found for one setting.
 type ProbeFinding struct {
+	_ struct{}
+
 	// Setting is the setting, by its name in a profile: "mask_names".
 	Setting string
 	// Outcome is what was found.
@@ -189,6 +193,8 @@ type ProbeFinding struct {
 // what it answers to a Query Function, whether it has an operation it lists,
 // which attributes it sends otherwise than KMIP defines them.
 type ProbeObservation struct {
+	_ struct{}
+
 	// Subject is what was looked at, by its name in KMIP: "Query Extension
 	// Map".
 	Subject string
@@ -206,6 +212,8 @@ type ProbeObservation struct {
 
 // ProbeObject is an object the probe made, and what remains of it.
 type ProbeObject struct {
+	_ struct{}
+
 	// UniqueIdentifier is its Unique Identifier.
 	UniqueIdentifier string
 	// Name is its name, kmipkit-probe-<run>-<n>.
@@ -225,6 +233,8 @@ type ProbeObject struct {
 // say so: the answer to the request that made them was lost, and the server
 // does not tell them from others.
 type ProbeLost struct {
+	_ struct{}
+
 	// Names are the names they would have.
 	Names []string
 	// Why is why it is not known.
@@ -234,6 +244,8 @@ type ProbeLost struct {
 // ProbeResult is what Probe or ProbeCleanup found and did: a copy, with
 // nothing to close. A text the server or the run does not have is "".
 type ProbeResult struct {
+	_ struct{}
+
 	// Exit is how it ended, the exit code of the command.
 	Exit ProbeExit
 	// Stopped is whether the end of the context stopped it before it had

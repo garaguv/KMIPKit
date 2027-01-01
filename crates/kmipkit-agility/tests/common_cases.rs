@@ -2,11 +2,14 @@
 //! `tests/common/cases.txt`, under the same name in every language
 //! (docs/testing.md#the-common-tests).
 
+#[path = "../../kmipkit/tests/cases/mod.rs"]
+mod cases;
 mod keys;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
+use cases::{hex as bytes, rows};
 use keys::{At, active, connected, fake, is_refused, over, sent};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
@@ -20,29 +23,9 @@ use kmipkit_agility::{
     TrustedKey, VerifyOptions, certificates, inventory, renew_certificate,
 };
 
-/// The fields of each `data` line of the case `name`.
-fn rows(name: &str) -> Vec<Vec<&'static str>> {
-    let list = include_str!("../../../tests/common/cases.txt");
-    let found: Vec<Vec<&str>> = list
-        .lines()
-        .skip_while(|line| *line != format!("case {name}"))
-        .skip(1)
-        .take_while(|line| !line.starts_with("case "))
-        .filter_map(|line| line.strip_prefix("data "))
-        .map(|line| line.split(' ').collect())
-        .collect();
-    assert!(!found.is_empty(), "no data of {name}");
-    found
-}
-
 /// The text a line has in hexadecimal.
 fn text(hex: &str) -> String {
     String::from_utf8(bytes(hex)).unwrap()
-}
-
-fn bytes(hex: &str) -> Vec<u8> {
-    let byte = |at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap();
-    (0..hex.len()).step_by(2).map(byte).collect()
 }
 
 #[test]
@@ -397,20 +380,20 @@ fn common_agility_serials_of_each_key() {
 fn common_agility_old_keys_of_a_reencryption() {
     let (mut client, shared, guard) = connected(Version::V2_1);
     shared.0.lock().unwrap().authenticates = true;
-    let of = |mode: BlockCipherMode| CryptographicParameters {
-        block_cipher_mode: Some(mode.into()),
-        tag_length: (mode == BlockCipherMode::Gcm).then_some(16),
-        random_iv: Some(true),
-        ..Default::default()
+    let of = |mode: BlockCipherMode| {
+        CryptographicParameters::default().with(|made| {
+            made.block_cipher_mode = Some(mode.into());
+            made.tag_length = (mode == BlockCipherMode::Gcm).then_some(16);
+            made.random_iv = Some(true);
+        })
     };
     let gcm = of(BlockCipherMode::Gcm);
     let old = active(&mut client, &guard, "dek", "k").unique_identifier;
-    let request = EncryptRequest {
-        unique_identifier: Some(old.clone()),
-        data: Some(b"a text".into()),
-        cryptographic_parameters: Some(gcm.clone()),
-        ..Default::default()
-    };
+    let request = EncryptRequest::default().with(|made| {
+        made.unique_identifier = Some(old.clone());
+        made.data = Some(b"a text".into());
+        made.cryptographic_parameters = Some(gcm.clone());
+    });
     let kept = Encrypted::try_from(client.send(&request).unwrap()).unwrap();
     let kept = kept.parameters(gcm.clone());
     guard.set_policy(keys::after());

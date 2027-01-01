@@ -149,10 +149,10 @@ fn has_no_secret(text: &str) {
 
 /// The name by which a run from `old` knows that it moved `id`.
 fn mark(id: &str) -> Attribute {
-    Attribute::AlternativeName(AlternativeName {
-        value: format!("kmipkit-transfer:old:{id}"),
-        name_type: AlternativeNameType::UninterpretedTextString.into(),
-    })
+    Attribute::AlternativeName(AlternativeName::new(
+        format!("kmipkit-transfer:old:{id}"),
+        AlternativeNameType::UninterpretedTextString,
+    ))
 }
 
 const EACH: &[Version] = Version::ALL;
@@ -709,10 +709,7 @@ fn a_source_that_does_not_list_all_leaves_the_run_incomplete() {
         let pair = Pair::new(versions, moves, moves);
         pair.source(|server| {
             for index in 0..500 {
-                let made = OpaqueObject {
-                    opaque_data_type: 0,
-                    opaque_data_value: vec![1].into(),
-                };
+                let made = OpaqueObject::new(0_u32, vec![1]);
                 let made = ManagedObject::OpaqueObject(made);
                 server.place(&format!("o-{index}"), made, State::PreActive, Vec::new());
             }
@@ -974,10 +971,7 @@ fn a_source_that_unwraps_what_it_stores_is_asked_once() {
         source.wraps = Wraps::InClear;
         source.place(
             "odd",
-            ManagedObject::OpaqueObject(OpaqueObject {
-                opaque_data_type: 0,
-                opaque_data_value: AES.to_vec().into(),
-            }),
+            ManagedObject::OpaqueObject(OpaqueObject::new(0_u32, AES.to_vec())),
             State::PreActive,
             vec![Attribute::ObjectType(ObjectType::SymmetricKey.into())],
         );
@@ -1045,11 +1039,10 @@ fn a_key_is_used_with_its_own_parameters() {
     pair.source(|source| {
         let (mut its, state, bytes) = source.look("rsa-private").unwrap();
         its.push(Attribute::CryptographicParameters(
-            CryptographicParameters {
-                padding_method: Some(PaddingMethod::Pss.into()),
-                hashing_algorithm: Some(HashingAlgorithm::Sha384.into()),
-                ..Default::default()
-            },
+            CryptographicParameters::default().with(|made| {
+                made.padding_method = Some(PaddingMethod::Pss.into());
+                made.hashing_algorithm = Some(HashingAlgorithm::Sha384.into());
+            }),
         ));
         let key = KeyBlock::new(KeyFormatType::Pkcs8, bytes.unwrap());
         source.place("rsa-private", ManagedObject::PrivateKey(key), state, its);
@@ -1097,11 +1090,10 @@ fn a_wrapping_key_with_one_use_in_each_server_is_not_a_difference() {
     pair.source(|source| only(source, "kek-source", CryptographicUsageMask::WRAP_KEY));
     pair.target(|target| only(target, "kek-target", CryptographicUsageMask::UNWRAP_KEY));
     // And its Digest is another, which is told in a note.
-    let other = Digest {
-        hashing_algorithm: HashingAlgorithm::Sha256.into(),
-        digest_value: Some(vec![1; 32]),
-        key_format_type: Some(KeyFormatType::Raw.into()),
-    };
+    let other = Digest::new(HashingAlgorithm::Sha256).with(|made| {
+        made.digest_value = Some(vec![1; 32]);
+        made.key_format_type = Some(KeyFormatType::Raw.into());
+    });
     pair.source(|source| say(source, "kek-source", Attribute::Digest(other)));
     let report = pair.run(&wrapped_only(["kek-source", "aes"]));
     assert!(report.is_complete(), "{report:#?}");
@@ -1209,10 +1201,9 @@ fn the_reason_of_a_revocation_is_kept() {
         let moves = Moves::GetAndRegister;
         let pair = Pair::new((Version::V3_0, to), moves, moves);
         let reason = |code: Code, message: Option<&str>| {
-            Attribute::RevocationReason(RevocationReason {
-                code: code.into(),
-                message: message.map(Into::into),
-            })
+            Attribute::RevocationReason(
+                RevocationReason::new(code).with(|made| made.message = message.map(Into::into)),
+            )
         };
         pair.source(|source| say(source, id, reason(code, message)));
         // So that the revocation is the client's to ask for.
@@ -1226,16 +1217,14 @@ fn the_reason_of_a_revocation_is_kept() {
     }
     // Between the reason to revoke of 2.1 and that to deactivate of 3.0.
     let revoked = |code: Code, message: Option<&str>| {
-        Attribute::RevocationReason(RevocationReason {
-            code: code.into(),
-            message: message.map(Into::into),
-        })
+        Attribute::RevocationReason(
+            RevocationReason::new(code).with(|made| made.message = message.map(Into::into)),
+        )
     };
     let deactivated = |code: DeactivationReasonCode, message: Option<&str>| {
-        Attribute::DeactivationReason(DeactivationReason {
-            code: code.into(),
-            message: message.map(Into::into),
-        })
+        Attribute::DeactivationReason(
+            DeactivationReason::new(code).with(|made| made.message = message.map(Into::into)),
+        )
     };
     let (old, new) = (Version::V2_1, Version::V3_0);
     let limit = DeactivationReasonCode::UsageLimit;
@@ -1477,11 +1466,12 @@ fn a_digest_of_something_else_is_not_another_key() {
                     (ManagedObject::PublicKey(key), KeyFormatType::X509)
                 }
             };
-            its.push(Attribute::Digest(Digest {
-                hashing_algorithm: HashingAlgorithm::Sha256.into(),
-                digest_value: Some(vec![1; 32]),
-                key_format_type: Some(format.into()),
-            }));
+            its.push(Attribute::Digest(
+                Digest::new(HashingAlgorithm::Sha256).with(|made| {
+                    made.digest_value = Some(vec![1; 32]);
+                    made.key_format_type = Some(format.into());
+                }),
+            ));
             source.place(id, object, state, its);
         }
     });
@@ -1541,10 +1531,7 @@ fn a_private_key_that_is_kept_as_a_structure_goes_wrapped() {
         .cryptographic_algorithm(CryptographicAlgorithm::Ec)
         .cryptographic_length(256);
     key.key_value = Some(KeyValue::Plain {
-        key_material: KeyMaterial::TransparentEcPrivateKey {
-            recommended_curve: RecommendedCurve::P256.into(),
-            d: vec![7; 32].into(),
-        },
+        key_material: KeyMaterial::transparent_ec_private_key(RecommendedCurve::P256, vec![7; 32]),
         attributes: Vec::new(),
     });
     let its = vec![
@@ -1570,10 +1557,10 @@ fn a_private_key_that_is_kept_with_its_seed_goes_wrapped() {
     let mut key = KeyBlock::new(KeyFormatType::SeedPrivateKey, Vec::new())
         .cryptographic_algorithm(CryptographicAlgorithm::MlDsa65);
     key.key_value = Some(KeyValue::Plain {
-        key_material: KeyMaterial::SeedPrivateKey {
-            seed: Some(vec![7; 32].into()),
-            key: Some(vec![8; 48].into()),
-        },
+        key_material: KeyMaterial::seed_private_key(
+            Some(vec![7; 32].into()),
+            Some(vec![8; 48].into()),
+        ),
         attributes: Vec::new(),
     });
     let its = vec![Attribute::KeyFormatType(
@@ -1685,24 +1672,18 @@ fn servers_that_do_less_than_kmip_says_are_no_obstacle() {
 fn a_key_stored_wrapped_goes_after_the_one_it_is_wrapped_with() {
     let both = (Version::V2_1, Version::V2_1);
     let pair = Pair::new(both, Moves::ExportAndImport, Moves::GetAndRegister);
-    let parameters = CryptographicParameters {
-        block_cipher_mode: Some(BlockCipherMode::AESKeyWrapPadding.into()),
-        ..Default::default()
-    };
+    let parameters = CryptographicParameters::default()
+        .with(|made| made.block_cipher_mode = Some(BlockCipherMode::AESKeyWrapPadding.into()));
     pair.source(|source| {
         let mut key = KeyBlock::new(KeyFormatType::Raw, Vec::new());
         key.key_value = Some(KeyValue::Wrapped(vec![5; 40].into()));
-        key.key_wrapping_data = Some(KeyWrappingData {
-            wrapping_method: WrappingMethod::Encrypt.into(),
-            encryption_key_information: Some(KeyInformation {
-                unique_identifier: "zz-other-kek".into(),
-                cryptographic_parameters: Some(parameters),
-            }),
-            mac_signature_key_information: None,
-            mac_signature: None,
-            iv_counter_nonce: None,
-            encoding_option: Some(EncodingOption::NoEncoding.into()),
-        });
+        key.key_wrapping_data = Some(KeyWrappingData::new(WrappingMethod::Encrypt).with(|made| {
+            made.encryption_key_information = Some(
+                KeyInformation::new("zz-other-kek")
+                    .with(|made| made.cryptographic_parameters = Some(parameters)),
+            );
+            made.encoding_option = Some(EncodingOption::NoEncoding.into());
+        }));
         let (mut its, _, bytes) = source.look("aes").unwrap();
         // Its *Name* is of `aes`.
         its.retain(|its| its.as_link().is_none() && !matches!(its, Attribute::Name(_)));
@@ -1891,11 +1872,12 @@ fn a_wrapping_key_with_another_digest() {
         let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
         pair.target(|target| {
             let (mut its, ..) = target.look("kek-target").unwrap();
-            its.push(Attribute::Digest(Digest {
-                hashing_algorithm: HashingAlgorithm::Sha256.into(),
-                digest_value: Some(vec![1; 32]),
-                key_format_type: Some(KeyFormatType::Raw.into()),
-            }));
+            its.push(Attribute::Digest(
+                Digest::new(HashingAlgorithm::Sha256).with(|made| {
+                    made.digest_value = Some(vec![1; 32]);
+                    made.key_format_type = Some(KeyFormatType::Raw.into());
+                }),
+            ));
             let bytes = if is_same { KEK } else { [3; 32] };
             let key = KeyBlock::raw(bytes.to_vec(), CryptographicAlgorithm::Aes, 256);
             let key = ManagedObject::SymmetricKey(key);

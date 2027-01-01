@@ -27,18 +27,13 @@ fn kinds(migrated: &Rotated) -> Vec<RotationProblemKind> {
 }
 
 fn add(client: &mut Client, id: &Identifier, new_attribute: Attribute) {
-    let request = AddAttributeRequest {
-        unique_identifier: Some(id.clone()),
-        new_attribute,
-    };
+    let request = AddAttributeRequest::new(new_attribute)
+        .with(|made| made.unique_identifier = Some(id.clone()));
     client.send(&request).unwrap();
 }
 
 fn link(kind: LinkType, to: &Identifier) -> Attribute {
-    Attribute::Link(Link {
-        link_type: kind.into(),
-        linked_object: to.clone(),
-    })
+    Attribute::Link(Link::new(kind, to.clone()))
 }
 
 fn named(name: &str) -> Attribute {
@@ -831,10 +826,8 @@ fn a_key_rotated_meanwhile_is_left_alone() {
     let (mut client, guard, old, migrated) = once_made("dek", move |shared| {
         if !std::mem::replace(&mut rekeyed, true) {
             let mut client = Client::over(shared.clone(), Version::V2_1);
-            let request = ReKeyRequest {
-                unique_identifier: Some("fake-1".into()),
-                ..Default::default()
-            };
+            let request =
+                ReKeyRequest::default().with(|made| made.unique_identifier = Some("fake-1".into()));
             client.send(&request).unwrap();
         }
     });

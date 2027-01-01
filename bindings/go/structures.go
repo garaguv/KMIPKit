@@ -33,6 +33,8 @@ func Name(value string) *Item {
 // RevocationReason is a Revocation Reason, what Revoke takes
 // (RevokeRequest.RevocationReason): its code and, if not empty, a message.
 type RevocationReason struct {
+	_ struct{}
+
 	// Code is the Revocation Reason Code. Required.
 	Code RevocationReasonCode
 	// Message is the Revocation Message; left out if empty.
@@ -43,6 +45,8 @@ type RevocationReason struct {
 // Create Key Pair, for an elliptic curve or a DSA or DH key
 // (CreateKeyPairRequest's attributes).
 type CryptographicDomainParameters struct {
+	_ struct{}
+
 	// RecommendedCurve is the curve; left out if 0.
 	RecommendedCurve RecommendedCurve
 	// QLength is the bit length of Q; nil if absent.
@@ -56,6 +60,8 @@ type CryptographicDomainParameters struct {
 // with 0, a number or a Boolean with nil, bytes with nil. A field of KMIP
 // 3.0 makes a request of an older version fail when it is sent.
 type CryptographicParameters struct {
+	_ struct{}
+
 	BlockCipherMode           BlockCipherMode
 	PaddingMethod             PaddingMethod
 	HashingAlgorithm          HashingAlgorithm
@@ -107,6 +113,8 @@ type CryptographicParameters struct {
 // formats; KeyMaterialStructure, for the transparent ones; or
 // WrappedKeyValue, with the KeyWrappingData that says how it was wrapped.
 type KeyBlock struct {
+	_ struct{}
+
 	// KeyFormatType is the format of KeyMaterial: KeyFormatTypeRaw for a
 	// symmetric key, KeyFormatTypePKCS8 for a private key,
 	// KeyFormatTypeX509 for a public key, KeyFormatTypeOpaque for secret
@@ -135,22 +143,30 @@ type KeyBlock struct {
 // SymmetricKey is a Symmetric Key: what Register takes for a key the
 // program has (RegisterRequest.Object, with ObjectTypeSymmetricKey).
 type SymmetricKey struct {
+	_ struct{}
+
 	KeyBlock KeyBlock
 }
 
 // PrivateKey is a Private Key, for Register (ObjectTypePrivateKey).
 type PrivateKey struct {
+	_ struct{}
+
 	KeyBlock KeyBlock
 }
 
 // PublicKey is a Public Key, for Register (ObjectTypePublicKey).
 type PublicKey struct {
+	_ struct{}
+
 	KeyBlock KeyBlock
 }
 
 // SecretData is a Secret Data, for Register (ObjectTypeSecretData): a
 // password or a seed, its key block usually in KeyFormatTypeOpaque.
 type SecretData struct {
+	_ struct{}
+
 	// SecretDataType is the kind of secret. Required.
 	SecretDataType SecretDataType
 	KeyBlock       KeyBlock
@@ -158,6 +174,8 @@ type SecretData struct {
 
 // Certificate is a Certificate, for Register (ObjectTypeCertificate).
 type Certificate struct {
+	_ struct{}
+
 	// CertificateType is the kind of certificate: CertificateTypeX509.
 	// Required.
 	CertificateType CertificateType

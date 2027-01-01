@@ -577,10 +577,8 @@ fn marks(s: &mut Session) {
                 let found = s.go("Locate", |c| {
                     c.locate()
                         .attribute(Attribute::ApplicationSpecificInformation(
-                            ApplicationSpecificInformation {
-                                namespace: TAG_NAMESPACE.into(),
-                                data: Some(mark),
-                            },
+                            ApplicationSpecificInformation::new(TAG_NAMESPACE)
+                                .with(|made| made.data = Some(mark)),
                         ))
                 })?;
                 ensure(found.unique_identifiers.contains(&key), || {
@@ -1100,10 +1098,12 @@ fn hybrid_signatures(s: &mut Session) {
                         Some(PaddingMethod::Pss),
                         Some(HashingAlgorithm::Sha256),
                     )),
-                    SignWith::new("signing-pq", tomorrow).parameters(CryptographicParameters {
-                        cryptographic_algorithm: Some(CryptographicAlgorithm::MlDsa65.into()),
-                        ..CryptographicParameters::default()
-                    }),
+                    SignWith::new("signing-pq", tomorrow).parameters(
+                        CryptographicParameters::default().with(|made| {
+                            made.cryptographic_algorithm =
+                                Some(CryptographicAlgorithm::MlDsa65.into())
+                        }),
+                    ),
                 ];
                 let signed = guard.sign_dual(s.client()?, &keys, PLAINTEXT);
                 let signed = step(s, "two signatures", signed)?;
@@ -1137,10 +1137,7 @@ fn certificates(s: &mut Session) {
         |s| {
             let common_name = s.name();
             let certificate_value = local::ok(local::certificate(local::rsa(), &common_name))?;
-            let object = ManagedObject::Certificate(Certificate {
-                certificate_type: CertificateType::X509.into(),
-                certificate_value,
-            });
+            let object = ManagedObject::Certificate(Certificate::new(CertificateType::X509, certificate_value));
             let id = s.go("Register", |c| c.register(object))?.unique_identifier;
             s.track(&id);
             let within = Duration::from_secs(60 * 24 * 3600);
@@ -1236,10 +1233,7 @@ fn inventory_without_policies(s: &mut Session) {
             let key = kit::create_aes(s, 256, kit::cipher_usage())?;
             let common_name = s.name();
             let certificate_value = local::ok(local::certificate(local::rsa(), &common_name))?;
-            let object = ManagedObject::Certificate(Certificate {
-                certificate_type: CertificateType::X509.into(),
-                certificate_value,
-            });
+            let object = ManagedObject::Certificate(Certificate::new(CertificateType::X509, certificate_value));
             let certificate = kit::register(s, object, Vec::new())?;
             let options = InventoryOptions::default();
             let keys = kmipkit_agility::inventory(s.client()?, options);

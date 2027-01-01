@@ -112,6 +112,7 @@ mod changelog;
 mod check_comments;
 mod cli_coverage;
 mod client_profiles;
+mod closed;
 mod codegen;
 mod common_tests;
 mod cpp;
@@ -449,6 +450,10 @@ fn check() -> ExitCode {
     rule("the common tests", common_tests::problems(&root));
     rule("the links to releases", one_release::problems(&root));
     rule("the oldest versions tested", oldest::problems(&root));
+    rule(
+        "structures that a field more would break",
+        closed::problems(&root),
+    );
     rule("the supply chain page", supply_chain::problems(&root));
     rule(
         "the page of the client profiles",

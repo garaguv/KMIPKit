@@ -398,7 +398,7 @@ class KmipSecretsTest {
         String name = unique("lines");
         int port = TestServer.get().importing();
         try (Client client = client(port)) {
-            client.import_(new ImportRequest().uniqueIdentifier(Id.of("one\nWARN two\u001b[2K\u2028" + "x".repeat(500)))
+            client.send(new ImportRequest().uniqueIdentifier(Id.of("one\nWARN two\u001b[2K\u2028" + "x".repeat(500)))
                 .objectType(ObjectType.SECRET_DATA).attributes(new Attributes().addName(name))
                 .object(secretData(new byte[] {(byte) 0xff})));
         }

@@ -24,7 +24,7 @@ The failures met first, with what each looks like, are in
 
 ```java
 try {
-    client.get(new GetRequest().uniqueIdentifier("there is no such object"));
+    client.send(new GetRequest().uniqueIdentifier("there is no such object"));
 } catch (KmipException error) {
     System.err.println("error: " + error.getMessage());
     if (error.hint() != null) {
@@ -57,7 +57,7 @@ CreateRequest create = new CreateRequest()
         .addName("backups"));
 client.validateRequest(create);                      // throws if it cannot be sent on this connection
 System.out.println(client.previewRequest(create));   // the message, as it would travel
-client.create(create);
+client.send(create);
 ```
 
 ```text
@@ -266,7 +266,7 @@ person. The same in every language:
 ## The raw message
 
 ```java
-GetResponse got = client.get(new GetRequest().uniqueIdentifier(key));
+GetResponse got = client.send(new GetRequest().uniqueIdentifier(key));
 byte[] raw = got.rawTtlv();          // or rawJson(), rawXml(): the one of the connection's encoding
 System.out.println(raw.length + " bytes of TTLV");
 ```
@@ -299,7 +299,7 @@ in the exception, when told to:
 
 ```java
 try {
-    client.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
+    client.send(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
 } catch (KmipException error) {
     System.err.println("error: " + error.getMessage());
     error.unreadAnswer().ifPresent(answer -> {

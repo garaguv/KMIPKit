@@ -15,318 +15,406 @@ use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{self, Mask, Tag};
 
 use crate::generated::{self, types};
-use crate::operation_samples::{Given, OperationSample, fit, operation, password, vendor_field};
+use crate::operation_samples::{
+    Given, OperationSample, eight, fields_given, fitted, operation, password, vendor_field,
+};
 use crate::types::tests::{Sample, attribute, item, sample};
 
 pub(crate) fn protocol_version_full() -> kmipkit::protocol::operations::ProtocolVersion {
-    kmipkit::protocol::operations::ProtocolVersion { major: 1, minor: 2 }
+    {
+        let major: i32 = 1;
+        let minor: i32 = 2;
+        kmipkit::protocol::operations::ProtocolVersion::new(major, minor)
+    }
 }
 
 pub(crate) fn protocol_version_minimal() -> kmipkit::protocol::operations::ProtocolVersion {
-    kmipkit::protocol::operations::ProtocolVersion { major: 1, minor: 2 }
+    {
+        let major: i32 = 1;
+        let minor: i32 = 2;
+        kmipkit::protocol::operations::ProtocolVersion::new(major, minor)
+    }
 }
 
 pub(crate) fn name_full() -> kmipkit::protocol::attributes::Name {
-    kmipkit::protocol::attributes::Name {
-        value: "value é 1".to_string(),
-        name_type: Enumerated::from_value(1),
+    {
+        let value: String = "value é 1".to_string();
+        let mut made = kmipkit::protocol::attributes::Name::new(value);
+        made.name_type = Enumerated::from_value(1);
+        made
     }
 }
 
 pub(crate) fn name_minimal() -> kmipkit::protocol::attributes::Name {
-    kmipkit::protocol::attributes::Name {
-        value: "value é 1".to_string(),
-        name_type: Enumerated::from_value(1),
+    {
+        let value: String = "value é 1".to_string();
+        let mut made = kmipkit::protocol::attributes::Name::new(value);
+        made.name_type = Enumerated::from_value(1);
+        made
     }
 }
 
 pub(crate) fn rotate_name_full() -> kmipkit::protocol::attributes::RotateName {
-    kmipkit::protocol::attributes::RotateName {
-        value: "value é 1".to_string(),
-        name_type: Enumerated::from_value(1),
+    {
+        let value: String = "value é 1".to_string();
+        let mut made = kmipkit::protocol::attributes::RotateName::new(value);
+        made.name_type = Enumerated::from_value(1);
+        made
     }
 }
 
 pub(crate) fn rotate_name_minimal() -> kmipkit::protocol::attributes::RotateName {
-    kmipkit::protocol::attributes::RotateName {
-        value: "value é 1".to_string(),
-        name_type: Enumerated::from_value(1),
+    {
+        let value: String = "value é 1".to_string();
+        let mut made = kmipkit::protocol::attributes::RotateName::new(value);
+        made.name_type = Enumerated::from_value(1);
+        made
     }
 }
 
 pub(crate) fn alternative_name_full() -> kmipkit::protocol::attributes::AlternativeName {
-    kmipkit::protocol::attributes::AlternativeName {
-        value: "value é 1".to_string(),
-        name_type: Enumerated::from_value(1),
+    {
+        let value: String = "value é 1".to_string();
+        let name_type: kmipkit::protocol::Enumerated<kmipkit::spec::AlternativeNameType> =
+            Enumerated::from_value(1);
+        kmipkit::protocol::attributes::AlternativeName::new(value, name_type)
     }
 }
 
 pub(crate) fn alternative_name_minimal() -> kmipkit::protocol::attributes::AlternativeName {
-    kmipkit::protocol::attributes::AlternativeName {
-        value: "value é 1".to_string(),
-        name_type: Enumerated::from_value(1),
+    {
+        let value: String = "value é 1".to_string();
+        let name_type: kmipkit::protocol::Enumerated<kmipkit::spec::AlternativeNameType> =
+            Enumerated::from_value(1);
+        kmipkit::protocol::attributes::AlternativeName::new(value, name_type)
     }
 }
 
 pub(crate) fn application_specific_information_full()
 -> kmipkit::protocol::attributes::ApplicationSpecificInformation {
-    kmipkit::protocol::attributes::ApplicationSpecificInformation {
-        namespace: "namespace é 1".to_string(),
-        data: Some("data é 2".to_string()),
+    {
+        let namespace: String = "namespace é 1".to_string();
+        let mut made =
+            kmipkit::protocol::attributes::ApplicationSpecificInformation::new(namespace);
+        made.data = Some("data é 2".to_string());
+        made
     }
 }
 
 pub(crate) fn application_specific_information_minimal()
 -> kmipkit::protocol::attributes::ApplicationSpecificInformation {
-    kmipkit::protocol::attributes::ApplicationSpecificInformation {
-        namespace: "namespace é 1".to_string(),
-        data: None,
+    {
+        let namespace: String = "namespace é 1".to_string();
+        let mut made =
+            kmipkit::protocol::attributes::ApplicationSpecificInformation::new(namespace);
+        made.data = None;
+        made
     }
 }
 
 pub(crate) fn cryptographic_domain_parameters_full()
 -> kmipkit::protocol::attributes::CryptographicDomainParameters {
-    kmipkit::protocol::attributes::CryptographicDomainParameters {
-        qlength: Some(1),
-        recommended_curve: Some(Enumerated::from_value(1)),
+    {
+        let mut made = kmipkit::protocol::attributes::CryptographicDomainParameters::default();
+        made.qlength = Some(1);
+        made.recommended_curve = Some(Enumerated::from_value(1));
+        made
     }
 }
 
 pub(crate) fn cryptographic_domain_parameters_minimal()
 -> kmipkit::protocol::attributes::CryptographicDomainParameters {
-    kmipkit::protocol::attributes::CryptographicDomainParameters {
-        qlength: None,
-        recommended_curve: None,
+    {
+        let mut made = kmipkit::protocol::attributes::CryptographicDomainParameters::default();
+        made.qlength = None;
+        made.recommended_curve = None;
+        made
     }
 }
 
 pub(crate) fn cryptographic_parameters_full()
 -> kmipkit::protocol::attributes::CryptographicParameters {
-    kmipkit::protocol::attributes::CryptographicParameters {
-        block_cipher_mode: Some(Enumerated::from_value(1)),
-        padding_method: Some(Enumerated::from_value(1)),
-        hashing_algorithm: Some(Enumerated::from_value(1)),
-        key_role_type: Some(Enumerated::from_value(1)),
-        digital_signature_algorithm: Some(Enumerated::from_value(1)),
-        cryptographic_algorithm: Some(Enumerated::from_value(1)),
-        random_iv: Some(true),
-        iv_length: Some(8),
-        tag_length: Some(9),
-        fixed_field_length: Some(10),
-        invocation_field_length: Some(11),
-        counter_length: Some(12),
-        initial_counter_value: Some(13),
-        salt_length: Some(14),
-        mask_generator: Some(Enumerated::from_value(1)),
-        mask_generator_hashing_algorithm: Some(Enumerated::from_value(1)),
-        p_source: Some(vec![17, 18, 19, 20, 21, 22, 23, 24]),
-        trailer_field: Some(18),
-        kem_algorithm: Some(Enumerated::from_value(1)),
-        deterministic: Some(true),
-        context_string: Some(vec![81, 82, 83, 84, 85, 86, 87, 88]),
-        input_key_material: Some(Secret::from(vec![97, 98, 99, 100, 101, 102, 103, 104])),
-        internal: Some(true),
-        external_mu: Some(true),
-        random: Some(Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24])),
+    {
+        let mut made = kmipkit::protocol::attributes::CryptographicParameters::default();
+        made.block_cipher_mode = Some(Enumerated::from_value(1));
+        made.padding_method = Some(Enumerated::from_value(1));
+        made.hashing_algorithm = Some(Enumerated::from_value(1));
+        made.key_role_type = Some(Enumerated::from_value(1));
+        made.digital_signature_algorithm = Some(Enumerated::from_value(1));
+        made.cryptographic_algorithm = Some(Enumerated::from_value(1));
+        made.random_iv = Some(true);
+        made.iv_length = Some(8);
+        made.tag_length = Some(9);
+        made.fixed_field_length = Some(10);
+        made.invocation_field_length = Some(11);
+        made.counter_length = Some(12);
+        made.initial_counter_value = Some(13);
+        made.salt_length = Some(14);
+        made.mask_generator = Some(Enumerated::from_value(1));
+        made.mask_generator_hashing_algorithm = Some(Enumerated::from_value(1));
+        made.p_source = Some(eight(17));
+        made.trailer_field = Some(18);
+        made.kem_algorithm = Some(Enumerated::from_value(1));
+        made.deterministic = Some(true);
+        made.context_string = Some(eight(81));
+        made.input_key_material = Some(Secret::from(eight(97)));
+        made.internal = Some(true);
+        made.external_mu = Some(true);
+        made.random = Some(Secret::from(eight(17)));
+        made
     }
 }
 
 pub(crate) fn cryptographic_parameters_minimal()
 -> kmipkit::protocol::attributes::CryptographicParameters {
-    kmipkit::protocol::attributes::CryptographicParameters {
-        block_cipher_mode: None,
-        padding_method: None,
-        hashing_algorithm: None,
-        key_role_type: None,
-        digital_signature_algorithm: None,
-        cryptographic_algorithm: None,
-        random_iv: None,
-        iv_length: None,
-        tag_length: None,
-        fixed_field_length: None,
-        invocation_field_length: None,
-        counter_length: None,
-        initial_counter_value: None,
-        salt_length: None,
-        mask_generator: None,
-        mask_generator_hashing_algorithm: None,
-        p_source: None,
-        trailer_field: None,
-        kem_algorithm: None,
-        deterministic: None,
-        context_string: None,
-        input_key_material: None,
-        internal: None,
-        external_mu: None,
-        random: None,
+    {
+        let mut made = kmipkit::protocol::attributes::CryptographicParameters::default();
+        made.block_cipher_mode = None;
+        made.padding_method = None;
+        made.hashing_algorithm = None;
+        made.key_role_type = None;
+        made.digital_signature_algorithm = None;
+        made.cryptographic_algorithm = None;
+        made.random_iv = None;
+        made.iv_length = None;
+        made.tag_length = None;
+        made.fixed_field_length = None;
+        made.invocation_field_length = None;
+        made.counter_length = None;
+        made.initial_counter_value = None;
+        made.salt_length = None;
+        made.mask_generator = None;
+        made.mask_generator_hashing_algorithm = None;
+        made.p_source = None;
+        made.trailer_field = None;
+        made.kem_algorithm = None;
+        made.deterministic = None;
+        made.context_string = None;
+        made.input_key_material = None;
+        made.internal = None;
+        made.external_mu = None;
+        made.random = None;
+        made
     }
 }
 
 pub(crate) fn digest_full() -> kmipkit::protocol::attributes::Digest {
-    kmipkit::protocol::attributes::Digest {
-        hashing_algorithm: Enumerated::from_value(1),
-        digest_value: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
-        key_format_type: Some(Enumerated::from_value(1)),
+    {
+        let hashing_algorithm: kmipkit::protocol::Enumerated<kmipkit::spec::HashingAlgorithm> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::attributes::Digest::new(hashing_algorithm);
+        made.digest_value = Some(eight(33));
+        made.key_format_type = Some(Enumerated::from_value(1));
+        made
     }
 }
 
 pub(crate) fn digest_minimal() -> kmipkit::protocol::attributes::Digest {
-    kmipkit::protocol::attributes::Digest {
-        hashing_algorithm: Enumerated::from_value(1),
-        digest_value: None,
-        key_format_type: None,
+    {
+        let hashing_algorithm: kmipkit::protocol::Enumerated<kmipkit::spec::HashingAlgorithm> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::attributes::Digest::new(hashing_algorithm);
+        made.digest_value = None;
+        made.key_format_type = None;
+        made
     }
 }
 
 pub(crate) fn key_value_location_full() -> kmipkit::protocol::attributes::KeyValueLocation {
-    kmipkit::protocol::attributes::KeyValueLocation {
-        value: "value é 1".to_string(),
-        location_type: Enumerated::from_value(1),
+    {
+        let value: String = "value é 1".to_string();
+        let location_type: kmipkit::protocol::Enumerated<kmipkit::spec::KeyValueLocationType> =
+            Enumerated::from_value(1);
+        kmipkit::protocol::attributes::KeyValueLocation::new(value, location_type)
     }
 }
 
 pub(crate) fn key_value_location_minimal() -> kmipkit::protocol::attributes::KeyValueLocation {
-    kmipkit::protocol::attributes::KeyValueLocation {
-        value: "value é 1".to_string(),
-        location_type: Enumerated::from_value(1),
+    {
+        let value: String = "value é 1".to_string();
+        let location_type: kmipkit::protocol::Enumerated<kmipkit::spec::KeyValueLocationType> =
+            Enumerated::from_value(1);
+        kmipkit::protocol::attributes::KeyValueLocation::new(value, location_type)
     }
 }
 
 pub(crate) fn link_full() -> kmipkit::protocol::attributes::Link {
-    kmipkit::protocol::attributes::Link {
-        link_type: Enumerated::from_value(257),
-        linked_object: Identifier::from("id-2"),
+    {
+        let link_type: kmipkit::protocol::Enumerated<kmipkit::spec::LinkType> =
+            Enumerated::from_value(257);
+        let linked_object: kmipkit::protocol::Identifier = Identifier::from("id-2");
+        kmipkit::protocol::attributes::Link::new(link_type, linked_object)
     }
 }
 
 pub(crate) fn link_minimal() -> kmipkit::protocol::attributes::Link {
-    kmipkit::protocol::attributes::Link {
-        link_type: Enumerated::from_value(257),
-        linked_object: Identifier::from("id-2"),
+    {
+        let link_type: kmipkit::protocol::Enumerated<kmipkit::spec::LinkType> =
+            Enumerated::from_value(257);
+        let linked_object: kmipkit::protocol::Identifier = Identifier::from("id-2");
+        kmipkit::protocol::attributes::Link::new(link_type, linked_object)
     }
 }
 
 pub(crate) fn rng_parameters_full() -> kmipkit::protocol::attributes::RngParameters {
-    kmipkit::protocol::attributes::RngParameters {
-        rng_algorithm: Enumerated::from_value(1),
-        cryptographic_algorithm: Some(Enumerated::from_value(1)),
-        cryptographic_length: Some(3),
-        hashing_algorithm: Some(Enumerated::from_value(1)),
-        drbg_algorithm: Some(Enumerated::from_value(1)),
-        recommended_curve: Some(Enumerated::from_value(1)),
-        fips186_variation: Some(Enumerated::from_value(1)),
-        prediction_resistance: Some(true),
+    {
+        let rng_algorithm: kmipkit::protocol::Enumerated<kmipkit::spec::RngAlgorithm> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::attributes::RngParameters::new(rng_algorithm);
+        made.cryptographic_algorithm = Some(Enumerated::from_value(1));
+        made.cryptographic_length = Some(3);
+        made.hashing_algorithm = Some(Enumerated::from_value(1));
+        made.drbg_algorithm = Some(Enumerated::from_value(1));
+        made.recommended_curve = Some(Enumerated::from_value(1));
+        made.fips186_variation = Some(Enumerated::from_value(1));
+        made.prediction_resistance = Some(true);
+        made
     }
 }
 
 pub(crate) fn rng_parameters_minimal() -> kmipkit::protocol::attributes::RngParameters {
-    kmipkit::protocol::attributes::RngParameters {
-        rng_algorithm: Enumerated::from_value(1),
-        cryptographic_algorithm: None,
-        cryptographic_length: None,
-        hashing_algorithm: None,
-        drbg_algorithm: None,
-        recommended_curve: None,
-        fips186_variation: None,
-        prediction_resistance: None,
+    {
+        let rng_algorithm: kmipkit::protocol::Enumerated<kmipkit::spec::RngAlgorithm> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::attributes::RngParameters::new(rng_algorithm);
+        made.cryptographic_algorithm = None;
+        made.cryptographic_length = None;
+        made.hashing_algorithm = None;
+        made.drbg_algorithm = None;
+        made.recommended_curve = None;
+        made.fips186_variation = None;
+        made.prediction_resistance = None;
+        made
     }
 }
 
 pub(crate) fn revocation_reason_full() -> kmipkit::protocol::attributes::RevocationReason {
-    kmipkit::protocol::attributes::RevocationReason {
-        code: Enumerated::from_value(1),
-        message: Some("message é 2".to_string()),
+    {
+        let code: kmipkit::protocol::Enumerated<kmipkit::spec::RevocationReasonCode> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::attributes::RevocationReason::new(code);
+        made.message = Some("message é 2".to_string());
+        made
     }
 }
 
 pub(crate) fn revocation_reason_minimal() -> kmipkit::protocol::attributes::RevocationReason {
-    kmipkit::protocol::attributes::RevocationReason {
-        code: Enumerated::from_value(1),
-        message: None,
+    {
+        let code: kmipkit::protocol::Enumerated<kmipkit::spec::RevocationReasonCode> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::attributes::RevocationReason::new(code);
+        made.message = None;
+        made
     }
 }
 
 pub(crate) fn deactivation_reason_full() -> kmipkit::protocol::attributes::DeactivationReason {
-    kmipkit::protocol::attributes::DeactivationReason {
-        code: Enumerated::from_value(1),
-        message: Some("message é 2".to_string()),
+    {
+        let code: kmipkit::protocol::Enumerated<kmipkit::spec::DeactivationReasonCode> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::attributes::DeactivationReason::new(code);
+        made.message = Some("message é 2".to_string());
+        made
     }
 }
 
 pub(crate) fn deactivation_reason_minimal() -> kmipkit::protocol::attributes::DeactivationReason {
-    kmipkit::protocol::attributes::DeactivationReason {
-        code: Enumerated::from_value(1),
-        message: None,
+    {
+        let code: kmipkit::protocol::Enumerated<kmipkit::spec::DeactivationReasonCode> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::attributes::DeactivationReason::new(code);
+        made.message = None;
+        made
     }
 }
 
 pub(crate) fn usage_limits_full() -> kmipkit::protocol::attributes::UsageLimits {
-    kmipkit::protocol::attributes::UsageLimits {
-        total: 1,
-        count: Some(2),
-        unit: Enumerated::from_value(1),
+    {
+        let total: i64 = 1;
+        let unit: kmipkit::protocol::Enumerated<kmipkit::spec::UsageLimitsUnit> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::attributes::UsageLimits::new(total, unit);
+        made.count = Some(2);
+        made
     }
 }
 
 pub(crate) fn usage_limits_minimal() -> kmipkit::protocol::attributes::UsageLimits {
-    kmipkit::protocol::attributes::UsageLimits {
-        total: 1,
-        count: None,
-        unit: Enumerated::from_value(1),
+    {
+        let total: i64 = 1;
+        let unit: kmipkit::protocol::Enumerated<kmipkit::spec::UsageLimitsUnit> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::attributes::UsageLimits::new(total, unit);
+        made.count = None;
+        made
     }
 }
 
 pub(crate) fn x509_certificate_identifier_full()
 -> kmipkit::protocol::attributes::X509CertificateIdentifier {
-    kmipkit::protocol::attributes::X509CertificateIdentifier {
-        issuer_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        certificate_serial_number: vec![33, 34, 35, 36, 37, 38, 39, 40],
+    {
+        let issuer_distinguished_name: Vec<u8> = eight(17);
+        let certificate_serial_number: Vec<u8> = eight(33);
+        kmipkit::protocol::attributes::X509CertificateIdentifier::new(
+            issuer_distinguished_name,
+            certificate_serial_number,
+        )
     }
 }
 
 pub(crate) fn x509_certificate_identifier_minimal()
 -> kmipkit::protocol::attributes::X509CertificateIdentifier {
-    kmipkit::protocol::attributes::X509CertificateIdentifier {
-        issuer_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        certificate_serial_number: vec![33, 34, 35, 36, 37, 38, 39, 40],
+    {
+        let issuer_distinguished_name: Vec<u8> = eight(17);
+        let certificate_serial_number: Vec<u8> = eight(33);
+        kmipkit::protocol::attributes::X509CertificateIdentifier::new(
+            issuer_distinguished_name,
+            certificate_serial_number,
+        )
     }
 }
 
 pub(crate) fn x509_certificate_issuer_full() -> kmipkit::protocol::attributes::X509CertificateIssuer
 {
-    kmipkit::protocol::attributes::X509CertificateIssuer {
-        issuer_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        issuer_alternative_names: vec![
-            vec![33, 34, 35, 36, 37, 38, 39, 40],
-            vec![49, 50, 51, 52, 53, 54, 55, 56],
-        ],
+    {
+        let issuer_distinguished_name: Vec<u8> = eight(17);
+        let mut made =
+            kmipkit::protocol::attributes::X509CertificateIssuer::new(issuer_distinguished_name);
+        made.issuer_alternative_names = vec![eight(33), eight(49)];
+        made
     }
 }
 
 pub(crate) fn x509_certificate_issuer_minimal()
 -> kmipkit::protocol::attributes::X509CertificateIssuer {
-    kmipkit::protocol::attributes::X509CertificateIssuer {
-        issuer_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        issuer_alternative_names: Vec::new(),
+    {
+        let issuer_distinguished_name: Vec<u8> = eight(17);
+        let mut made =
+            kmipkit::protocol::attributes::X509CertificateIssuer::new(issuer_distinguished_name);
+        made.issuer_alternative_names = Vec::new();
+        made
     }
 }
 
 pub(crate) fn x509_certificate_subject_full()
 -> kmipkit::protocol::attributes::X509CertificateSubject {
-    kmipkit::protocol::attributes::X509CertificateSubject {
-        subject_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        subject_alternative_names: vec![
-            vec![33, 34, 35, 36, 37, 38, 39, 40],
-            vec![49, 50, 51, 52, 53, 54, 55, 56],
-        ],
+    {
+        let subject_distinguished_name: Vec<u8> = eight(17);
+        let mut made =
+            kmipkit::protocol::attributes::X509CertificateSubject::new(subject_distinguished_name);
+        made.subject_alternative_names = vec![eight(33), eight(49)];
+        made
     }
 }
 
 pub(crate) fn x509_certificate_subject_minimal()
 -> kmipkit::protocol::attributes::X509CertificateSubject {
-    kmipkit::protocol::attributes::X509CertificateSubject {
-        subject_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        subject_alternative_names: Vec::new(),
+    {
+        let subject_distinguished_name: Vec<u8> = eight(17);
+        let mut made =
+            kmipkit::protocol::attributes::X509CertificateSubject::new(subject_distinguished_name);
+        made.subject_alternative_names = Vec::new();
+        made
     }
 }
 
@@ -347,130 +435,148 @@ pub(crate) fn vendor_attribute_minimal() -> crate::mirror::VendorAttribute {
 }
 
 pub(crate) fn key_information_full() -> kmipkit::protocol::objects::KeyInformation {
-    kmipkit::protocol::objects::KeyInformation {
-        unique_identifier: Identifier::from("id-1"),
-        cryptographic_parameters: Some(cryptographic_parameters_full().try_into().unwrap()),
+    {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("id-1");
+        let mut made = kmipkit::protocol::objects::KeyInformation::new(unique_identifier);
+        made.cryptographic_parameters = Some(cryptographic_parameters_full().try_into().unwrap());
+        made
     }
 }
 
 pub(crate) fn key_information_minimal() -> kmipkit::protocol::objects::KeyInformation {
-    kmipkit::protocol::objects::KeyInformation {
-        unique_identifier: Identifier::from("id-1"),
-        cryptographic_parameters: None,
+    {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("id-1");
+        let mut made = kmipkit::protocol::objects::KeyInformation::new(unique_identifier);
+        made.cryptographic_parameters = None;
+        made
     }
 }
 
 pub(crate) fn key_wrapping_data_full() -> kmipkit::protocol::objects::KeyWrappingData {
-    kmipkit::protocol::objects::KeyWrappingData {
-        wrapping_method: Enumerated::from_value(1),
-        encryption_key_information: Some(key_information_full().try_into().unwrap()),
-        mac_signature_key_information: Some(key_information_minimal()),
-        mac_signature: Some(vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        iv_counter_nonce: Some(vec![81, 82, 83, 84, 85, 86, 87, 88]),
-        encoding_option: Some(Enumerated::from_value(1)),
+    {
+        let wrapping_method: kmipkit::protocol::Enumerated<kmipkit::spec::WrappingMethod> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::objects::KeyWrappingData::new(wrapping_method);
+        made.encryption_key_information = Some(key_information_full().try_into().unwrap());
+        made.mac_signature_key_information = Some(key_information_minimal());
+        made.mac_signature = Some(eight(65));
+        made.iv_counter_nonce = Some(eight(81));
+        made.encoding_option = Some(Enumerated::from_value(1));
+        made
     }
 }
 
 pub(crate) fn key_wrapping_data_minimal() -> kmipkit::protocol::objects::KeyWrappingData {
-    kmipkit::protocol::objects::KeyWrappingData {
-        wrapping_method: Enumerated::from_value(1),
-        encryption_key_information: None,
-        mac_signature_key_information: None,
-        mac_signature: None,
-        iv_counter_nonce: None,
-        encoding_option: None,
+    {
+        let wrapping_method: kmipkit::protocol::Enumerated<kmipkit::spec::WrappingMethod> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::objects::KeyWrappingData::new(wrapping_method);
+        made.encryption_key_information = None;
+        made.mac_signature_key_information = None;
+        made.mac_signature = None;
+        made.iv_counter_nonce = None;
+        made.encoding_option = None;
+        made
     }
 }
 
 pub(crate) fn key_wrapping_specification_full()
 -> kmipkit::protocol::operations::KeyWrappingSpecification {
-    kmipkit::protocol::operations::KeyWrappingSpecification {
-        wrapping_method: Enumerated::from_value(1),
-        encryption_key_information: Some(key_information_full().try_into().unwrap()),
-        mac_signature_key_information: Some(key_information_minimal()),
-        attribute_names: vec![
+    {
+        let wrapping_method: kmipkit::protocol::Enumerated<kmipkit::spec::WrappingMethod> =
+            Enumerated::from_value(1);
+        let mut made =
+            kmipkit::protocol::operations::KeyWrappingSpecification::new(wrapping_method);
+        made.encryption_key_information = Some(key_information_full().try_into().unwrap());
+        made.mac_signature_key_information = Some(key_information_minimal());
+        made.attribute_names = vec![
             "attribute_names é 4".to_string(),
             "attribute_names é 5".to_string(),
-        ],
-        encoding_option: Some(Enumerated::from_value(1)),
+        ];
+        made.encoding_option = Some(Enumerated::from_value(1));
+        made
     }
 }
 
 pub(crate) fn key_wrapping_specification_minimal()
 -> kmipkit::protocol::operations::KeyWrappingSpecification {
-    kmipkit::protocol::operations::KeyWrappingSpecification {
-        wrapping_method: Enumerated::from_value(1),
-        encryption_key_information: None,
-        mac_signature_key_information: None,
-        attribute_names: Vec::new(),
-        encoding_option: None,
+    {
+        let wrapping_method: kmipkit::protocol::Enumerated<kmipkit::spec::WrappingMethod> =
+            Enumerated::from_value(1);
+        let mut made =
+            kmipkit::protocol::operations::KeyWrappingSpecification::new(wrapping_method);
+        made.encryption_key_information = None;
+        made.mac_signature_key_information = None;
+        made.attribute_names = Vec::new();
+        made.encoding_option = None;
+        made
     }
 }
 
 pub(crate) fn transparent_symmetric_key_full() -> crate::mirror::TransparentSymmetricKey {
     crate::mirror::TransparentSymmetricKey {
-        key: Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24]),
+        key: Secret::from(eight(17)),
     }
 }
 
 pub(crate) fn transparent_symmetric_key_minimal() -> crate::mirror::TransparentSymmetricKey {
     crate::mirror::TransparentSymmetricKey {
-        key: Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24]),
+        key: Secret::from(eight(17)),
     }
 }
 
 pub(crate) fn transparent_dsa_private_key_full() -> crate::mirror::TransparentDsaPrivateKey {
     crate::mirror::TransparentDsaPrivateKey {
-        p: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        q: vec![33, 34, 35, 36, 37, 38, 39, 40],
-        g: vec![49, 50, 51, 52, 53, 54, 55, 56],
-        x: Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        p: eight(17),
+        q: eight(33),
+        g: eight(49),
+        x: Secret::from(eight(65)),
     }
 }
 
 pub(crate) fn transparent_dsa_private_key_minimal() -> crate::mirror::TransparentDsaPrivateKey {
     crate::mirror::TransparentDsaPrivateKey {
-        p: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        q: vec![33, 34, 35, 36, 37, 38, 39, 40],
-        g: vec![49, 50, 51, 52, 53, 54, 55, 56],
-        x: Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        p: eight(17),
+        q: eight(33),
+        g: eight(49),
+        x: Secret::from(eight(65)),
     }
 }
 
 pub(crate) fn transparent_dsa_public_key_full() -> crate::mirror::TransparentDsaPublicKey {
     crate::mirror::TransparentDsaPublicKey {
-        p: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        q: vec![33, 34, 35, 36, 37, 38, 39, 40],
-        g: vec![49, 50, 51, 52, 53, 54, 55, 56],
-        y: vec![65, 66, 67, 68, 69, 70, 71, 72],
+        p: eight(17),
+        q: eight(33),
+        g: eight(49),
+        y: eight(65),
     }
 }
 
 pub(crate) fn transparent_dsa_public_key_minimal() -> crate::mirror::TransparentDsaPublicKey {
     crate::mirror::TransparentDsaPublicKey {
-        p: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        q: vec![33, 34, 35, 36, 37, 38, 39, 40],
-        g: vec![49, 50, 51, 52, 53, 54, 55, 56],
-        y: vec![65, 66, 67, 68, 69, 70, 71, 72],
+        p: eight(17),
+        q: eight(33),
+        g: eight(49),
+        y: eight(65),
     }
 }
 
 pub(crate) fn transparent_rsa_private_key_full() -> crate::mirror::TransparentRsaPrivateKey {
     crate::mirror::TransparentRsaPrivateKey {
-        modulus: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        private_exponent: Some(Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40])),
-        public_exponent: Some(vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        p: Some(Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72])),
-        q: Some(Secret::from(vec![81, 82, 83, 84, 85, 86, 87, 88])),
-        prime_exponent_p: Some(Secret::from(vec![97, 98, 99, 100, 101, 102, 103, 104])),
-        prime_exponent_q: Some(Secret::from(vec![113, 114, 115, 116, 117, 118, 119, 120])),
-        crt_coefficient: Some(Secret::from(vec![1, 2, 3, 4, 5, 6, 7, 8])),
+        modulus: eight(17),
+        private_exponent: Some(Secret::from(eight(33))),
+        public_exponent: Some(eight(49)),
+        p: Some(Secret::from(eight(65))),
+        q: Some(Secret::from(eight(81))),
+        prime_exponent_p: Some(Secret::from(eight(97))),
+        prime_exponent_q: Some(Secret::from(eight(113))),
+        crt_coefficient: Some(Secret::from(eight(1))),
     }
 }
 
 pub(crate) fn transparent_rsa_private_key_minimal() -> crate::mirror::TransparentRsaPrivateKey {
     crate::mirror::TransparentRsaPrivateKey {
-        modulus: vec![17, 18, 19, 20, 21, 22, 23, 24],
+        modulus: eight(17),
         private_exponent: None,
         public_exponent: None,
         p: None,
@@ -483,96 +589,96 @@ pub(crate) fn transparent_rsa_private_key_minimal() -> crate::mirror::Transparen
 
 pub(crate) fn transparent_rsa_public_key_full() -> crate::mirror::TransparentRsaPublicKey {
     crate::mirror::TransparentRsaPublicKey {
-        modulus: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        public_exponent: vec![33, 34, 35, 36, 37, 38, 39, 40],
+        modulus: eight(17),
+        public_exponent: eight(33),
     }
 }
 
 pub(crate) fn transparent_rsa_public_key_minimal() -> crate::mirror::TransparentRsaPublicKey {
     crate::mirror::TransparentRsaPublicKey {
-        modulus: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        public_exponent: vec![33, 34, 35, 36, 37, 38, 39, 40],
+        modulus: eight(17),
+        public_exponent: eight(33),
     }
 }
 
 pub(crate) fn transparent_dh_private_key_full() -> crate::mirror::TransparentDhPrivateKey {
     crate::mirror::TransparentDhPrivateKey {
-        p: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        q: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
-        g: vec![49, 50, 51, 52, 53, 54, 55, 56],
-        j: Some(vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        x: Secret::from(vec![81, 82, 83, 84, 85, 86, 87, 88]),
+        p: eight(17),
+        q: Some(eight(33)),
+        g: eight(49),
+        j: Some(eight(65)),
+        x: Secret::from(eight(81)),
     }
 }
 
 pub(crate) fn transparent_dh_private_key_minimal() -> crate::mirror::TransparentDhPrivateKey {
     crate::mirror::TransparentDhPrivateKey {
-        p: vec![17, 18, 19, 20, 21, 22, 23, 24],
+        p: eight(17),
         q: None,
-        g: vec![49, 50, 51, 52, 53, 54, 55, 56],
+        g: eight(49),
         j: None,
-        x: Secret::from(vec![81, 82, 83, 84, 85, 86, 87, 88]),
+        x: Secret::from(eight(81)),
     }
 }
 
 pub(crate) fn transparent_dh_public_key_full() -> crate::mirror::TransparentDhPublicKey {
     crate::mirror::TransparentDhPublicKey {
-        p: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        q: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
-        g: vec![49, 50, 51, 52, 53, 54, 55, 56],
-        j: Some(vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        y: vec![81, 82, 83, 84, 85, 86, 87, 88],
+        p: eight(17),
+        q: Some(eight(33)),
+        g: eight(49),
+        j: Some(eight(65)),
+        y: eight(81),
     }
 }
 
 pub(crate) fn transparent_dh_public_key_minimal() -> crate::mirror::TransparentDhPublicKey {
     crate::mirror::TransparentDhPublicKey {
-        p: vec![17, 18, 19, 20, 21, 22, 23, 24],
+        p: eight(17),
         q: None,
-        g: vec![49, 50, 51, 52, 53, 54, 55, 56],
+        g: eight(49),
         j: None,
-        y: vec![81, 82, 83, 84, 85, 86, 87, 88],
+        y: eight(81),
     }
 }
 
 pub(crate) fn transparent_ec_private_key_full() -> crate::mirror::TransparentEcPrivateKey {
     crate::mirror::TransparentEcPrivateKey {
         recommended_curve: Enumerated::from_value(1),
-        d: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
+        d: Secret::from(eight(33)),
     }
 }
 
 pub(crate) fn transparent_ec_private_key_minimal() -> crate::mirror::TransparentEcPrivateKey {
     crate::mirror::TransparentEcPrivateKey {
         recommended_curve: Enumerated::from_value(1),
-        d: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
+        d: Secret::from(eight(33)),
     }
 }
 
 pub(crate) fn transparent_ec_public_key_full() -> crate::mirror::TransparentEcPublicKey {
     crate::mirror::TransparentEcPublicKey {
         recommended_curve: Enumerated::from_value(1),
-        q_string: vec![33, 34, 35, 36, 37, 38, 39, 40],
+        q_string: eight(33),
     }
 }
 
 pub(crate) fn transparent_ec_public_key_minimal() -> crate::mirror::TransparentEcPublicKey {
     crate::mirror::TransparentEcPublicKey {
         recommended_curve: Enumerated::from_value(1),
-        q_string: vec![33, 34, 35, 36, 37, 38, 39, 40],
+        q_string: eight(33),
     }
 }
 
 pub(crate) fn seed_private_key_full() -> crate::mirror::SeedPrivateKey {
     crate::mirror::SeedPrivateKey {
-        seed: Some(Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24])),
-        key: Some(Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40])),
+        seed: Some(Secret::from(eight(17))),
+        key: Some(Secret::from(eight(33))),
     }
 }
 
 pub(crate) fn seed_private_key_minimal() -> crate::mirror::SeedPrivateKey {
     crate::mirror::SeedPrivateKey {
-        seed: Some(Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24])),
+        seed: Some(Secret::from(eight(17))),
         key: None,
     }
 }
@@ -581,7 +687,7 @@ pub(crate) fn key_block_full() -> crate::mirror::KeyBlock {
     crate::mirror::KeyBlock {
         key_format_type: Enumerated::from_value(1),
         key_compression_type: Some(Enumerated::from_value(1)),
-        key_material: Some(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56])),
+        key_material: Some(Secret::from(eight(49))),
         key_material_structure: None,
         attributes: vec![attribute("42002A02000000040000010000000000")],
         wrapped_key_value: None,
@@ -634,58 +740,79 @@ pub(crate) fn key_block_wrapped() -> crate::mirror::KeyBlock {
 }
 
 pub(crate) fn certificate_full() -> kmipkit::protocol::objects::Certificate {
-    kmipkit::protocol::objects::Certificate {
-        certificate_type: Enumerated::from_value(1),
-        certificate_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
+    {
+        let certificate_type: kmipkit::protocol::Enumerated<kmipkit::spec::CertificateType> =
+            Enumerated::from_value(1);
+        let certificate_value: Vec<u8> = eight(33);
+        kmipkit::protocol::objects::Certificate::new(certificate_type, certificate_value)
     }
 }
 
 pub(crate) fn certificate_minimal() -> kmipkit::protocol::objects::Certificate {
-    kmipkit::protocol::objects::Certificate {
-        certificate_type: Enumerated::from_value(1),
-        certificate_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
+    {
+        let certificate_type: kmipkit::protocol::Enumerated<kmipkit::spec::CertificateType> =
+            Enumerated::from_value(1);
+        let certificate_value: Vec<u8> = eight(33);
+        kmipkit::protocol::objects::Certificate::new(certificate_type, certificate_value)
     }
 }
 
 pub(crate) fn certificate_request_full() -> kmipkit::protocol::objects::CertificateRequest {
-    kmipkit::protocol::objects::CertificateRequest {
-        certificate_request_type: Enumerated::from_value(1),
-        certificate_request_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
+    {
+        let certificate_request_type: kmipkit::protocol::Enumerated<
+            kmipkit::spec::CertificateRequestType,
+        > = Enumerated::from_value(1);
+        let certificate_request_value: Vec<u8> = eight(33);
+        kmipkit::protocol::objects::CertificateRequest::new(
+            certificate_request_type,
+            certificate_request_value,
+        )
     }
 }
 
 pub(crate) fn certificate_request_minimal() -> kmipkit::protocol::objects::CertificateRequest {
-    kmipkit::protocol::objects::CertificateRequest {
-        certificate_request_type: Enumerated::from_value(1),
-        certificate_request_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
+    {
+        let certificate_request_type: kmipkit::protocol::Enumerated<
+            kmipkit::spec::CertificateRequestType,
+        > = Enumerated::from_value(1);
+        let certificate_request_value: Vec<u8> = eight(33);
+        kmipkit::protocol::objects::CertificateRequest::new(
+            certificate_request_type,
+            certificate_request_value,
+        )
     }
 }
 
 pub(crate) fn opaque_object_full() -> kmipkit::protocol::objects::OpaqueObject {
-    kmipkit::protocol::objects::OpaqueObject {
-        opaque_data_type: 0x8000_0001,
-        opaque_data_value: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
+    {
+        let opaque_data_type: u32 = 0x8000_0001;
+        let opaque_data_value: kmipkit::Secret<Vec<u8>> = Secret::from(eight(33));
+        kmipkit::protocol::objects::OpaqueObject::new(opaque_data_type, opaque_data_value)
     }
 }
 
 pub(crate) fn opaque_object_minimal() -> kmipkit::protocol::objects::OpaqueObject {
-    kmipkit::protocol::objects::OpaqueObject {
-        opaque_data_type: 0x8000_0001,
-        opaque_data_value: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
+    {
+        let opaque_data_type: u32 = 0x8000_0001;
+        let opaque_data_value: kmipkit::Secret<Vec<u8>> = Secret::from(eight(33));
+        kmipkit::protocol::objects::OpaqueObject::new(opaque_data_type, opaque_data_value)
     }
 }
 
 pub(crate) fn pgp_key_full() -> kmipkit::protocol::objects::PgpKey {
-    kmipkit::protocol::objects::PgpKey {
-        pgp_key_version: 1,
-        key_block: key_block_full().try_into().unwrap(),
+    {
+        let pgp_key_version: i32 = 1;
+        let key_block: kmipkit::protocol::objects::KeyBlock = key_block_full().try_into().unwrap();
+        kmipkit::protocol::objects::PgpKey::new(pgp_key_version, key_block)
     }
 }
 
 pub(crate) fn pgp_key_minimal() -> kmipkit::protocol::objects::PgpKey {
-    kmipkit::protocol::objects::PgpKey {
-        pgp_key_version: 1,
-        key_block: key_block_minimal().try_into().unwrap(),
+    {
+        let pgp_key_version: i32 = 1;
+        let key_block: kmipkit::protocol::objects::KeyBlock =
+            key_block_minimal().try_into().unwrap();
+        kmipkit::protocol::objects::PgpKey::new(pgp_key_version, key_block)
     }
 }
 
@@ -714,38 +841,62 @@ pub(crate) fn public_key_minimal() -> crate::mirror::PublicKey {
 }
 
 pub(crate) fn secret_data_full() -> kmipkit::protocol::objects::SecretData {
-    kmipkit::protocol::objects::SecretData {
-        secret_data_type: Enumerated::from_value(1),
-        key_block: key_block_full().try_into().unwrap(),
+    {
+        let secret_data_type: kmipkit::protocol::Enumerated<kmipkit::spec::SecretDataType> =
+            Enumerated::from_value(1);
+        let key_block: kmipkit::protocol::objects::KeyBlock = key_block_full().try_into().unwrap();
+        kmipkit::protocol::objects::SecretData::new(secret_data_type, key_block)
     }
 }
 
 pub(crate) fn secret_data_minimal() -> kmipkit::protocol::objects::SecretData {
-    kmipkit::protocol::objects::SecretData {
-        secret_data_type: Enumerated::from_value(1),
-        key_block: key_block_minimal().try_into().unwrap(),
+    {
+        let secret_data_type: kmipkit::protocol::Enumerated<kmipkit::spec::SecretDataType> =
+            Enumerated::from_value(1);
+        let key_block: kmipkit::protocol::objects::KeyBlock =
+            key_block_minimal().try_into().unwrap();
+        kmipkit::protocol::objects::SecretData::new(secret_data_type, key_block)
     }
 }
 
 pub(crate) fn split_key_full() -> kmipkit::protocol::objects::SplitKey {
-    kmipkit::protocol::objects::SplitKey {
-        split_key_parts: 1,
-        key_part_identifier: 2,
-        split_key_threshold: 3,
-        split_key_method: Enumerated::from_value(1),
-        prime_field_size: Some(vec![81, 82, 83, 84, 85, 86, 87, 88]),
-        key_block: key_block_full().try_into().unwrap(),
+    {
+        let split_key_parts: i32 = 1;
+        let key_part_identifier: i32 = 2;
+        let split_key_threshold: i32 = 3;
+        let split_key_method: kmipkit::protocol::Enumerated<kmipkit::spec::SplitKeyMethod> =
+            Enumerated::from_value(1);
+        let key_block: kmipkit::protocol::objects::KeyBlock = key_block_full().try_into().unwrap();
+        let mut made = kmipkit::protocol::objects::SplitKey::new(
+            split_key_parts,
+            key_part_identifier,
+            split_key_threshold,
+            split_key_method,
+            key_block,
+        );
+        made.prime_field_size = Some(eight(81));
+        made
     }
 }
 
 pub(crate) fn split_key_minimal() -> kmipkit::protocol::objects::SplitKey {
-    kmipkit::protocol::objects::SplitKey {
-        split_key_parts: 1,
-        key_part_identifier: 2,
-        split_key_threshold: 3,
-        split_key_method: Enumerated::from_value(1),
-        prime_field_size: None,
-        key_block: key_block_minimal().try_into().unwrap(),
+    {
+        let split_key_parts: i32 = 1;
+        let key_part_identifier: i32 = 2;
+        let split_key_threshold: i32 = 3;
+        let split_key_method: kmipkit::protocol::Enumerated<kmipkit::spec::SplitKeyMethod> =
+            Enumerated::from_value(1);
+        let key_block: kmipkit::protocol::objects::KeyBlock =
+            key_block_minimal().try_into().unwrap();
+        let mut made = kmipkit::protocol::objects::SplitKey::new(
+            split_key_parts,
+            key_part_identifier,
+            split_key_threshold,
+            split_key_method,
+            key_block,
+        );
+        made.prime_field_size = None;
+        made
     }
 }
 
@@ -762,110 +913,140 @@ pub(crate) fn symmetric_key_minimal() -> crate::mirror::SymmetricKey {
 }
 
 pub(crate) fn password_credential_full() -> kmipkit::protocol::objects::PasswordCredential {
-    kmipkit::protocol::objects::PasswordCredential {
-        password: Some(Secret::from("password é 1")),
-        password_salt: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
-        password_salt_algorithm: Some(Enumerated::from_value(1)),
-        salted_password: Some(Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72])),
-        iteration_count: Some(5),
+    {
+        let mut made = kmipkit::protocol::objects::PasswordCredential::default();
+        made.password = Some(Secret::from("password é 1"));
+        made.password_salt = Some(eight(33));
+        made.password_salt_algorithm = Some(Enumerated::from_value(1));
+        made.salted_password = Some(Secret::from(eight(65)));
+        made.iteration_count = Some(5);
+        made
     }
 }
 
 pub(crate) fn password_credential_minimal() -> kmipkit::protocol::objects::PasswordCredential {
-    kmipkit::protocol::objects::PasswordCredential {
-        password: None,
-        password_salt: None,
-        password_salt_algorithm: None,
-        salted_password: None,
-        iteration_count: None,
+    {
+        let mut made = kmipkit::protocol::objects::PasswordCredential::default();
+        made.password = None;
+        made.password_salt = None;
+        made.password_salt_algorithm = None;
+        made.salted_password = None;
+        made.iteration_count = None;
+        made
     }
 }
 
 pub(crate) fn device_credential_full() -> kmipkit::protocol::objects::DeviceCredential {
-    kmipkit::protocol::objects::DeviceCredential {
-        device_serial_number: Some("device_serial_number é 1".to_string()),
-        device_identifier: Some("device_identifier é 2".to_string()),
-        network_identifier: Some("network_identifier é 3".to_string()),
-        machine_identifier: Some("machine_identifier é 4".to_string()),
-        media_identifier: Some("media_identifier é 5".to_string()),
+    {
+        let mut made = kmipkit::protocol::objects::DeviceCredential::default();
+        made.device_serial_number = Some("device_serial_number é 1".to_string());
+        made.device_identifier = Some("device_identifier é 2".to_string());
+        made.network_identifier = Some("network_identifier é 3".to_string());
+        made.machine_identifier = Some("machine_identifier é 4".to_string());
+        made.media_identifier = Some("media_identifier é 5".to_string());
+        made
     }
 }
 
 pub(crate) fn device_credential_minimal() -> kmipkit::protocol::objects::DeviceCredential {
-    kmipkit::protocol::objects::DeviceCredential {
-        device_serial_number: None,
-        device_identifier: None,
-        network_identifier: None,
-        machine_identifier: None,
-        media_identifier: None,
+    {
+        let mut made = kmipkit::protocol::objects::DeviceCredential::default();
+        made.device_serial_number = None;
+        made.device_identifier = None;
+        made.network_identifier = None;
+        made.machine_identifier = None;
+        made.media_identifier = None;
+        made
     }
 }
 
 pub(crate) fn otp_credential_full() -> kmipkit::protocol::objects::OtpCredential {
-    kmipkit::protocol::objects::OtpCredential {
-        otp_algorithm: Enumerated::from_value(1),
-        otp_digest: Some(Enumerated::from_value(1)),
-        otp_serial: Some("otp_serial é 3".to_string()),
-        otp_seed: Some(Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72])),
-        otp_interval: Some(5),
-        otp_digits: Some(6),
+    {
+        let otp_algorithm: kmipkit::protocol::Enumerated<kmipkit::spec::OtpAlgorithm> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::objects::OtpCredential::new(otp_algorithm);
+        made.otp_digest = Some(Enumerated::from_value(1));
+        made.otp_serial = Some("otp_serial é 3".to_string());
+        made.otp_seed = Some(Secret::from(eight(65)));
+        made.otp_interval = Some(5);
+        made.otp_digits = Some(6);
+        made
     }
 }
 
 pub(crate) fn otp_credential_minimal() -> kmipkit::protocol::objects::OtpCredential {
-    kmipkit::protocol::objects::OtpCredential {
-        otp_algorithm: Enumerated::from_value(1),
-        otp_digest: None,
-        otp_serial: None,
-        otp_seed: None,
-        otp_interval: None,
-        otp_digits: None,
+    {
+        let otp_algorithm: kmipkit::protocol::Enumerated<kmipkit::spec::OtpAlgorithm> =
+            Enumerated::from_value(1);
+        let mut made = kmipkit::protocol::objects::OtpCredential::new(otp_algorithm);
+        made.otp_digest = None;
+        made.otp_serial = None;
+        made.otp_seed = None;
+        made.otp_interval = None;
+        made.otp_digits = None;
+        made
     }
 }
 
 pub(crate) fn hashed_password_credential_full()
 -> kmipkit::protocol::objects::HashedPasswordCredential {
-    kmipkit::protocol::objects::HashedPasswordCredential {
-        hashing_algorithm: Some(Enumerated::from_value(1)),
-        hashed_username_password: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
-        hashed_password_username: Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]),
+    {
+        let hashed_username_password: kmipkit::Secret<Vec<u8>> = Secret::from(eight(33));
+        let hashed_password_username: kmipkit::Secret<Vec<u8>> = Secret::from(eight(49));
+        let mut made = kmipkit::protocol::objects::HashedPasswordCredential::new(
+            hashed_username_password,
+            hashed_password_username,
+        );
+        made.hashing_algorithm = Some(Enumerated::from_value(1));
+        made
     }
 }
 
 pub(crate) fn hashed_password_credential_minimal()
 -> kmipkit::protocol::objects::HashedPasswordCredential {
-    kmipkit::protocol::objects::HashedPasswordCredential {
-        hashing_algorithm: None,
-        hashed_username_password: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
-        hashed_password_username: Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]),
+    {
+        let hashed_username_password: kmipkit::Secret<Vec<u8>> = Secret::from(eight(33));
+        let hashed_password_username: kmipkit::Secret<Vec<u8>> = Secret::from(eight(49));
+        let mut made = kmipkit::protocol::objects::HashedPasswordCredential::new(
+            hashed_username_password,
+            hashed_password_username,
+        );
+        made.hashing_algorithm = None;
+        made
     }
 }
 
 pub(crate) fn nonce_full() -> kmipkit::protocol::credential::Nonce {
-    kmipkit::protocol::credential::Nonce {
-        id: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        value: vec![33, 34, 35, 36, 37, 38, 39, 40],
+    {
+        let id: Vec<u8> = eight(17);
+        let value: Vec<u8> = eight(33);
+        kmipkit::protocol::credential::Nonce::new(id, value)
     }
 }
 
 pub(crate) fn nonce_minimal() -> kmipkit::protocol::credential::Nonce {
-    kmipkit::protocol::credential::Nonce {
-        id: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        value: vec![33, 34, 35, 36, 37, 38, 39, 40],
+    {
+        let id: Vec<u8> = eight(17);
+        let value: Vec<u8> = eight(33);
+        kmipkit::protocol::credential::Nonce::new(id, value)
     }
 }
 
 pub(crate) fn ticket_full() -> kmipkit::protocol::credential::Ticket {
-    kmipkit::protocol::credential::Ticket {
-        ticket_type: Enumerated::from_value(1),
-        ticket_value: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
+    {
+        let ticket_type: kmipkit::protocol::Enumerated<kmipkit::spec::TicketType> =
+            Enumerated::from_value(1);
+        let ticket_value: kmipkit::Secret<Vec<u8>> = Secret::from(eight(33));
+        kmipkit::protocol::credential::Ticket::new(ticket_type, ticket_value)
     }
 }
 
 pub(crate) fn ticket_minimal() -> kmipkit::protocol::credential::Ticket {
-    kmipkit::protocol::credential::Ticket {
-        ticket_type: Enumerated::from_value(1),
-        ticket_value: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
+    {
+        let ticket_type: kmipkit::protocol::Enumerated<kmipkit::spec::TicketType> =
+            Enumerated::from_value(1);
+        let ticket_value: kmipkit::Secret<Vec<u8>> = Secret::from(eight(33));
+        kmipkit::protocol::credential::Ticket::new(ticket_type, ticket_value)
     }
 }
 
@@ -911,8 +1092,8 @@ pub(crate) fn credential_attestation_full() -> crate::mirror::CredentialAttestat
     crate::mirror::CredentialAttestation {
         nonce: nonce_full().try_into().unwrap(),
         attestation_type: Enumerated::from_value(1),
-        attestation_measurement: Some(vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        attestation_assertion: Some(vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        attestation_measurement: Some(eight(49)),
+        attestation_assertion: Some(eight(65)),
     }
 }
 
@@ -946,7 +1127,7 @@ pub(crate) fn credential_hashed_password_full() -> crate::mirror::CredentialHash
         username: "username é 1".to_string(),
         timestamp: 2,
         hashing_algorithm: Some(Enumerated::from_value(1)),
-        hashed_password: Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        hashed_password: Secret::from(eight(65)),
     }
 }
 
@@ -955,7 +1136,7 @@ pub(crate) fn credential_hashed_password_minimal() -> crate::mirror::CredentialH
         username: "username é 1".to_string(),
         timestamp: 2,
         hashing_algorithm: None,
-        hashed_password: Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        hashed_password: Secret::from(eight(65)),
     }
 }
 
@@ -974,9 +1155,9 @@ pub(crate) fn credential_ticket_minimal() -> crate::mirror::CredentialTicket {
 pub(crate) fn credential_password_full() -> crate::mirror::CredentialPassword {
     crate::mirror::CredentialPassword {
         password: Some(Secret::from("password é 1")),
-        password_salt: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
+        password_salt: Some(eight(33)),
         password_salt_algorithm: Some(Enumerated::from_value(1)),
-        salted_password: Some(Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72])),
+        salted_password: Some(Secret::from(eight(65))),
         iteration_count: Some(5),
     }
 }
@@ -994,405 +1175,528 @@ pub(crate) fn credential_password_minimal() -> crate::mirror::CredentialPassword
 pub(crate) fn credential_certificate_full() -> crate::mirror::CredentialCertificate {
     crate::mirror::CredentialCertificate {
         certificate_type: Enumerated::from_value(1),
-        certificate_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
+        certificate_value: eight(33),
     }
 }
 
 pub(crate) fn credential_certificate_minimal() -> crate::mirror::CredentialCertificate {
     crate::mirror::CredentialCertificate {
         certificate_type: Enumerated::from_value(1),
-        certificate_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
+        certificate_value: eight(33),
     }
 }
 
 pub(crate) fn derivation_parameters_full() -> kmipkit::protocol::operations::DerivationParameters {
-    kmipkit::protocol::operations::DerivationParameters {
-        cryptographic_parameters: Some(cryptographic_parameters_full().try_into().unwrap()),
-        initialization_vector: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
-        derivation_data: vec![
-            Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]),
-            Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        ],
-        salt: Some(vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        iteration_count: Some(5),
+    {
+        let mut made = kmipkit::protocol::operations::DerivationParameters::default();
+        made.cryptographic_parameters = Some(cryptographic_parameters_full().try_into().unwrap());
+        made.initialization_vector = Some(eight(33));
+        made.derivation_data = vec![Secret::from(eight(49)), Secret::from(eight(65))];
+        made.salt = Some(eight(65));
+        made.iteration_count = Some(5);
+        made
     }
 }
 
 pub(crate) fn derivation_parameters_minimal() -> kmipkit::protocol::operations::DerivationParameters
 {
-    kmipkit::protocol::operations::DerivationParameters {
-        cryptographic_parameters: None,
-        initialization_vector: None,
-        derivation_data: Vec::new(),
-        salt: None,
-        iteration_count: None,
+    {
+        let mut made = kmipkit::protocol::operations::DerivationParameters::default();
+        made.cryptographic_parameters = None;
+        made.initialization_vector = None;
+        made.derivation_data = Vec::new();
+        made.salt = None;
+        made.iteration_count = None;
+        made
     }
 }
 
 pub(crate) fn operations_full() -> kmipkit::protocol::operations::Operations {
-    kmipkit::protocol::operations::Operations {
-        operations: vec![Enumerated::from_value(1), Enumerated::from_value(1)],
+    {
+        let mut made = kmipkit::protocol::operations::Operations::default();
+        made.operations = vec![Enumerated::from_value(1), Enumerated::from_value(1)];
+        made
     }
 }
 
 pub(crate) fn operations_minimal() -> kmipkit::protocol::operations::Operations {
-    kmipkit::protocol::operations::Operations {
-        operations: Vec::new(),
+    {
+        let mut made = kmipkit::protocol::operations::Operations::default();
+        made.operations = Vec::new();
+        made
     }
 }
 
 pub(crate) fn object_types_full() -> kmipkit::protocol::operations::ObjectTypes {
-    kmipkit::protocol::operations::ObjectTypes {
-        object_types: vec![Enumerated::from_value(1), Enumerated::from_value(1)],
+    {
+        let mut made = kmipkit::protocol::operations::ObjectTypes::default();
+        made.object_types = vec![Enumerated::from_value(1), Enumerated::from_value(1)];
+        made
     }
 }
 
 pub(crate) fn object_types_minimal() -> kmipkit::protocol::operations::ObjectTypes {
-    kmipkit::protocol::operations::ObjectTypes {
-        object_types: Vec::new(),
+    {
+        let mut made = kmipkit::protocol::operations::ObjectTypes::default();
+        made.object_types = Vec::new();
+        made
     }
 }
 
 pub(crate) fn object_groups_full() -> kmipkit::protocol::operations::ObjectGroups {
-    kmipkit::protocol::operations::ObjectGroups {
-        groups: vec![Identifier::from("id-1"), Identifier::from("id-2")],
+    {
+        let mut made = kmipkit::protocol::operations::ObjectGroups::default();
+        made.groups = vec![Identifier::from("id-1"), Identifier::from("id-2")];
+        made
     }
 }
 
 pub(crate) fn object_groups_minimal() -> kmipkit::protocol::operations::ObjectGroups {
-    kmipkit::protocol::operations::ObjectGroups { groups: Vec::new() }
+    {
+        let mut made = kmipkit::protocol::operations::ObjectGroups::default();
+        made.groups = Vec::new();
+        made
+    }
 }
 
 pub(crate) fn object_defaults_full() -> kmipkit::protocol::operations::ObjectDefaults {
-    kmipkit::protocol::operations::ObjectDefaults {
-        object_type: Some(Enumerated::from_value(1)),
-        object_types: Some(object_types_full().try_into().unwrap()),
-        attributes: vec![attribute("42002A02000000040000010000000000")],
-        object_groups: Some(object_groups_full().try_into().unwrap()),
+    {
+        let mut made = kmipkit::protocol::operations::ObjectDefaults::default();
+        made.object_type = Some(Enumerated::from_value(1));
+        made.object_types = Some(object_types_full().try_into().unwrap());
+        made.attributes = vec![attribute("42002A02000000040000010000000000")];
+        made.object_groups = Some(object_groups_full().try_into().unwrap());
+        made
     }
 }
 
 pub(crate) fn object_defaults_minimal() -> kmipkit::protocol::operations::ObjectDefaults {
-    kmipkit::protocol::operations::ObjectDefaults {
-        object_type: None,
-        object_types: None,
-        attributes: Vec::new(),
-        object_groups: None,
+    {
+        let mut made = kmipkit::protocol::operations::ObjectDefaults::default();
+        made.object_type = None;
+        made.object_types = None;
+        made.attributes = Vec::new();
+        made.object_groups = None;
+        made
     }
 }
 
 pub(crate) fn defaults_information_full() -> kmipkit::protocol::operations::DefaultsInformation {
-    kmipkit::protocol::operations::DefaultsInformation {
-        object_defaults: vec![
+    {
+        let mut made = kmipkit::protocol::operations::DefaultsInformation::default();
+        made.object_defaults = vec![
             object_defaults_full().try_into().unwrap(),
             object_defaults_full().try_into().unwrap(),
-        ],
+        ];
+        made
     }
 }
 
 pub(crate) fn defaults_information_minimal() -> kmipkit::protocol::operations::DefaultsInformation {
-    kmipkit::protocol::operations::DefaultsInformation {
-        object_defaults: Vec::new(),
+    {
+        let mut made = kmipkit::protocol::operations::DefaultsInformation::default();
+        made.object_defaults = Vec::new();
+        made
     }
 }
 
 pub(crate) fn constraint_full() -> kmipkit::protocol::operations::Constraint {
-    kmipkit::protocol::operations::Constraint {
-        object_types: Some(object_types_full().try_into().unwrap()),
-        object_groups: Some(object_groups_full().try_into().unwrap()),
-        attributes: Some(vec![attribute("42002A02000000040000010000000000")]),
+    {
+        let mut made = kmipkit::protocol::operations::Constraint::default();
+        made.object_types = Some(object_types_full().try_into().unwrap());
+        made.object_groups = Some(object_groups_full().try_into().unwrap());
+        made.attributes = Some(vec![attribute("42002A02000000040000010000000000")]);
+        made
     }
 }
 
 pub(crate) fn constraint_minimal() -> kmipkit::protocol::operations::Constraint {
-    kmipkit::protocol::operations::Constraint {
-        object_types: None,
-        object_groups: None,
-        attributes: None,
+    {
+        let mut made = kmipkit::protocol::operations::Constraint::default();
+        made.object_types = None;
+        made.object_groups = None;
+        made.attributes = None;
+        made
     }
 }
 
 pub(crate) fn constraints_full() -> kmipkit::protocol::operations::Constraints {
-    kmipkit::protocol::operations::Constraints {
-        constraints: vec![
+    {
+        let mut made = kmipkit::protocol::operations::Constraints::default();
+        made.constraints = vec![
             constraint_full().try_into().unwrap(),
             constraint_full().try_into().unwrap(),
-        ],
+        ];
+        made
     }
 }
 
 pub(crate) fn constraints_minimal() -> kmipkit::protocol::operations::Constraints {
-    kmipkit::protocol::operations::Constraints {
-        constraints: Vec::new(),
+    {
+        let mut made = kmipkit::protocol::operations::Constraints::default();
+        made.constraints = Vec::new();
+        made
     }
 }
 
 pub(crate) fn objects_full() -> kmipkit::protocol::operations::Objects {
-    kmipkit::protocol::operations::Objects {
-        unique_identifiers: vec![Identifier::from("id-1"), Identifier::from("id-2")],
+    {
+        let mut made = kmipkit::protocol::operations::Objects::default();
+        made.unique_identifiers = vec![Identifier::from("id-1"), Identifier::from("id-2")];
+        made
     }
 }
 
 pub(crate) fn objects_minimal() -> kmipkit::protocol::operations::Objects {
-    kmipkit::protocol::operations::Objects {
-        unique_identifiers: Vec::new(),
+    {
+        let mut made = kmipkit::protocol::operations::Objects::default();
+        made.unique_identifiers = Vec::new();
+        made
     }
 }
 
 pub(crate) fn right_full() -> kmipkit::protocol::operations::Right {
-    kmipkit::protocol::operations::Right {
-        usage_limits: Some(usage_limits_full().try_into().unwrap()),
-        operations: Some(operations_full().try_into().unwrap()),
-        objects: Some(objects_full().try_into().unwrap()),
-        object_groups: Some(object_groups_full().try_into().unwrap()),
+    {
+        let mut made = kmipkit::protocol::operations::Right::default();
+        made.usage_limits = Some(usage_limits_full().try_into().unwrap());
+        made.operations = Some(operations_full().try_into().unwrap());
+        made.objects = Some(objects_full().try_into().unwrap());
+        made.object_groups = Some(object_groups_full().try_into().unwrap());
+        made
     }
 }
 
 pub(crate) fn right_minimal() -> kmipkit::protocol::operations::Right {
-    kmipkit::protocol::operations::Right {
-        usage_limits: None,
-        operations: None,
-        objects: None,
-        object_groups: None,
+    {
+        let mut made = kmipkit::protocol::operations::Right::default();
+        made.usage_limits = None;
+        made.operations = None;
+        made.objects = None;
+        made.object_groups = None;
+        made
     }
 }
 
 pub(crate) fn rights_full() -> kmipkit::protocol::operations::Rights {
-    kmipkit::protocol::operations::Rights {
-        rights: vec![
+    {
+        let mut made = kmipkit::protocol::operations::Rights::default();
+        made.rights = vec![
             right_full().try_into().unwrap(),
             right_full().try_into().unwrap(),
-        ],
+        ];
+        made
     }
 }
 
 pub(crate) fn rights_minimal() -> kmipkit::protocol::operations::Rights {
-    kmipkit::protocol::operations::Rights { rights: Vec::new() }
+    {
+        let mut made = kmipkit::protocol::operations::Rights::default();
+        made.rights = Vec::new();
+        made
+    }
 }
 
 pub(crate) fn server_information_full() -> kmipkit::protocol::operations::ServerInformation {
-    kmipkit::protocol::operations::ServerInformation {
-        server_name: Some("server_name é 1".to_string()),
-        server_serial_number: Some("server_serial_number é 2".to_string()),
-        server_version: Some("server_version é 3".to_string()),
-        server_load: Some("server_load é 4".to_string()),
-        product_name: Some("product_name é 5".to_string()),
-        build_level: Some("build_level é 6".to_string()),
-        build_date: Some("build_date é 7".to_string()),
-        cluster_info: Some("cluster_info é 8".to_string()),
-        alternate_failover_endpoints: vec![
+    {
+        let mut made = kmipkit::protocol::operations::ServerInformation::default();
+        made.server_name = Some("server_name é 1".to_string());
+        made.server_serial_number = Some("server_serial_number é 2".to_string());
+        made.server_version = Some("server_version é 3".to_string());
+        made.server_load = Some("server_load é 4".to_string());
+        made.product_name = Some("product_name é 5".to_string());
+        made.build_level = Some("build_level é 6".to_string());
+        made.build_date = Some("build_date é 7".to_string());
+        made.cluster_info = Some("cluster_info é 8".to_string());
+        made.alternate_failover_endpoints = vec![
             "alternate_failover_endpoints é 9".to_string(),
             "alternate_failover_endpoints é 10".to_string(),
-        ],
-        vendor_specific: vec![
+        ];
+        made.vendor_specific = vec![
             item("54000102000000040000000700000000"),
             item("54000102000000040000000700000000"),
-        ],
+        ];
+        made
     }
 }
 
 pub(crate) fn server_information_minimal() -> kmipkit::protocol::operations::ServerInformation {
-    kmipkit::protocol::operations::ServerInformation {
-        server_name: None,
-        server_serial_number: None,
-        server_version: None,
-        server_load: None,
-        product_name: None,
-        build_level: None,
-        build_date: None,
-        cluster_info: None,
-        alternate_failover_endpoints: Vec::new(),
-        vendor_specific: Vec::new(),
+    {
+        let mut made = kmipkit::protocol::operations::ServerInformation::default();
+        made.server_name = None;
+        made.server_serial_number = None;
+        made.server_version = None;
+        made.server_load = None;
+        made.product_name = None;
+        made.build_level = None;
+        made.build_date = None;
+        made.cluster_info = None;
+        made.alternate_failover_endpoints = Vec::new();
+        made.vendor_specific = Vec::new();
+        made
     }
 }
 
 pub(crate) fn extension_information_full() -> kmipkit::protocol::operations::ExtensionInformation {
-    kmipkit::protocol::operations::ExtensionInformation {
-        extension_name: "extension_name é 1".to_string(),
-        extension_tag: Some(2),
-        extension_type: Some(Enumerated::from_value(2)),
-        extension_enumeration: Some(4),
-        extension_attribute: Some(true),
-        extension_parent_structure_tag: Some(6),
-        extension_description: Some("extension_description é 7".to_string()),
+    {
+        let extension_name: String = "extension_name é 1".to_string();
+        let mut made = kmipkit::protocol::operations::ExtensionInformation::new(extension_name);
+        made.extension_tag = Some(2);
+        made.extension_type = Some(Enumerated::from_value(2));
+        made.extension_enumeration = Some(4);
+        made.extension_attribute = Some(true);
+        made.extension_parent_structure_tag = Some(6);
+        made.extension_description = Some("extension_description é 7".to_string());
+        made
     }
 }
 
 pub(crate) fn extension_information_minimal() -> kmipkit::protocol::operations::ExtensionInformation
 {
-    kmipkit::protocol::operations::ExtensionInformation {
-        extension_name: "extension_name é 1".to_string(),
-        extension_tag: None,
-        extension_type: None,
-        extension_enumeration: None,
-        extension_attribute: None,
-        extension_parent_structure_tag: None,
-        extension_description: None,
+    {
+        let extension_name: String = "extension_name é 1".to_string();
+        let mut made = kmipkit::protocol::operations::ExtensionInformation::new(extension_name);
+        made.extension_tag = None;
+        made.extension_type = None;
+        made.extension_enumeration = None;
+        made.extension_attribute = None;
+        made.extension_parent_structure_tag = None;
+        made.extension_description = None;
+        made
     }
 }
 
 pub(crate) fn profile_version_full() -> kmipkit::protocol::operations::ProfileVersion {
-    kmipkit::protocol::operations::ProfileVersion { major: 1, minor: 2 }
+    {
+        let major: i32 = 1;
+        let minor: i32 = 2;
+        kmipkit::protocol::operations::ProfileVersion::new(major, minor)
+    }
 }
 
 pub(crate) fn profile_version_minimal() -> kmipkit::protocol::operations::ProfileVersion {
-    kmipkit::protocol::operations::ProfileVersion { major: 1, minor: 2 }
+    {
+        let major: i32 = 1;
+        let minor: i32 = 2;
+        kmipkit::protocol::operations::ProfileVersion::new(major, minor)
+    }
 }
 
 pub(crate) fn profile_information_full() -> kmipkit::protocol::operations::ProfileInformation {
-    kmipkit::protocol::operations::ProfileInformation {
-        profile_name: Enumerated::from_value(260),
-        profile_version: Some(profile_version_full().try_into().unwrap()),
-        server_uri: Some("server_uri é 3".to_string()),
-        server_port: Some(4),
+    {
+        let profile_name: kmipkit::protocol::Enumerated<kmipkit::spec::ProfileName> =
+            Enumerated::from_value(260);
+        let mut made = kmipkit::protocol::operations::ProfileInformation::new(profile_name);
+        made.profile_version = Some(profile_version_full().try_into().unwrap());
+        made.server_uri = Some("server_uri é 3".to_string());
+        made.server_port = Some(4);
+        made
     }
 }
 
 pub(crate) fn profile_information_minimal() -> kmipkit::protocol::operations::ProfileInformation {
-    kmipkit::protocol::operations::ProfileInformation {
-        profile_name: Enumerated::from_value(260),
-        profile_version: None,
-        server_uri: None,
-        server_port: None,
+    {
+        let profile_name: kmipkit::protocol::Enumerated<kmipkit::spec::ProfileName> =
+            Enumerated::from_value(260);
+        let mut made = kmipkit::protocol::operations::ProfileInformation::new(profile_name);
+        made.profile_version = None;
+        made.server_uri = None;
+        made.server_port = None;
+        made
     }
 }
 
 pub(crate) fn validation_information_full() -> kmipkit::protocol::operations::ValidationInformation
 {
-    kmipkit::protocol::operations::ValidationInformation {
-        validation_authority_type: Enumerated::from_value(1),
-        validation_authority_country: Some("validation_authority_country é 2".to_string()),
-        validation_authority_uri: Some("validation_authority_uri é 3".to_string()),
-        validation_version_major: 4,
-        validation_version_minor: Some(5),
-        validation_type: Enumerated::from_value(1),
-        validation_level: 7,
-        validation_certificate_identifier: Some(
-            "validation_certificate_identifier é 8".to_string(),
-        ),
-        validation_certificate_uri: Some("validation_certificate_uri é 9".to_string()),
-        validation_vendor_uri: Some("validation_vendor_uri é 10".to_string()),
-        validation_profiles: vec![
+    {
+        let validation_authority_type: kmipkit::protocol::Enumerated<
+            kmipkit::spec::ValidationAuthorityType,
+        > = Enumerated::from_value(1);
+        let validation_version_major: i32 = 4;
+        let validation_type: kmipkit::protocol::Enumerated<kmipkit::spec::ValidationType> =
+            Enumerated::from_value(1);
+        let validation_level: i32 = 7;
+        let mut made = kmipkit::protocol::operations::ValidationInformation::new(
+            validation_authority_type,
+            validation_version_major,
+            validation_type,
+            validation_level,
+        );
+        made.validation_authority_country = Some("validation_authority_country é 2".to_string());
+        made.validation_authority_uri = Some("validation_authority_uri é 3".to_string());
+        made.validation_version_minor = Some(5);
+        made.validation_certificate_identifier =
+            Some("validation_certificate_identifier é 8".to_string());
+        made.validation_certificate_uri = Some("validation_certificate_uri é 9".to_string());
+        made.validation_vendor_uri = Some("validation_vendor_uri é 10".to_string());
+        made.validation_profiles = vec![
             "validation_profiles é 11".to_string(),
             "validation_profiles é 12".to_string(),
-        ],
+        ];
+        made
     }
 }
 
 pub(crate) fn validation_information_minimal()
 -> kmipkit::protocol::operations::ValidationInformation {
-    kmipkit::protocol::operations::ValidationInformation {
-        validation_authority_type: Enumerated::from_value(1),
-        validation_authority_country: None,
-        validation_authority_uri: None,
-        validation_version_major: 4,
-        validation_version_minor: None,
-        validation_type: Enumerated::from_value(1),
-        validation_level: 7,
-        validation_certificate_identifier: None,
-        validation_certificate_uri: None,
-        validation_vendor_uri: None,
-        validation_profiles: Vec::new(),
+    {
+        let validation_authority_type: kmipkit::protocol::Enumerated<
+            kmipkit::spec::ValidationAuthorityType,
+        > = Enumerated::from_value(1);
+        let validation_version_major: i32 = 4;
+        let validation_type: kmipkit::protocol::Enumerated<kmipkit::spec::ValidationType> =
+            Enumerated::from_value(1);
+        let validation_level: i32 = 7;
+        let mut made = kmipkit::protocol::operations::ValidationInformation::new(
+            validation_authority_type,
+            validation_version_major,
+            validation_type,
+            validation_level,
+        );
+        made.validation_authority_country = None;
+        made.validation_authority_uri = None;
+        made.validation_version_minor = None;
+        made.validation_certificate_identifier = None;
+        made.validation_certificate_uri = None;
+        made.validation_vendor_uri = None;
+        made.validation_profiles = Vec::new();
+        made
     }
 }
 
 pub(crate) fn capability_information_full() -> kmipkit::protocol::operations::CapabilityInformation
 {
-    kmipkit::protocol::operations::CapabilityInformation {
-        streaming_capability: Some(true),
-        asynchronous_capability: Some(true),
-        attestation_capability: Some(true),
-        batch_undo_capability: Some(true),
-        batch_continue_capability: Some(true),
-        unwrap_mode: Some(Enumerated::from_value(1)),
-        destroy_action: Some(Enumerated::from_value(1)),
-        shredding_algorithm: Some(Enumerated::from_value(1)),
-        rng_mode: Some(Enumerated::from_value(1)),
-        quantum_safe_capability: Some(true),
-        performs_crl_checks: Some(true),
+    {
+        let mut made = kmipkit::protocol::operations::CapabilityInformation::default();
+        made.streaming_capability = Some(true);
+        made.asynchronous_capability = Some(true);
+        made.attestation_capability = Some(true);
+        made.batch_undo_capability = Some(true);
+        made.batch_continue_capability = Some(true);
+        made.unwrap_mode = Some(Enumerated::from_value(1));
+        made.destroy_action = Some(Enumerated::from_value(1));
+        made.shredding_algorithm = Some(Enumerated::from_value(1));
+        made.rng_mode = Some(Enumerated::from_value(1));
+        made.quantum_safe_capability = Some(true);
+        made.performs_crl_checks = Some(true);
+        made
     }
 }
 
 pub(crate) fn capability_information_minimal()
 -> kmipkit::protocol::operations::CapabilityInformation {
-    kmipkit::protocol::operations::CapabilityInformation {
-        streaming_capability: None,
-        asynchronous_capability: None,
-        attestation_capability: None,
-        batch_undo_capability: None,
-        batch_continue_capability: None,
-        unwrap_mode: None,
-        destroy_action: None,
-        shredding_algorithm: None,
-        rng_mode: None,
-        quantum_safe_capability: None,
-        performs_crl_checks: None,
+    {
+        let mut made = kmipkit::protocol::operations::CapabilityInformation::default();
+        made.streaming_capability = None;
+        made.asynchronous_capability = None;
+        made.attestation_capability = None;
+        made.batch_undo_capability = None;
+        made.batch_continue_capability = None;
+        made.unwrap_mode = None;
+        made.destroy_action = None;
+        made.shredding_algorithm = None;
+        made.rng_mode = None;
+        made.quantum_safe_capability = None;
+        made.performs_crl_checks = None;
+        made
     }
 }
 
 pub(crate) fn credential_information_full() -> kmipkit::protocol::operations::CredentialInformation
 {
-    kmipkit::protocol::operations::CredentialInformation {
-        credential_types: vec![Enumerated::from_value(1), Enumerated::from_value(1)],
+    {
+        let mut made = kmipkit::protocol::operations::CredentialInformation::default();
+        made.credential_types = vec![Enumerated::from_value(1), Enumerated::from_value(1)];
+        made
     }
 }
 
 pub(crate) fn credential_information_minimal()
 -> kmipkit::protocol::operations::CredentialInformation {
-    kmipkit::protocol::operations::CredentialInformation {
-        credential_types: Vec::new(),
+    {
+        let mut made = kmipkit::protocol::operations::CredentialInformation::default();
+        made.credential_types = Vec::new();
+        made
     }
 }
 
 pub(crate) fn asynchronous_correlation_values_full()
 -> kmipkit::protocol::operations::AsynchronousCorrelationValues {
-    kmipkit::protocol::operations::AsynchronousCorrelationValues {
-        values: vec![
-            vec![17, 18, 19, 20, 21, 22, 23, 24],
-            vec![33, 34, 35, 36, 37, 38, 39, 40],
-        ],
+    {
+        let mut made = kmipkit::protocol::operations::AsynchronousCorrelationValues::default();
+        made.values = vec![eight(17), eight(33)];
+        made
     }
 }
 
 pub(crate) fn asynchronous_correlation_values_minimal()
 -> kmipkit::protocol::operations::AsynchronousCorrelationValues {
-    kmipkit::protocol::operations::AsynchronousCorrelationValues { values: Vec::new() }
+    {
+        let mut made = kmipkit::protocol::operations::AsynchronousCorrelationValues::default();
+        made.values = Vec::new();
+        made
+    }
 }
 
 pub(crate) fn asynchronous_request_full() -> kmipkit::protocol::operations::AsynchronousRequest {
-    kmipkit::protocol::operations::AsynchronousRequest {
-        asynchronous_correlation_value: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        operation: Enumerated::from_value(1),
-        submission_date: 3,
-        processing_stage: Enumerated::from_value(1),
+    {
+        let asynchronous_correlation_value: Vec<u8> = eight(17);
+        let operation: kmipkit::protocol::Enumerated<kmipkit::spec::Operation> =
+            Enumerated::from_value(1);
+        let submission_date: i64 = 3;
+        let processing_stage: kmipkit::protocol::Enumerated<kmipkit::spec::ProcessingStage> =
+            Enumerated::from_value(1);
+        kmipkit::protocol::operations::AsynchronousRequest::new(
+            asynchronous_correlation_value,
+            operation,
+            submission_date,
+            processing_stage,
+        )
     }
 }
 
 pub(crate) fn asynchronous_request_minimal() -> kmipkit::protocol::operations::AsynchronousRequest {
-    kmipkit::protocol::operations::AsynchronousRequest {
-        asynchronous_correlation_value: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        operation: Enumerated::from_value(1),
-        submission_date: 3,
-        processing_stage: Enumerated::from_value(1),
+    {
+        let asynchronous_correlation_value: Vec<u8> = eight(17);
+        let operation: kmipkit::protocol::Enumerated<kmipkit::spec::Operation> =
+            Enumerated::from_value(1);
+        let submission_date: i64 = 3;
+        let processing_stage: kmipkit::protocol::Enumerated<kmipkit::spec::ProcessingStage> =
+            Enumerated::from_value(1);
+        kmipkit::protocol::operations::AsynchronousRequest::new(
+            asynchronous_correlation_value,
+            operation,
+            submission_date,
+            processing_stage,
+        )
     }
 }
 
 pub(crate) fn message_extension_full() -> kmipkit::protocol::message::MessageExtension {
-    kmipkit::protocol::message::MessageExtension {
-        vendor_identification: "x.vendor_1".to_string(),
-        criticality_indicator: true,
-        vendor_extension: vec![
+    {
+        let vendor_identification: String = "x.vendor_1".to_string();
+        let criticality_indicator: bool = true;
+        let mut made = kmipkit::protocol::message::MessageExtension::new(
+            vendor_identification,
+            criticality_indicator,
+        );
+        made.vendor_extension = vec![
             item("54000102000000040000000700000000"),
             item("54000102000000040000000700000000"),
-        ],
+        ];
+        made
     }
 }
 
 pub(crate) fn message_extension_minimal() -> kmipkit::protocol::message::MessageExtension {
-    kmipkit::protocol::message::MessageExtension {
-        vendor_identification: "x.vendor_1".to_string(),
-        criticality_indicator: true,
-        vendor_extension: Vec::new(),
+    {
+        let vendor_identification: String = "x.vendor_1".to_string();
+        let criticality_indicator: bool = true;
+        let mut made = kmipkit::protocol::message::MessageExtension::new(
+            vendor_identification,
+            criticality_indicator,
+        );
+        made.vendor_extension = Vec::new();
+        made
     }
 }
 
@@ -2652,2396 +2956,1891 @@ pub(crate) fn attributes() -> Vec<(&'static str, Attribute)> {
     ]
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn activate_request(version: Version, given: Given<'_>) -> operations::ActivateRequest {
-    operations::ActivateRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+    let mut made = kmipkit::protocol::operations::ActivateRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn activate_response(version: Version, given: Given<'_>) -> operations::ActivateResponse {
-    operations::ActivateResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::ActivateResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn add_attribute_request(version: Version, given: Given<'_>) -> operations::AddAttributeRequest {
-    operations::AddAttributeRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        new_attribute: Attribute::CryptographicLength(2),
+    let mut made = {
+        let new_attribute: kmipkit::protocol::attributes::Attribute =
+            Attribute::CryptographicLength(2);
+        kmipkit::protocol::operations::AddAttributeRequest::new(new_attribute)
+    };
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn add_attribute_response(version: Version, given: Given<'_>) -> operations::AddAttributeResponse {
-    operations::AddAttributeResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::AddAttributeResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn adjust_attribute_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::AdjustAttributeRequest {
-    operations::AdjustAttributeRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        attribute_reference: AttributeReference::from(("x.vendor", "attribute-reference-2")),
-        adjustment_type: Enumerated::from_value(1),
-        adjustment_value: given("adjustment_value").then(|| AdjustmentValue::Integer(4)),
+    let mut made = {
+        let attribute_reference: kmipkit::protocol::operations::AttributeReference =
+            AttributeReference::from(("x.vendor", "attribute-reference-2"));
+        let adjustment_type: kmipkit::protocol::Enumerated<kmipkit::spec::AdjustmentType> =
+            Enumerated::from_value(1);
+        kmipkit::protocol::operations::AdjustAttributeRequest::new(
+            attribute_reference,
+            adjustment_type,
+        )
+    };
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        adjustment_value? AdjustmentValue::Integer(4),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn adjust_attribute_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::AdjustAttributeResponse {
-    operations::AdjustAttributeResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::AdjustAttributeResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn archive_request(version: Version, given: Given<'_>) -> operations::ArchiveRequest {
-    operations::ArchiveRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+    let mut made = kmipkit::protocol::operations::ArchiveRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn archive_response(version: Version, given: Given<'_>) -> operations::ArchiveResponse {
-    operations::ArchiveResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::ArchiveResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn cancel_request(version: Version, given: Given<'_>) -> operations::CancelRequest {
-    operations::CancelRequest {
-        asynchronous_correlation_value: vec![17, 18, 19, 20, 21, 22, 23, 24],
+    let mut made = {
+        let asynchronous_correlation_value: Vec<u8> = eight(17);
+        kmipkit::protocol::operations::CancelRequest::new(asynchronous_correlation_value)
+    };
+    fields_given! {
+        made given
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn cancel_response(version: Version, given: Given<'_>) -> operations::CancelResponse {
-    operations::CancelResponse {
-        asynchronous_correlation_value: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        cancellation_result: Enumerated::from_value(3),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let asynchronous_correlation_value: Vec<u8> = eight(17);
+        let cancellation_result: kmipkit::protocol::Enumerated<kmipkit::spec::CancellationResult> =
+            Enumerated::from_value(3);
+        kmipkit::protocol::operations::CancelResponse::new(
+            asynchronous_correlation_value,
+            cancellation_result,
+        )
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn certify_request(version: Version, given: Given<'_>) -> operations::CertifyRequest {
-    operations::CertifyRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        certificate_request_type: given("certificate_request_type")
-            .then(|| Enumerated::from_value(3)),
-        certificate_request_value: given("certificate_request_value")
-            .then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        attributes: given("attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(4),
-                Attribute::Name("attributes-4".into()),
-            ]
-        }),
-        protection_storage_masks: given("protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(5),
-                spec::ProtectionStorageMask::from_bits(6),
-            ]
-        }),
+    let mut made = kmipkit::protocol::operations::CertifyRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        certificate_request_type? Enumerated::from_value(3),
+        certificate_request_value? eight(49),
+        attributes? vec![Attribute::CryptographicLength(4), Attribute::Name("attributes-4".into())],
+        protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(5), spec::ProtectionStorageMask::from_bits(6)],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn certify_response(version: Version, given: Given<'_>) -> operations::CertifyResponse {
-    operations::CertifyResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::CertifyResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn check_request(version: Version, given: Given<'_>) -> operations::CheckRequest {
-    operations::CheckRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        usage_limits_count: given("usage_limits_count").then(|| 5000000002),
-        cryptographic_usage_mask: given("cryptographic_usage_mask")
-            .then(|| spec::CryptographicUsageMask::from_bits(3)),
-        lease_time: given("lease_time").then(|| 4),
+    let mut made = kmipkit::protocol::operations::CheckRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        usage_limits_count? 5000000002,
+        cryptographic_usage_mask? spec::CryptographicUsageMask::from_bits(3),
+        lease_time? 4,
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn check_response(version: Version, given: Given<'_>) -> operations::CheckResponse {
-    operations::CheckResponse {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        usage_limits_count: given("usage_limits_count").then(|| 5000000002),
-        cryptographic_usage_mask: given("cryptographic_usage_mask")
-            .then(|| spec::CryptographicUsageMask::from_bits(3)),
-        lease_time: given("lease_time").then(|| 4),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::CheckResponse::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        usage_limits_count? 5000000002,
+        cryptographic_usage_mask? spec::CryptographicUsageMask::from_bits(3),
+        lease_time? 4,
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_request(version: Version, given: Given<'_>) -> operations::CreateRequest {
-    operations::CreateRequest {
-        object_type: Enumerated::from_value(2),
-        attributes: if given("attributes") {
-            vec![
-                Attribute::CryptographicLength(2),
-                Attribute::Name("attributes-2".into()),
-            ]
-        } else {
-            Default::default()
-        },
-        protection_storage_masks: given("protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(3),
-                spec::ProtectionStorageMask::from_bits(4),
-            ]
-        }),
+    let mut made = {
+        let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+            Enumerated::from_value(2);
+        kmipkit::protocol::operations::CreateRequest::new(object_type)
+    };
+    fields_given! {
+        made given
+        attributes* vec![Attribute::CryptographicLength(2), Attribute::Name("attributes-2".into())],
+        protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(3), spec::ProtectionStorageMask::from_bits(4)],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_response(version: Version, given: Given<'_>) -> operations::CreateResponse {
-    operations::CreateResponse {
-        object_type: Enumerated::from_value(2),
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+            Enumerated::from_value(2);
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::CreateResponse::new(object_type, unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_credential_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::CreateCredentialRequest {
-    operations::CreateCredentialRequest {
-        credential_type: Enumerated::from_value(2),
-        attributes: if given("attributes") {
-            vec![
-                Attribute::CryptographicLength(2),
-                Attribute::Name("attributes-2".into()),
-            ]
-        } else {
-            Default::default()
-        },
-        credential: password(),
+    let mut made = {
+        let credential_type: kmipkit::protocol::Enumerated<kmipkit::spec::CredentialType> =
+            Enumerated::from_value(2);
+        let credential: kmipkit::protocol::objects::ManagedObject = password();
+        kmipkit::protocol::operations::CreateCredentialRequest::new(credential_type, credential)
+    };
+    fields_given! {
+        made given
+        attributes* vec![Attribute::CryptographicLength(2), Attribute::Name("attributes-2".into())],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_credential_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::CreateCredentialResponse {
-    operations::CreateCredentialResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::CreateCredentialResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_group_request(version: Version, given: Given<'_>) -> operations::CreateGroupRequest {
-    operations::CreateGroupRequest {
-        attributes: if given("attributes") {
-            vec![
-                Attribute::CryptographicLength(1),
-                Attribute::Name("attributes-1".into()),
-            ]
-        } else {
-            Default::default()
-        },
+    let mut made = kmipkit::protocol::operations::CreateGroupRequest::default();
+    fields_given! {
+        made given
+        attributes* vec![Attribute::CryptographicLength(1), Attribute::Name("attributes-1".into())],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_group_response(version: Version, given: Given<'_>) -> operations::CreateGroupResponse {
-    operations::CreateGroupResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::CreateGroupResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_key_pair_request(version: Version, given: Given<'_>) -> operations::CreateKeyPairRequest {
-    operations::CreateKeyPairRequest {
-        common_attributes: given("common_attributes").then(|| {
-            vec![
-                Attribute::CryptographicAlgorithm(Enumerated::from_value(4)),
-                Attribute::CryptographicLength(2048),
-                Attribute::Name("common".into()),
-            ]
-        }),
-        private_key_attributes: given("private_key_attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(2),
-                Attribute::Name("private-key-attributes-2".into()),
-            ]
-        }),
-        public_key_attributes: given("public_key_attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(3),
-                Attribute::Name("public-key-attributes-3".into()),
-            ]
-        }),
-        common_protection_storage_masks: given("common_protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(4),
-                spec::ProtectionStorageMask::from_bits(5),
-            ]
-        }),
-        private_protection_storage_masks: given("private_protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(5),
-                spec::ProtectionStorageMask::from_bits(6),
-            ]
-        }),
-        public_protection_storage_masks: given("public_protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(6),
-                spec::ProtectionStorageMask::from_bits(7),
-            ]
-        }),
-        seed: given("seed").then(|| Secret::from(vec![113, 114, 115, 116, 117, 118, 119, 120])),
+    let mut made = kmipkit::protocol::operations::CreateKeyPairRequest::default();
+    fields_given! {
+        made given
+        common_attributes? vec![Attribute::CryptographicAlgorithm(Enumerated::from_value(4)), Attribute::CryptographicLength(2048), Attribute::Name("common".into())],
+        private_key_attributes? vec![Attribute::CryptographicLength(2), Attribute::Name("private-key-attributes-2".into())],
+        public_key_attributes? vec![Attribute::CryptographicLength(3), Attribute::Name("public-key-attributes-3".into())],
+        common_protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(4), spec::ProtectionStorageMask::from_bits(5)],
+        private_protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(5), spec::ProtectionStorageMask::from_bits(6)],
+        public_protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(6), spec::ProtectionStorageMask::from_bits(7)],
+        seed? Secret::from(eight(113)),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_key_pair_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::CreateKeyPairResponse {
-    operations::CreateKeyPairResponse {
-        private_key_unique_identifier: Identifier::from("private-key-unique-identifier-1"),
-        public_key_unique_identifier: Identifier::from("public-key-unique-identifier-2"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let private_key_unique_identifier: kmipkit::protocol::Identifier =
+            Identifier::from("private-key-unique-identifier-1");
+        let public_key_unique_identifier: kmipkit::protocol::Identifier =
+            Identifier::from("public-key-unique-identifier-2");
+        kmipkit::protocol::operations::CreateKeyPairResponse::new(
+            private_key_unique_identifier,
+            public_key_unique_identifier,
+        )
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_split_key_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::CreateSplitKeyRequest {
-    operations::CreateSplitKeyRequest {
-        object_type: Enumerated::from_value(5),
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        split_key_parts: 3,
-        split_key_threshold: 4,
-        split_key_method: Enumerated::from_value(2),
-        prime_field_size: given("prime_field_size")
-            .then(|| vec![97, 98, 99, 100, 101, 102, 103, 104]),
-        attributes: if given("attributes") {
-            vec![
-                Attribute::CryptographicLength(7),
-                Attribute::Name("attributes-7".into()),
-            ]
-        } else {
-            Default::default()
-        },
-        protection_storage_masks: given("protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(8),
-                spec::ProtectionStorageMask::from_bits(9),
-            ]
-        }),
+    let mut made = {
+        let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+            Enumerated::from_value(5);
+        let split_key_parts: i32 = 3;
+        let split_key_threshold: i32 = 4;
+        let split_key_method: kmipkit::protocol::Enumerated<kmipkit::spec::SplitKeyMethod> =
+            Enumerated::from_value(2);
+        kmipkit::protocol::operations::CreateSplitKeyRequest::new(
+            object_type,
+            split_key_parts,
+            split_key_threshold,
+            split_key_method,
+        )
+    };
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        prime_field_size? eight(97),
+        attributes* vec![Attribute::CryptographicLength(7), Attribute::Name("attributes-7".into())],
+        protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(8), spec::ProtectionStorageMask::from_bits(9)],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_split_key_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::CreateSplitKeyResponse {
-    operations::CreateSplitKeyResponse {
-        unique_identifiers: if given("unique_identifiers") {
-            vec![
-                Identifier::from("unique-identifiers-1"),
-                Identifier::from("unique-identifiers-2"),
-            ]
-        } else {
-            Default::default()
-        },
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::CreateSplitKeyResponse::default();
+    fields_given! {
+        made given
+        unique_identifiers* vec![Identifier::from("unique-identifiers-1"), Identifier::from("unique-identifiers-2")],
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_user_request(version: Version, given: Given<'_>) -> operations::CreateUserRequest {
-    operations::CreateUserRequest {
-        attributes: if given("attributes") {
-            vec![
-                Attribute::CryptographicLength(1),
-                Attribute::Name("attributes-1".into()),
-            ]
-        } else {
-            Default::default()
-        },
+    let mut made = kmipkit::protocol::operations::CreateUserRequest::default();
+    fields_given! {
+        made given
+        attributes* vec![Attribute::CryptographicLength(1), Attribute::Name("attributes-1".into())],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn create_user_response(version: Version, given: Given<'_>) -> operations::CreateUserResponse {
-    operations::CreateUserResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::CreateUserResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn deactivate_request(version: Version, given: Given<'_>) -> operations::DeactivateRequest {
-    operations::DeactivateRequest {
-        unique_identifier: Identifier::from("a-key"),
-        deactivation_reason: given("deactivation_reason").then(|| {
-            fit(
-                version,
-                Tag::DeactivationReason,
-                [
-                    || deactivation_reason_full().try_into().unwrap(),
-                    || deactivation_reason_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
-        deactivation_date: given("deactivation_date").then(|| 5000000003),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::DeactivateRequest::new(unique_identifier)
+    };
+    fields_given! {
+        made given
+        deactivation_reason? fitted!(version, DeactivationReason, deactivation_reason_full, deactivation_reason_minimal),
+        deactivation_date? 5000000003,
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn deactivate_response(version: Version, given: Given<'_>) -> operations::DeactivateResponse {
-    operations::DeactivateResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::DeactivateResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn decapsulate_request(version: Version, given: Given<'_>) -> operations::DecapsulateRequest {
-    operations::DecapsulateRequest {
-        unique_identifier: Identifier::from("a-key"),
-        cryptographic_parameters: given("cryptographic_parameters").then(|| {
-            fit(
-                version,
-                Tag::CryptographicParameters,
-                [
-                    || cryptographic_parameters_full().try_into().unwrap(),
-                    crate::operation_samples::cryptographic_parameters_of_2,
-                ],
-            )
-        }),
-        data: Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        attributes: given("attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(4),
-                Attribute::Name("attributes-4".into()),
-            ]
-        }),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        let data: kmipkit::Secret<Vec<u8>> = Secret::from(eight(49));
+        kmipkit::protocol::operations::DecapsulateRequest::new(unique_identifier, data)
+    };
+    fields_given! {
+        made given
+        cryptographic_parameters? fitted!(version, CryptographicParameters, cryptographic_parameters_full, crate::operation_samples::cryptographic_parameters_of_2),
+        attributes? vec![Attribute::CryptographicLength(4), Attribute::Name("attributes-4".into())],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn decapsulate_response(version: Version, given: Given<'_>) -> operations::DecapsulateResponse {
-    operations::DecapsulateResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::DecapsulateResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn decrypt_request(version: Version, given: Given<'_>) -> operations::DecryptRequest {
-    operations::DecryptRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        cryptographic_parameters: given("cryptographic_parameters").then(|| {
-            fit(
-                version,
-                Tag::CryptographicParameters,
-                [
-                    || cryptographic_parameters_full().try_into().unwrap(),
-                    crate::operation_samples::cryptographic_parameters_of_2,
-                ],
-            )
-        }),
-        data: given("data")
-            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
-        iv_counter_nonce: given("iv_counter_nonce").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        correlation_value: given("correlation_value").then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
-        init_indicator: given("init_indicator").then(|| true),
-        final_indicator: given("final_indicator").then(|| false),
-        authenticated_encryption_additional_data: given("authenticated_encryption_additional_data")
-            .then(|| vec![1, 2, 3, 4, 5, 6, 7, 8]),
-        authenticated_encryption_tag: given("authenticated_encryption_tag")
-            .then(|| vec![17, 18, 19, 20, 21, 22, 23, 24]),
+    let mut made = kmipkit::protocol::operations::DecryptRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        cryptographic_parameters? fitted!(version, CryptographicParameters, cryptographic_parameters_full, crate::operation_samples::cryptographic_parameters_of_2),
+        data? Data::Bytes(Secret::from(eight(49))),
+        iv_counter_nonce? eight(65),
+        correlation_value? eight(81),
+        init_indicator? true,
+        final_indicator? false,
+        authenticated_encryption_additional_data? eight(1),
+        authenticated_encryption_tag? eight(17),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn decrypt_response(version: Version, given: Given<'_>) -> operations::DecryptResponse {
-    operations::DecryptResponse {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        data: given("data").then(|| Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40])),
-        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::DecryptResponse::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        data? Secret::from(eight(33)),
+        correlation_value? eight(49),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn delegated_login_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::DelegatedLoginRequest {
-    operations::DelegatedLoginRequest {
-        lease_time: given("lease_time").then(|| LeaseTime::Interval(1)),
-        request_count: given("request_count").then(|| 2),
-        usage_limits: given("usage_limits").then(|| {
-            fit(
-                version,
-                Tag::UsageLimits,
-                [
-                    || usage_limits_full().try_into().unwrap(),
-                    || usage_limits_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
-        rights: fit(
+    let mut made = {
+        let rights: kmipkit::protocol::operations::Rights = fitted!(
             version,
-            Tag::Rights,
-            [
-                || rights_full().try_into().unwrap(),
-                crate::operation_samples::rights_of_2,
-            ],
-        ),
+            Rights,
+            rights_full,
+            crate::operation_samples::rights_of_2
+        );
+        kmipkit::protocol::operations::DelegatedLoginRequest::new(rights)
+    };
+    fields_given! {
+        made given
+        lease_time? LeaseTime::Interval(1),
+        request_count? 2,
+        usage_limits? fitted!(version, UsageLimits, usage_limits_full, usage_limits_minimal),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn delegated_login_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::DelegatedLoginResponse {
-    operations::DelegatedLoginResponse {
-        ticket: fit(
-            version,
-            Tag::Ticket,
-            [
-                || ticket_full().try_into().unwrap(),
-                || ticket_minimal().try_into().unwrap(),
-            ],
-        ),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let ticket: kmipkit::protocol::credential::Ticket =
+            fitted!(version, Ticket, ticket_full, ticket_minimal);
+        kmipkit::protocol::operations::DelegatedLoginResponse::new(ticket)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn delete_attribute_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::DeleteAttributeRequest {
-    operations::DeleteAttributeRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        current_attribute: given("current_attribute").then(|| Attribute::CryptographicLength(2)),
-        attribute_reference: given("attribute_reference")
-            .then(|| AttributeReference::from(Tag::CryptographicLength)),
+    let mut made = kmipkit::protocol::operations::DeleteAttributeRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        current_attribute? Attribute::CryptographicLength(2),
+        attribute_reference? AttributeReference::from(Tag::CryptographicLength),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn delete_attribute_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::DeleteAttributeResponse {
-    operations::DeleteAttributeResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::DeleteAttributeResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn derive_key_request(version: Version, given: Given<'_>) -> operations::DeriveKeyRequest {
-    operations::DeriveKeyRequest {
-        object_type: Enumerated::from_value(2),
-        unique_identifiers: if given("unique_identifiers") {
-            vec![Identifier::from("a-key")]
-        } else {
-            Default::default()
-        },
-        derivation_method: Enumerated::from_value(4),
-        derivation_parameters: fit(
+    let mut made = {
+        let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+            Enumerated::from_value(2);
+        let derivation_method: kmipkit::protocol::Enumerated<kmipkit::spec::DerivationMethod> =
+            Enumerated::from_value(4);
+        let derivation_parameters: kmipkit::protocol::operations::DerivationParameters = fitted!(
             version,
-            Tag::DerivationParameters,
-            [
-                || derivation_parameters_full().try_into().unwrap(),
-                crate::operation_samples::derivation_parameters_of_2,
-            ],
-        ),
-        attributes: if given("attributes") {
-            vec![
-                Attribute::CryptographicLength(5),
-                Attribute::Name("attributes-5".into()),
-            ]
-        } else {
-            Default::default()
-        },
+            DerivationParameters,
+            derivation_parameters_full,
+            crate::operation_samples::derivation_parameters_of_2
+        );
+        kmipkit::protocol::operations::DeriveKeyRequest::new(
+            object_type,
+            derivation_method,
+            derivation_parameters,
+        )
+    };
+    fields_given! {
+        made given
+        unique_identifiers* vec![Identifier::from("a-key")],
+        attributes* vec![Attribute::CryptographicLength(5), Attribute::Name("attributes-5".into())],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn derive_key_response(version: Version, given: Given<'_>) -> operations::DeriveKeyResponse {
-    operations::DeriveKeyResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::DeriveKeyResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn destroy_request(version: Version, given: Given<'_>) -> operations::DestroyRequest {
-    operations::DestroyRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+    let mut made = kmipkit::protocol::operations::DestroyRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn destroy_response(version: Version, given: Given<'_>) -> operations::DestroyResponse {
-    operations::DestroyResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::DestroyResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn discover_versions_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::DiscoverVersionsRequest {
-    operations::DiscoverVersionsRequest {
-        protocol_versions: if given("protocol_versions") {
-            vec![
-                fit(
-                    version,
-                    Tag::ProtocolVersion,
-                    [
-                        || protocol_version_full().try_into().unwrap(),
-                        || protocol_version_minimal().try_into().unwrap(),
-                    ],
-                ),
-                fit(
-                    version,
-                    Tag::ProtocolVersion,
-                    [
-                        || protocol_version_full().try_into().unwrap(),
-                        || protocol_version_minimal().try_into().unwrap(),
-                    ],
-                ),
-            ]
-        } else {
-            Default::default()
-        },
+    let mut made = kmipkit::protocol::operations::DiscoverVersionsRequest::default();
+    fields_given! {
+        made given
+        protocol_versions* vec![fitted!(version, ProtocolVersion, protocol_version_full, protocol_version_minimal), fitted!(version, ProtocolVersion, protocol_version_full, protocol_version_minimal)],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn discover_versions_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::DiscoverVersionsResponse {
-    operations::DiscoverVersionsResponse {
-        protocol_versions: if given("protocol_versions") {
-            vec![
-                fit(
-                    version,
-                    Tag::ProtocolVersion,
-                    [
-                        || protocol_version_full().try_into().unwrap(),
-                        || protocol_version_minimal().try_into().unwrap(),
-                    ],
-                ),
-                fit(
-                    version,
-                    Tag::ProtocolVersion,
-                    [
-                        || protocol_version_full().try_into().unwrap(),
-                        || protocol_version_minimal().try_into().unwrap(),
-                    ],
-                ),
-            ]
-        } else {
-            Default::default()
-        },
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::DiscoverVersionsResponse::default();
+    fields_given! {
+        made given
+        protocol_versions* vec![fitted!(version, ProtocolVersion, protocol_version_full, protocol_version_minimal), fitted!(version, ProtocolVersion, protocol_version_full, protocol_version_minimal)],
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn encapsulate_request(version: Version, given: Given<'_>) -> operations::EncapsulateRequest {
-    operations::EncapsulateRequest {
-        unique_identifier: Identifier::from("a-key"),
-        cryptographic_parameters: given("cryptographic_parameters").then(|| {
-            fit(
-                version,
-                Tag::CryptographicParameters,
-                [
-                    || cryptographic_parameters_full().try_into().unwrap(),
-                    crate::operation_samples::cryptographic_parameters_of_2,
-                ],
-            )
-        }),
-        attributes: given("attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(3),
-                Attribute::Name("attributes-3".into()),
-            ]
-        }),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::EncapsulateRequest::new(unique_identifier)
+    };
+    fields_given! {
+        made given
+        cryptographic_parameters? fitted!(version, CryptographicParameters, cryptographic_parameters_full, crate::operation_samples::cryptographic_parameters_of_2),
+        attributes? vec![Attribute::CryptographicLength(3), Attribute::Name("attributes-3".into())],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn encapsulate_response(version: Version, given: Given<'_>) -> operations::EncapsulateResponse {
-    operations::EncapsulateResponse {
-        unique_identifier: Identifier::from("a-key"),
-        data: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        let data: kmipkit::Secret<Vec<u8>> = Secret::from(eight(33));
+        kmipkit::protocol::operations::EncapsulateResponse::new(unique_identifier, data)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn encrypt_request(version: Version, given: Given<'_>) -> operations::EncryptRequest {
-    operations::EncryptRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        cryptographic_parameters: given("cryptographic_parameters").then(|| {
-            fit(
-                version,
-                Tag::CryptographicParameters,
-                [
-                    || cryptographic_parameters_full().try_into().unwrap(),
-                    crate::operation_samples::cryptographic_parameters_of_2,
-                ],
-            )
-        }),
-        data: given("data")
-            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
-        iv_counter_nonce: given("iv_counter_nonce").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        correlation_value: given("correlation_value").then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
-        init_indicator: given("init_indicator").then(|| true),
-        final_indicator: given("final_indicator").then(|| false),
-        authenticated_encryption_additional_data: given("authenticated_encryption_additional_data")
-            .then(|| vec![1, 2, 3, 4, 5, 6, 7, 8]),
+    let mut made = kmipkit::protocol::operations::EncryptRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        cryptographic_parameters? fitted!(version, CryptographicParameters, cryptographic_parameters_full, crate::operation_samples::cryptographic_parameters_of_2),
+        data? Data::Bytes(Secret::from(eight(49))),
+        iv_counter_nonce? eight(65),
+        correlation_value? eight(81),
+        init_indicator? true,
+        final_indicator? false,
+        authenticated_encryption_additional_data? eight(1),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn encrypt_response(version: Version, given: Given<'_>) -> operations::EncryptResponse {
-    operations::EncryptResponse {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        data: given("data").then(|| Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40])),
-        iv_counter_nonce: given("iv_counter_nonce").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        correlation_value: given("correlation_value").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        authenticated_encryption_tag: given("authenticated_encryption_tag")
-            .then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::EncryptResponse::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        data? Secret::from(eight(33)),
+        iv_counter_nonce? eight(49),
+        correlation_value? eight(65),
+        authenticated_encryption_tag? eight(81),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn export_request(version: Version, given: Given<'_>) -> operations::ExportRequest {
-    operations::ExportRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        key_format_type: given("key_format_type").then(|| Enumerated::from_value(3)),
-        key_wrap_type: given("key_wrap_type").then(|| Enumerated::from_value(2)),
-        key_compression_type: given("key_compression_type").then(|| Enumerated::from_value(1)),
-        key_wrapping_specification: given("key_wrapping_specification").then(|| {
-            fit(
-                version,
-                Tag::KeyWrappingSpecification,
-                [
-                    || key_wrapping_specification_full().try_into().unwrap(),
-                    || key_wrapping_specification_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
+    let mut made = kmipkit::protocol::operations::ExportRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        key_format_type? Enumerated::from_value(3),
+        key_wrap_type? Enumerated::from_value(2),
+        key_compression_type? Enumerated::from_value(1),
+        key_wrapping_specification? fitted!(version, KeyWrappingSpecification, key_wrapping_specification_full, key_wrapping_specification_minimal),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn export_response(version: Version, given: Given<'_>) -> operations::ExportResponse {
-    operations::ExportResponse {
-        object_type: Enumerated::from_value(2),
-        unique_identifier: Identifier::from("a-key"),
-        attributes: if given("attributes") {
-            vec![
-                Attribute::CryptographicLength(3),
-                Attribute::Name("attributes-3".into()),
-            ]
-        } else {
-            Default::default()
-        },
-        object: ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap()),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+            Enumerated::from_value(2);
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        let object: kmipkit::protocol::objects::ManagedObject =
+            ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap());
+        kmipkit::protocol::operations::ExportResponse::new(object_type, unique_identifier, object)
+    };
+    fields_given! {
+        made given
+        attributes* vec![Attribute::CryptographicLength(3), Attribute::Name("attributes-3".into())],
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn get_request(version: Version, given: Given<'_>) -> operations::GetRequest {
-    operations::GetRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        key_format_type: given("key_format_type").then(|| Enumerated::from_value(3)),
-        key_wrap_type: given("key_wrap_type").then(|| Enumerated::from_value(2)),
-        key_compression_type: given("key_compression_type").then(|| Enumerated::from_value(1)),
-        key_wrapping_specification: given("key_wrapping_specification").then(|| {
-            fit(
-                version,
-                Tag::KeyWrappingSpecification,
-                [
-                    || key_wrapping_specification_full().try_into().unwrap(),
-                    || key_wrapping_specification_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
+    let mut made = kmipkit::protocol::operations::GetRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        key_format_type? Enumerated::from_value(3),
+        key_wrap_type? Enumerated::from_value(2),
+        key_compression_type? Enumerated::from_value(1),
+        key_wrapping_specification? fitted!(version, KeyWrappingSpecification, key_wrapping_specification_full, key_wrapping_specification_minimal),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn get_response(version: Version, given: Given<'_>) -> operations::GetResponse {
-    operations::GetResponse {
-        object_type: Enumerated::from_value(2),
-        unique_identifier: Identifier::from("a-key"),
-        object: ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap()),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+            Enumerated::from_value(2);
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        let object: kmipkit::protocol::objects::ManagedObject =
+            ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap());
+        kmipkit::protocol::operations::GetResponse::new(object_type, unique_identifier, object)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn get_attribute_list_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::GetAttributeListRequest {
-    operations::GetAttributeListRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+    let mut made = kmipkit::protocol::operations::GetAttributeListRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn get_attribute_list_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::GetAttributeListResponse {
-    operations::GetAttributeListResponse {
-        unique_identifier: Identifier::from("a-key"),
-        attribute_references: if given("attribute_references") {
-            vec![
-                AttributeReference::from(("x.vendor", "attribute-references-2")),
-                AttributeReference::from(Tag::CryptographicLength),
-            ]
-        } else {
-            Default::default()
-        },
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::GetAttributeListResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
+        attribute_references* vec![AttributeReference::from(("x.vendor", "attribute-references-2")), AttributeReference::from(Tag::CryptographicLength)],
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn get_attributes_request(version: Version, given: Given<'_>) -> operations::GetAttributesRequest {
-    operations::GetAttributesRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        attribute_references: if given("attribute_references") {
-            vec![
-                AttributeReference::from(("x.vendor", "attribute-references-2")),
-                AttributeReference::from(Tag::CryptographicLength),
-            ]
-        } else {
-            Default::default()
-        },
+    let mut made = kmipkit::protocol::operations::GetAttributesRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        attribute_references* vec![AttributeReference::from(("x.vendor", "attribute-references-2")), AttributeReference::from(Tag::CryptographicLength)],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn get_attributes_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::GetAttributesResponse {
-    operations::GetAttributesResponse {
-        unique_identifier: Identifier::from("a-key"),
-        attributes: if given("attributes") {
-            vec![
-                Attribute::CryptographicLength(2),
-                Attribute::Name("attributes-2".into()),
-            ]
-        } else {
-            Default::default()
-        },
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::GetAttributesResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
+        attributes* vec![Attribute::CryptographicLength(2), Attribute::Name("attributes-2".into())],
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn get_constraints_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::GetConstraintsRequest {
-    operations::GetConstraintsRequest {}
+    let mut made = kmipkit::protocol::operations::GetConstraintsRequest::default();
+    fields_given! {
+        made given
+    }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn get_constraints_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::GetConstraintsResponse {
-    operations::GetConstraintsResponse {
-        constraints: given("constraints").then(|| {
-            fit(
-                version,
-                Tag::Constraints,
-                [
-                    || constraints_full().try_into().unwrap(),
-                    || constraints_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::GetConstraintsResponse::default();
+    fields_given! {
+        made given
+        constraints? fitted!(version, Constraints, constraints_full, constraints_minimal),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn get_usage_allocation_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::GetUsageAllocationRequest {
-    operations::GetUsageAllocationRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        usage_limits_count: 5000000002,
+    let mut made = {
+        let usage_limits_count: i64 = 5000000002;
+        kmipkit::protocol::operations::GetUsageAllocationRequest::new(usage_limits_count)
+    };
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn get_usage_allocation_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::GetUsageAllocationResponse {
-    operations::GetUsageAllocationResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::GetUsageAllocationResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn hash_request(version: Version, given: Given<'_>) -> operations::HashRequest {
-    operations::HashRequest {
-        cryptographic_parameters: fit(
+    let mut made = {
+        let cryptographic_parameters: kmipkit::protocol::attributes::CryptographicParameters = fitted!(
             version,
-            Tag::CryptographicParameters,
-            [
-                || cryptographic_parameters_full().try_into().unwrap(),
-                crate::operation_samples::cryptographic_parameters_of_2,
-            ],
-        ),
-        data: given("data")
-            .then(|| Data::Bytes(Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]))),
-        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        init_indicator: given("init_indicator").then(|| true),
-        final_indicator: given("final_indicator").then(|| false),
+            CryptographicParameters,
+            cryptographic_parameters_full,
+            crate::operation_samples::cryptographic_parameters_of_2
+        );
+        kmipkit::protocol::operations::HashRequest::new(cryptographic_parameters)
+    };
+    fields_given! {
+        made given
+        data? Data::Bytes(Secret::from(eight(33))),
+        correlation_value? eight(49),
+        init_indicator? true,
+        final_indicator? false,
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn hash_response(version: Version, given: Given<'_>) -> operations::HashResponse {
-    operations::HashResponse {
-        data: given("data").then(|| Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24])),
-        correlation_value: given("correlation_value").then(|| vec![33, 34, 35, 36, 37, 38, 39, 40]),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::HashResponse::default();
+    fields_given! {
+        made given
+        data? Secret::from(eight(17)),
+        correlation_value? eight(33),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn import_request(version: Version, given: Given<'_>) -> operations::ImportRequest {
-    operations::ImportRequest {
-        unique_identifier: Identifier::from("a-key"),
-        object_type: Enumerated::from_value(2),
-        replace_existing: given("replace_existing").then(|| false),
-        key_wrap_type: given("key_wrap_type").then(|| Enumerated::from_value(1)),
-        attributes: if given("attributes") {
-            vec![
-                Attribute::CryptographicLength(5),
-                Attribute::Name("attributes-5".into()),
-            ]
-        } else {
-            Default::default()
-        },
-        object: ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap()),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+            Enumerated::from_value(2);
+        let object: kmipkit::protocol::objects::ManagedObject =
+            ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap());
+        kmipkit::protocol::operations::ImportRequest::new(unique_identifier, object_type, object)
+    };
+    fields_given! {
+        made given
+        replace_existing? false,
+        key_wrap_type? Enumerated::from_value(1),
+        attributes* vec![Attribute::CryptographicLength(5), Attribute::Name("attributes-5".into())],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn import_response(version: Version, given: Given<'_>) -> operations::ImportResponse {
-    operations::ImportResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::ImportResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn interop_request(version: Version, given: Given<'_>) -> operations::InteropRequest {
-    operations::InteropRequest {
-        interop_function: Enumerated::from_value(2),
-        interop_identifier: "interop_identifier é 2".to_string(),
+    let mut made = {
+        let interop_function: kmipkit::protocol::Enumerated<kmipkit::spec::InteropFunction> =
+            Enumerated::from_value(2);
+        let interop_identifier: String = "interop_identifier é 2".to_string();
+        kmipkit::protocol::operations::InteropRequest::new(interop_function, interop_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn interop_response(version: Version, given: Given<'_>) -> operations::InteropResponse {
-    operations::InteropResponse {
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::InteropResponse::default();
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn join_split_key_request(version: Version, given: Given<'_>) -> operations::JoinSplitKeyRequest {
-    operations::JoinSplitKeyRequest {
-        object_type: Enumerated::from_value(2),
-        unique_identifiers: if given("unique_identifiers") {
-            vec![
-                Identifier::from("unique-identifiers-2"),
-                Identifier::from("unique-identifiers-3"),
-            ]
-        } else {
-            Default::default()
-        },
-        secret_data_type: given("secret_data_type").then(|| Enumerated::from_value(2)),
-        attributes: given("attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(4),
-                Attribute::Name("attributes-4".into()),
-            ]
-        }),
-        protection_storage_masks: given("protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(5),
-                spec::ProtectionStorageMask::from_bits(6),
-            ]
-        }),
+    let mut made = {
+        let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+            Enumerated::from_value(2);
+        kmipkit::protocol::operations::JoinSplitKeyRequest::new(object_type)
+    };
+    fields_given! {
+        made given
+        unique_identifiers* vec![Identifier::from("unique-identifiers-2"), Identifier::from("unique-identifiers-3")],
+        secret_data_type? Enumerated::from_value(2),
+        attributes? vec![Attribute::CryptographicLength(4), Attribute::Name("attributes-4".into())],
+        protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(5), spec::ProtectionStorageMask::from_bits(6)],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn join_split_key_response(version: Version, given: Given<'_>) -> operations::JoinSplitKeyResponse {
-    operations::JoinSplitKeyResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::JoinSplitKeyResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn locate_request(version: Version, given: Given<'_>) -> operations::LocateRequest {
-    operations::LocateRequest {
-        maximum_items: given("maximum_items").then(|| 1),
-        offset_items: given("offset_items").then(|| 2),
-        storage_status_mask: given("storage_status_mask")
-            .then(|| spec::StorageStatusMask::from_bits(3)),
-        object_group_member: given("object_group_member").then(|| Enumerated::from_value(1)),
-        object_class_mask: given("object_class_mask").then(|| spec::ObjectClassMask::from_bits(5)),
-        attributes: if given("attributes") {
-            vec![
-                Attribute::CryptographicLength(6),
-                Attribute::Name("attributes-6".into()),
-            ]
-        } else {
-            Default::default()
-        },
+    let mut made = kmipkit::protocol::operations::LocateRequest::default();
+    fields_given! {
+        made given
+        maximum_items? 1,
+        offset_items? 2,
+        storage_status_mask? spec::StorageStatusMask::from_bits(3),
+        object_group_member? Enumerated::from_value(1),
+        object_class_mask? spec::ObjectClassMask::from_bits(5),
+        attributes* vec![Attribute::CryptographicLength(6), Attribute::Name("attributes-6".into())],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn locate_response(version: Version, given: Given<'_>) -> operations::LocateResponse {
-    operations::LocateResponse {
-        located_items: given("located_items").then(|| 1),
-        unique_identifiers: if given("unique_identifiers") {
-            vec![
-                Identifier::from("unique-identifiers-2"),
-                Identifier::from("unique-identifiers-3"),
-            ]
-        } else {
-            Default::default()
-        },
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::LocateResponse::default();
+    fields_given! {
+        made given
+        located_items? 1,
+        unique_identifiers* vec![Identifier::from("unique-identifiers-2"), Identifier::from("unique-identifiers-3")],
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn log_request(version: Version, given: Given<'_>) -> operations::LogRequest {
-    operations::LogRequest {
-        log_message: "log_message é 1".to_string(),
+    let mut made = {
+        let log_message: String = "log_message é 1".to_string();
+        kmipkit::protocol::operations::LogRequest::new(log_message)
+    };
+    fields_given! {
+        made given
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn log_response(version: Version, given: Given<'_>) -> operations::LogResponse {
-    operations::LogResponse {
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::LogResponse::default();
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn login_request(version: Version, given: Given<'_>) -> operations::LoginRequest {
-    operations::LoginRequest {
-        lease_time: given("lease_time").then(|| LeaseTime::Interval(1)),
-        request_count: given("request_count").then(|| 2),
-        usage_limits: given("usage_limits").then(|| {
-            fit(
-                version,
-                Tag::UsageLimits,
-                [
-                    || usage_limits_full().try_into().unwrap(),
-                    || usage_limits_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
+    let mut made = kmipkit::protocol::operations::LoginRequest::default();
+    fields_given! {
+        made given
+        lease_time? LeaseTime::Interval(1),
+        request_count? 2,
+        usage_limits? fitted!(version, UsageLimits, usage_limits_full, usage_limits_minimal),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn login_response(version: Version, given: Given<'_>) -> operations::LoginResponse {
-    operations::LoginResponse {
-        ticket: fit(
-            version,
-            Tag::Ticket,
-            [
-                || ticket_full().try_into().unwrap(),
-                || ticket_minimal().try_into().unwrap(),
-            ],
-        ),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let ticket: kmipkit::protocol::credential::Ticket =
+            fitted!(version, Ticket, ticket_full, ticket_minimal);
+        kmipkit::protocol::operations::LoginResponse::new(ticket)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn logout_request(version: Version, given: Given<'_>) -> operations::LogoutRequest {
-    operations::LogoutRequest {
-        ticket: fit(
-            version,
-            Tag::Ticket,
-            [
-                || ticket_full().try_into().unwrap(),
-                || ticket_minimal().try_into().unwrap(),
-            ],
-        ),
+    let mut made = {
+        let ticket: kmipkit::protocol::credential::Ticket =
+            fitted!(version, Ticket, ticket_full, ticket_minimal);
+        kmipkit::protocol::operations::LogoutRequest::new(ticket)
+    };
+    fields_given! {
+        made given
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn logout_response(version: Version, given: Given<'_>) -> operations::LogoutResponse {
-    operations::LogoutResponse {
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::LogoutResponse::default();
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn mac_request(version: Version, given: Given<'_>) -> operations::MacRequest {
-    operations::MacRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        cryptographic_parameters: given("cryptographic_parameters").then(|| {
-            fit(
-                version,
-                Tag::CryptographicParameters,
-                [
-                    || cryptographic_parameters_full().try_into().unwrap(),
-                    crate::operation_samples::cryptographic_parameters_of_2,
-                ],
-            )
-        }),
-        data: given("data")
-            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
-        correlation_value: given("correlation_value").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        init_indicator: given("init_indicator").then(|| false),
-        final_indicator: given("final_indicator").then(|| true),
+    let mut made = kmipkit::protocol::operations::MacRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        cryptographic_parameters? fitted!(version, CryptographicParameters, cryptographic_parameters_full, crate::operation_samples::cryptographic_parameters_of_2),
+        data? Data::Bytes(Secret::from(eight(49))),
+        correlation_value? eight(65),
+        init_indicator? false,
+        final_indicator? true,
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn mac_response(version: Version, given: Given<'_>) -> operations::MacResponse {
-    operations::MacResponse {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        mac_data: given("mac_data").then(|| vec![33, 34, 35, 36, 37, 38, 39, 40]),
-        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::MacResponse::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        mac_data? eight(33),
+        correlation_value? eight(49),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn mac_verify_request(version: Version, given: Given<'_>) -> operations::MacVerifyRequest {
-    operations::MacVerifyRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        cryptographic_parameters: given("cryptographic_parameters").then(|| {
-            fit(
-                version,
-                Tag::CryptographicParameters,
-                [
-                    || cryptographic_parameters_full().try_into().unwrap(),
-                    crate::operation_samples::cryptographic_parameters_of_2,
-                ],
-            )
-        }),
-        data: given("data")
-            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
-        mac_data: given("mac_data").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        correlation_value: given("correlation_value").then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
-        init_indicator: given("init_indicator").then(|| true),
-        final_indicator: given("final_indicator").then(|| false),
+    let mut made = kmipkit::protocol::operations::MacVerifyRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        cryptographic_parameters? fitted!(version, CryptographicParameters, cryptographic_parameters_full, crate::operation_samples::cryptographic_parameters_of_2),
+        data? Data::Bytes(Secret::from(eight(49))),
+        mac_data? eight(65),
+        correlation_value? eight(81),
+        init_indicator? true,
+        final_indicator? false,
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn mac_verify_response(version: Version, given: Given<'_>) -> operations::MacVerifyResponse {
-    operations::MacVerifyResponse {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        validity_indicator: given("validity_indicator").then(|| Enumerated::from_value(3)),
-        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::MacVerifyResponse::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        validity_indicator? Enumerated::from_value(3),
+        correlation_value? eight(49),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn modify_attribute_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::ModifyAttributeRequest {
-    operations::ModifyAttributeRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        current_attribute: given("current_attribute").then(|| Attribute::CryptographicLength(2)),
-        new_attribute: Attribute::CryptographicLength(3),
+    let mut made = {
+        let new_attribute: kmipkit::protocol::attributes::Attribute =
+            Attribute::CryptographicLength(3);
+        kmipkit::protocol::operations::ModifyAttributeRequest::new(new_attribute)
+    };
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        current_attribute? Attribute::CryptographicLength(2),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn modify_attribute_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::ModifyAttributeResponse {
-    operations::ModifyAttributeResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::ModifyAttributeResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn notify_request(version: Version, given: Given<'_>) -> operations::NotifyRequest {
-    operations::NotifyRequest {
-        unique_identifier: Identifier::from("a-key"),
-        attributes: given("attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(2),
-                Attribute::Name("attributes-2".into()),
-            ]
-        }),
-        deleted_attributes: if given("deleted_attributes") {
-            vec![
-                AttributeReference::from(Tag::CryptographicLength),
-                AttributeReference::from(("x.vendor", "deleted-attributes-4")),
-            ]
-        } else {
-            Default::default()
-        },
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::NotifyRequest::new(unique_identifier)
+    };
+    fields_given! {
+        made given
+        attributes? vec![Attribute::CryptographicLength(2), Attribute::Name("attributes-2".into())],
+        deleted_attributes* vec![AttributeReference::from(Tag::CryptographicLength), AttributeReference::from(("x.vendor", "deleted-attributes-4"))],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn notify_response(version: Version, given: Given<'_>) -> operations::NotifyResponse {
-    operations::NotifyResponse {
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::NotifyResponse::default();
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn obliterate_request(version: Version, given: Given<'_>) -> operations::ObliterateRequest {
-    operations::ObliterateRequest {
-        unique_identifier: Identifier::from("a-key"),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::ObliterateRequest::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn obliterate_response(version: Version, given: Given<'_>) -> operations::ObliterateResponse {
-    operations::ObliterateResponse {
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::ObliterateResponse::default();
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn obtain_lease_request(version: Version, given: Given<'_>) -> operations::ObtainLeaseRequest {
-    operations::ObtainLeaseRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+    let mut made = kmipkit::protocol::operations::ObtainLeaseRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn obtain_lease_response(version: Version, given: Given<'_>) -> operations::ObtainLeaseResponse {
-    operations::ObtainLeaseResponse {
-        unique_identifier: Identifier::from("a-key"),
-        lease_time: 2,
-        last_change_date: 5000000003,
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        let lease_time: u32 = 2;
+        let last_change_date: i64 = 5000000003;
+        kmipkit::protocol::operations::ObtainLeaseResponse::new(
+            unique_identifier,
+            lease_time,
+            last_change_date,
+        )
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn ping_request(version: Version, given: Given<'_>) -> operations::PingRequest {
-    operations::PingRequest {}
+    let mut made = kmipkit::protocol::operations::PingRequest::default();
+    fields_given! {
+        made given
+    }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn ping_response(version: Version, given: Given<'_>) -> operations::PingResponse {
-    operations::PingResponse {
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::PingResponse::default();
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn pkcs11_request(version: Version, given: Given<'_>) -> operations::Pkcs11Request {
-    operations::Pkcs11Request {
-        interface: given("interface").then(|| "interface é 1".to_string()),
-        function: 2,
-        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        input_parameters: given("input_parameters")
-            .then(|| Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72])),
+    let mut made = {
+        let function: u32 = 2;
+        kmipkit::protocol::operations::Pkcs11Request::new(function)
+    };
+    fields_given! {
+        made given
+        interface? "interface é 1".to_string(),
+        correlation_value? eight(49),
+        input_parameters? Secret::from(eight(65)),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn pkcs11_response(version: Version, given: Given<'_>) -> operations::Pkcs11Response {
-    operations::Pkcs11Response {
-        interface: given("interface").then(|| "interface é 1".to_string()),
-        function: 2,
-        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        output_parameters: given("output_parameters")
-            .then(|| Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72])),
-        return_code: 5,
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let function: u32 = 2;
+        let return_code: u32 = 5;
+        kmipkit::protocol::operations::Pkcs11Response::new(function, return_code)
+    };
+    fields_given! {
+        made given
+        interface? "interface é 1".to_string(),
+        correlation_value? eight(49),
+        output_parameters? Secret::from(eight(65)),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn poll_request(version: Version, given: Given<'_>) -> operations::PollRequest {
-    operations::PollRequest {
-        asynchronous_correlation_value: vec![17, 18, 19, 20, 21, 22, 23, 24],
+    let mut made = {
+        let asynchronous_correlation_value: Vec<u8> = eight(17);
+        kmipkit::protocol::operations::PollRequest::new(asynchronous_correlation_value)
+    };
+    fields_given! {
+        made given
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn poll_response(version: Version, given: Given<'_>) -> operations::PollResponse {
-    operations::PollResponse {
-        fields: if given("fields") {
-            vec![item("42009407000000026964000000000000")]
-        } else {
-            Default::default()
-        },
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::PollResponse::default();
+    fields_given! {
+        made given
+        fields* vec![item("42009407000000026964000000000000")],
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn process_request(version: Version, given: Given<'_>) -> operations::ProcessRequest {
-    operations::ProcessRequest {
-        asynchronous_correlation_value: vec![17, 18, 19, 20, 21, 22, 23, 24],
+    let mut made = {
+        let asynchronous_correlation_value: Vec<u8> = eight(17);
+        kmipkit::protocol::operations::ProcessRequest::new(asynchronous_correlation_value)
+    };
+    fields_given! {
+        made given
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn process_response(version: Version, given: Given<'_>) -> operations::ProcessResponse {
-    operations::ProcessResponse {
-        asynchronous_correlation_value: given("asynchronous_correlation_value")
-            .then(|| vec![17, 18, 19, 20, 21, 22, 23, 24]),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::ProcessResponse::default();
+    fields_given! {
+        made given
+        asynchronous_correlation_value? eight(17),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn put_request(version: Version, given: Given<'_>) -> operations::PutRequest {
-    operations::PutRequest {
-        unique_identifier: Identifier::from("a-key"),
-        put_function: Enumerated::from_value(1),
-        replaced_unique_identifier: given("replaced_unique_identifier")
-            .then(|| Identifier::from("replaced-unique-identifier-3")),
-        object: ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap()),
-        attributes: given("attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(5),
-                Attribute::Name("attributes-5".into()),
-            ]
-        }),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        let put_function: kmipkit::protocol::Enumerated<kmipkit::spec::PutFunction> =
+            Enumerated::from_value(1);
+        let object: kmipkit::protocol::objects::ManagedObject =
+            ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap());
+        kmipkit::protocol::operations::PutRequest::new(unique_identifier, put_function, object)
+    };
+    fields_given! {
+        made given
+        replaced_unique_identifier? Identifier::from("replaced-unique-identifier-3"),
+        attributes? vec![Attribute::CryptographicLength(5), Attribute::Name("attributes-5".into())],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn put_response(version: Version, given: Given<'_>) -> operations::PutResponse {
-    operations::PutResponse {
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::PutResponse::default();
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn query_request(version: Version, given: Given<'_>) -> operations::QueryRequest {
-    operations::QueryRequest {
-        query_functions: if given("query_functions") {
-            vec![Enumerated::from_value(2), Enumerated::from_value(3)]
-        } else {
-            Default::default()
-        },
-        object_groups: given("object_groups").then(|| {
-            fit(
-                version,
-                Tag::ObjectGroups,
-                [
-                    || object_groups_full().try_into().unwrap(),
-                    || object_groups_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
+    let mut made = kmipkit::protocol::operations::QueryRequest::default();
+    fields_given! {
+        made given
+        query_functions* vec![Enumerated::from_value(2), Enumerated::from_value(3)],
+        object_groups? fitted!(version, ObjectGroups, object_groups_full, object_groups_minimal),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn query_response(version: Version, given: Given<'_>) -> operations::QueryResponse {
-    operations::QueryResponse {
-        operations: if given("operations") {
-            vec![Enumerated::from_value(2), Enumerated::from_value(3)]
-        } else {
-            Default::default()
-        },
-        object_types: if given("object_types") {
-            vec![Enumerated::from_value(3), Enumerated::from_value(4)]
-        } else {
-            Default::default()
-        },
-        vendor_identification: given("vendor_identification")
-            .then(|| "vendor_identification é 3".to_string()),
-        server_information: given("server_information").then(|| {
-            fit(
-                version,
-                Tag::ServerInformation,
-                [
-                    || server_information_full().try_into().unwrap(),
-                    || server_information_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
-        application_namespaces: if given("application_namespaces") {
-            vec![
-                "application_namespaces é 5".to_string(),
-                "application_namespaces é 6".to_string(),
-            ]
-        } else {
-            Default::default()
-        },
-        extension_information: if given("extension_information") {
-            vec![
-                fit(
-                    version,
-                    Tag::ExtensionInformation,
-                    [
-                        || extension_information_full().try_into().unwrap(),
-                        || extension_information_minimal().try_into().unwrap(),
-                    ],
-                ),
-                fit(
-                    version,
-                    Tag::ExtensionInformation,
-                    [
-                        || extension_information_full().try_into().unwrap(),
-                        || extension_information_minimal().try_into().unwrap(),
-                    ],
-                ),
-            ]
-        } else {
-            Default::default()
-        },
-        attestation_types: if given("attestation_types") {
-            vec![Enumerated::from_value(2), Enumerated::from_value(3)]
-        } else {
-            Default::default()
-        },
-        rng_parameters: if given("rng_parameters") {
-            vec![
-                fit(
-                    version,
-                    Tag::RngParameters,
-                    [
-                        || rng_parameters_full().try_into().unwrap(),
-                        || rng_parameters_minimal().try_into().unwrap(),
-                    ],
-                ),
-                fit(
-                    version,
-                    Tag::RngParameters,
-                    [
-                        || rng_parameters_full().try_into().unwrap(),
-                        || rng_parameters_minimal().try_into().unwrap(),
-                    ],
-                ),
-            ]
-        } else {
-            Default::default()
-        },
-        profile_information: if given("profile_information") {
-            vec![
-                fit(
-                    version,
-                    Tag::ProfileInformation,
-                    [
-                        || profile_information_full().try_into().unwrap(),
-                        || profile_information_minimal().try_into().unwrap(),
-                    ],
-                ),
-                fit(
-                    version,
-                    Tag::ProfileInformation,
-                    [
-                        || profile_information_full().try_into().unwrap(),
-                        || profile_information_minimal().try_into().unwrap(),
-                    ],
-                ),
-            ]
-        } else {
-            Default::default()
-        },
-        validation_information: if given("validation_information") {
-            vec![
-                fit(
-                    version,
-                    Tag::ValidationInformation,
-                    [
-                        || validation_information_full().try_into().unwrap(),
-                        || validation_information_minimal().try_into().unwrap(),
-                    ],
-                ),
-                fit(
-                    version,
-                    Tag::ValidationInformation,
-                    [
-                        || validation_information_full().try_into().unwrap(),
-                        || validation_information_minimal().try_into().unwrap(),
-                    ],
-                ),
-            ]
-        } else {
-            Default::default()
-        },
-        capability_information: if given("capability_information") {
-            vec![
-                fit(
-                    version,
-                    Tag::CapabilityInformation,
-                    [
-                        || capability_information_full().try_into().unwrap(),
-                        crate::operation_samples::capability_information_of_2,
-                    ],
-                ),
-                fit(
-                    version,
-                    Tag::CapabilityInformation,
-                    [
-                        || capability_information_full().try_into().unwrap(),
-                        crate::operation_samples::capability_information_of_2,
-                    ],
-                ),
-            ]
-        } else {
-            Default::default()
-        },
-        client_registration_methods: if given("client_registration_methods") {
-            vec![Enumerated::from_value(3), Enumerated::from_value(4)]
-        } else {
-            Default::default()
-        },
-        defaults_information: given("defaults_information").then(|| {
-            fit(
-                version,
-                Tag::DefaultsInformation,
-                [
-                    || defaults_information_full().try_into().unwrap(),
-                    || defaults_information_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
-        protection_storage_masks: given("protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(14),
-                spec::ProtectionStorageMask::from_bits(15),
-            ]
-        }),
-        credential_information: given("credential_information").then(|| {
-            fit(
-                version,
-                Tag::CredentialInformation,
-                [
-                    || credential_information_full().try_into().unwrap(),
-                    || credential_information_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::QueryResponse::default();
+    fields_given! {
+        made given
+        operations* vec![Enumerated::from_value(2), Enumerated::from_value(3)],
+        object_types* vec![Enumerated::from_value(3), Enumerated::from_value(4)],
+        vendor_identification? "vendor_identification é 3".to_string(),
+        server_information? fitted!(version, ServerInformation, server_information_full, server_information_minimal),
+        application_namespaces* vec!["application_namespaces é 5".to_string(), "application_namespaces é 6".to_string()],
+        extension_information* vec![fitted!(version, ExtensionInformation, extension_information_full, extension_information_minimal), fitted!(version, ExtensionInformation, extension_information_full, extension_information_minimal)],
+        attestation_types* vec![Enumerated::from_value(2), Enumerated::from_value(3)],
+        rng_parameters* vec![fitted!(version, RngParameters, rng_parameters_full, rng_parameters_minimal), fitted!(version, RngParameters, rng_parameters_full, rng_parameters_minimal)],
+        profile_information* vec![fitted!(version, ProfileInformation, profile_information_full, profile_information_minimal), fitted!(version, ProfileInformation, profile_information_full, profile_information_minimal)],
+        validation_information* vec![fitted!(version, ValidationInformation, validation_information_full, validation_information_minimal), fitted!(version, ValidationInformation, validation_information_full, validation_information_minimal)],
+        capability_information* vec![fitted!(version, CapabilityInformation, capability_information_full, crate::operation_samples::capability_information_of_2), fitted!(version, CapabilityInformation, capability_information_full, crate::operation_samples::capability_information_of_2)],
+        client_registration_methods* vec![Enumerated::from_value(3), Enumerated::from_value(4)],
+        defaults_information? fitted!(version, DefaultsInformation, defaults_information_full, defaults_information_minimal),
+        protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(14), spec::ProtectionStorageMask::from_bits(15)],
+        credential_information? fitted!(version, CredentialInformation, credential_information_full, credential_information_minimal),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn query_asynchronous_requests_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::QueryAsynchronousRequestsRequest {
-    operations::QueryAsynchronousRequestsRequest {
-        asynchronous_correlation_values: given("asynchronous_correlation_values").then(|| {
-            fit(
-                version,
-                Tag::AsynchronousCorrelationValues,
-                [
-                    || asynchronous_correlation_values_full().try_into().unwrap(),
-                    || {
-                        asynchronous_correlation_values_minimal()
-                            .try_into()
-                            .unwrap()
-                    },
-                ],
-            )
-        }),
-        operations: given("operations").then(|| {
-            fit(
-                version,
-                Tag::Operations,
-                [
-                    || operations_full().try_into().unwrap(),
-                    || operations_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
+    let mut made = kmipkit::protocol::operations::QueryAsynchronousRequestsRequest::default();
+    fields_given! {
+        made given
+        asynchronous_correlation_values? fitted!(version, AsynchronousCorrelationValues, asynchronous_correlation_values_full, asynchronous_correlation_values_minimal),
+        operations? fitted!(version, Operations, operations_full, operations_minimal),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn query_asynchronous_requests_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::QueryAsynchronousRequestsResponse {
-    operations::QueryAsynchronousRequestsResponse {
-        asynchronous_requests: if given("asynchronous_requests") {
-            vec![
-                fit(
-                    version,
-                    Tag::AsynchronousRequest,
-                    [
-                        || asynchronous_request_full().try_into().unwrap(),
-                        || asynchronous_request_minimal().try_into().unwrap(),
-                    ],
-                ),
-                fit(
-                    version,
-                    Tag::AsynchronousRequest,
-                    [
-                        || asynchronous_request_full().try_into().unwrap(),
-                        || asynchronous_request_minimal().try_into().unwrap(),
-                    ],
-                ),
-            ]
-        } else {
-            Default::default()
-        },
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::QueryAsynchronousRequestsResponse::default();
+    fields_given! {
+        made given
+        asynchronous_requests* vec![fitted!(version, AsynchronousRequest, asynchronous_request_full, asynchronous_request_minimal), fitted!(version, AsynchronousRequest, asynchronous_request_full, asynchronous_request_minimal)],
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn re_certify_request(version: Version, given: Given<'_>) -> operations::ReCertifyRequest {
-    operations::ReCertifyRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        certificate_request_unique_identifier: given("certificate_request_unique_identifier")
-            .then(|| Identifier::from("certificate-request-unique-identifier-2")),
-        certificate_request_type: given("certificate_request_type")
-            .then(|| Enumerated::from_value(1)),
-        certificate_request_value: given("certificate_request_value")
-            .then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        offset: given("offset").then(|| 5),
-        attributes: given("attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(6),
-                Attribute::Name("attributes-6".into()),
-            ]
-        }),
-        protection_storage_masks: given("protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(7),
-                spec::ProtectionStorageMask::from_bits(8),
-            ]
-        }),
+    let mut made = kmipkit::protocol::operations::ReCertifyRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        certificate_request_unique_identifier? Identifier::from("certificate-request-unique-identifier-2"),
+        certificate_request_type? Enumerated::from_value(1),
+        certificate_request_value? eight(65),
+        offset? 5,
+        attributes? vec![Attribute::CryptographicLength(6), Attribute::Name("attributes-6".into())],
+        protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(7), spec::ProtectionStorageMask::from_bits(8)],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn re_certify_response(version: Version, given: Given<'_>) -> operations::ReCertifyResponse {
-    operations::ReCertifyResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::ReCertifyResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn re_key_request(version: Version, given: Given<'_>) -> operations::ReKeyRequest {
-    operations::ReKeyRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        offset: given("offset").then(|| 2),
-        attributes: given("attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(3),
-                Attribute::Name("attributes-3".into()),
-            ]
-        }),
-        protection_storage_masks: given("protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(4),
-                spec::ProtectionStorageMask::from_bits(5),
-            ]
-        }),
+    let mut made = kmipkit::protocol::operations::ReKeyRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        offset? 2,
+        attributes? vec![Attribute::CryptographicLength(3), Attribute::Name("attributes-3".into())],
+        protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(4), spec::ProtectionStorageMask::from_bits(5)],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn re_key_response(version: Version, given: Given<'_>) -> operations::ReKeyResponse {
-    operations::ReKeyResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::ReKeyResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn re_key_key_pair_request(version: Version, given: Given<'_>) -> operations::ReKeyKeyPairRequest {
-    operations::ReKeyKeyPairRequest {
-        private_key_unique_identifier: given("private_key_unique_identifier")
-            .then(|| Identifier::from("private-key-unique-identifier-1")),
-        offset: given("offset").then(|| 2),
-        common_attributes: given("common_attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(3),
-                Attribute::Name("common-attributes-3".into()),
-            ]
-        }),
-        private_key_attributes: given("private_key_attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(4),
-                Attribute::Name("private-key-attributes-4".into()),
-            ]
-        }),
-        public_key_attributes: given("public_key_attributes").then(|| {
-            vec![
-                Attribute::CryptographicLength(5),
-                Attribute::Name("public-key-attributes-5".into()),
-            ]
-        }),
-        common_protection_storage_masks: given("common_protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(6),
-                spec::ProtectionStorageMask::from_bits(7),
-            ]
-        }),
-        private_protection_storage_masks: given("private_protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(7),
-                spec::ProtectionStorageMask::from_bits(8),
-            ]
-        }),
-        public_protection_storage_masks: given("public_protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(8),
-                spec::ProtectionStorageMask::from_bits(9),
-            ]
-        }),
+    let mut made = kmipkit::protocol::operations::ReKeyKeyPairRequest::default();
+    fields_given! {
+        made given
+        private_key_unique_identifier? Identifier::from("private-key-unique-identifier-1"),
+        offset? 2,
+        common_attributes? vec![Attribute::CryptographicLength(3), Attribute::Name("common-attributes-3".into())],
+        private_key_attributes? vec![Attribute::CryptographicLength(4), Attribute::Name("private-key-attributes-4".into())],
+        public_key_attributes? vec![Attribute::CryptographicLength(5), Attribute::Name("public-key-attributes-5".into())],
+        common_protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(6), spec::ProtectionStorageMask::from_bits(7)],
+        private_protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(7), spec::ProtectionStorageMask::from_bits(8)],
+        public_protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(8), spec::ProtectionStorageMask::from_bits(9)],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn re_key_key_pair_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::ReKeyKeyPairResponse {
-    operations::ReKeyKeyPairResponse {
-        private_key_unique_identifier: Identifier::from("private-key-unique-identifier-1"),
-        public_key_unique_identifier: Identifier::from("public-key-unique-identifier-2"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let private_key_unique_identifier: kmipkit::protocol::Identifier =
+            Identifier::from("private-key-unique-identifier-1");
+        let public_key_unique_identifier: kmipkit::protocol::Identifier =
+            Identifier::from("public-key-unique-identifier-2");
+        kmipkit::protocol::operations::ReKeyKeyPairResponse::new(
+            private_key_unique_identifier,
+            public_key_unique_identifier,
+        )
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn re_provision_request(version: Version, given: Given<'_>) -> operations::ReProvisionRequest {
-    operations::ReProvisionRequest {
-        certificate_request: given("certificate_request").then(|| {
-            fit(
-                version,
-                Tag::CertificateRequest,
-                [
-                    || certificate_request_full().try_into().unwrap(),
-                    || certificate_request_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
-        certificate: given("certificate").then(|| {
-            fit(
-                version,
-                Tag::Certificate,
-                [
-                    || certificate_full().try_into().unwrap(),
-                    || certificate_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
+    let mut made = kmipkit::protocol::operations::ReProvisionRequest::default();
+    fields_given! {
+        made given
+        certificate_request? fitted!(version, CertificateRequest, certificate_request_full, certificate_request_minimal),
+        certificate? fitted!(version, Certificate, certificate_full, certificate_minimal),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn re_provision_response(version: Version, given: Given<'_>) -> operations::ReProvisionResponse {
-    operations::ReProvisionResponse {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::ReProvisionResponse::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn recover_request(version: Version, given: Given<'_>) -> operations::RecoverRequest {
-    operations::RecoverRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+    let mut made = kmipkit::protocol::operations::RecoverRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn recover_response(version: Version, given: Given<'_>) -> operations::RecoverResponse {
-    operations::RecoverResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::RecoverResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn register_request(version: Version, given: Given<'_>) -> operations::RegisterRequest {
-    operations::RegisterRequest {
-        object_type: Enumerated::from_value(2),
-        attributes: if given("attributes") {
-            vec![
-                Attribute::CryptographicLength(2),
-                Attribute::Name("attributes-2".into()),
-            ]
-        } else {
-            Default::default()
-        },
-        object: ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap()),
-        protection_storage_masks: given("protection_storage_masks").then(|| {
-            vec![
-                spec::ProtectionStorageMask::from_bits(4),
-                spec::ProtectionStorageMask::from_bits(5),
-            ]
-        }),
+    let mut made = {
+        let object_type: kmipkit::protocol::Enumerated<kmipkit::spec::ObjectType> =
+            Enumerated::from_value(2);
+        let object: kmipkit::protocol::objects::ManagedObject =
+            ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap());
+        kmipkit::protocol::operations::RegisterRequest::new(object_type, object)
+    };
+    fields_given! {
+        made given
+        attributes* vec![Attribute::CryptographicLength(2), Attribute::Name("attributes-2".into())],
+        protection_storage_masks? vec![spec::ProtectionStorageMask::from_bits(4), spec::ProtectionStorageMask::from_bits(5)],
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn register_response(version: Version, given: Given<'_>) -> operations::RegisterResponse {
-    operations::RegisterResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::RegisterResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn revoke_request(version: Version, given: Given<'_>) -> operations::RevokeRequest {
-    operations::RevokeRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        revocation_reason: given("revocation_reason").then(|| {
-            fit(
-                version,
-                Tag::RevocationReason,
-                [
-                    || revocation_reason_full().try_into().unwrap(),
-                    || revocation_reason_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
-        compromise_occurrence_date: given("compromise_occurrence_date").then(|| 5000000003),
+    let mut made = kmipkit::protocol::operations::RevokeRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        revocation_reason? fitted!(version, RevocationReason, revocation_reason_full, revocation_reason_minimal),
+        compromise_occurrence_date? 5000000003,
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn revoke_response(version: Version, given: Given<'_>) -> operations::RevokeResponse {
-    operations::RevokeResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::RevokeResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn rng_retrieve_request(version: Version, given: Given<'_>) -> operations::RngRetrieveRequest {
-    operations::RngRetrieveRequest { data_length: 1 }
+    let mut made = {
+        let data_length: i32 = 1;
+        kmipkit::protocol::operations::RngRetrieveRequest::new(data_length)
+    };
+    fields_given! {
+        made given
+    }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn rng_retrieve_response(version: Version, given: Given<'_>) -> operations::RngRetrieveResponse {
-    operations::RngRetrieveResponse {
-        data: Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24]),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let data: kmipkit::Secret<Vec<u8>> = Secret::from(eight(17));
+        kmipkit::protocol::operations::RngRetrieveResponse::new(data)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn rng_seed_request(version: Version, given: Given<'_>) -> operations::RngSeedRequest {
-    operations::RngSeedRequest {
-        data: Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24]),
+    let mut made = {
+        let data: kmipkit::Secret<Vec<u8>> = Secret::from(eight(17));
+        kmipkit::protocol::operations::RngSeedRequest::new(data)
+    };
+    fields_given! {
+        made given
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn rng_seed_response(version: Version, given: Given<'_>) -> operations::RngSeedResponse {
-    operations::RngSeedResponse {
-        data_length: 1,
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let data_length: i32 = 1;
+        kmipkit::protocol::operations::RngSeedResponse::new(data_length)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn set_attribute_request(version: Version, given: Given<'_>) -> operations::SetAttributeRequest {
-    operations::SetAttributeRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        new_attribute: Attribute::CryptographicLength(2),
+    let mut made = {
+        let new_attribute: kmipkit::protocol::attributes::Attribute =
+            Attribute::CryptographicLength(2);
+        kmipkit::protocol::operations::SetAttributeRequest::new(new_attribute)
+    };
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn set_attribute_response(version: Version, given: Given<'_>) -> operations::SetAttributeResponse {
-    operations::SetAttributeResponse {
-        unique_identifier: Identifier::from("a-key"),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let unique_identifier: kmipkit::protocol::Identifier = Identifier::from("a-key");
+        kmipkit::protocol::operations::SetAttributeResponse::new(unique_identifier)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn set_constraints_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::SetConstraintsRequest {
-    operations::SetConstraintsRequest {
-        constraints: given("constraints").then(|| {
-            fit(
-                version,
-                Tag::Constraints,
-                [
-                    || constraints_full().try_into().unwrap(),
-                    || constraints_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
+    let mut made = kmipkit::protocol::operations::SetConstraintsRequest::default();
+    fields_given! {
+        made given
+        constraints? fitted!(version, Constraints, constraints_full, constraints_minimal),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn set_constraints_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::SetConstraintsResponse {
-    operations::SetConstraintsResponse {
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::SetConstraintsResponse::default();
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn set_defaults_request(version: Version, given: Given<'_>) -> operations::SetDefaultsRequest {
-    operations::SetDefaultsRequest {
-        defaults_information: given("defaults_information").then(|| {
-            fit(
-                version,
-                Tag::DefaultsInformation,
-                [
-                    || defaults_information_full().try_into().unwrap(),
-                    || defaults_information_minimal().try_into().unwrap(),
-                ],
-            )
-        }),
+    let mut made = kmipkit::protocol::operations::SetDefaultsRequest::default();
+    fields_given! {
+        made given
+        defaults_information? fitted!(version, DefaultsInformation, defaults_information_full, defaults_information_minimal),
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn set_defaults_response(version: Version, given: Given<'_>) -> operations::SetDefaultsResponse {
-    operations::SetDefaultsResponse {
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::SetDefaultsResponse::default();
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn set_endpoint_role_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::SetEndpointRoleRequest {
-    operations::SetEndpointRoleRequest {
-        endpoint_role: Enumerated::from_value(2),
+    let mut made = {
+        let endpoint_role: kmipkit::protocol::Enumerated<kmipkit::spec::EndpointRole> =
+            Enumerated::from_value(2);
+        kmipkit::protocol::operations::SetEndpointRoleRequest::new(endpoint_role)
+    };
+    fields_given! {
+        made given
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn set_endpoint_role_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::SetEndpointRoleResponse {
-    operations::SetEndpointRoleResponse {
-        endpoint_role: Enumerated::from_value(2),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let endpoint_role: kmipkit::protocol::Enumerated<kmipkit::spec::EndpointRole> =
+            Enumerated::from_value(2);
+        kmipkit::protocol::operations::SetEndpointRoleResponse::new(endpoint_role)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn sign_request(version: Version, given: Given<'_>) -> operations::SignRequest {
-    operations::SignRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        cryptographic_parameters: given("cryptographic_parameters").then(|| {
-            fit(
-                version,
-                Tag::CryptographicParameters,
-                [
-                    || cryptographic_parameters_full().try_into().unwrap(),
-                    crate::operation_samples::cryptographic_parameters_of_2,
-                ],
-            )
-        }),
-        data: given("data")
-            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
-        digested_data: given("digested_data").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        correlation_value: given("correlation_value").then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
-        init_indicator: given("init_indicator").then(|| true),
-        final_indicator: given("final_indicator").then(|| false),
+    let mut made = kmipkit::protocol::operations::SignRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        cryptographic_parameters? fitted!(version, CryptographicParameters, cryptographic_parameters_full, crate::operation_samples::cryptographic_parameters_of_2),
+        data? Data::Bytes(Secret::from(eight(49))),
+        digested_data? eight(65),
+        correlation_value? eight(81),
+        init_indicator? true,
+        final_indicator? false,
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn sign_response(version: Version, given: Given<'_>) -> operations::SignResponse {
-    operations::SignResponse {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        signature_data: given("signature_data").then(|| vec![33, 34, 35, 36, 37, 38, 39, 40]),
-        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::SignResponse::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        signature_data? eight(33),
+        correlation_value? eight(49),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn signature_verify_request(
     version: Version,
     given: Given<'_>,
 ) -> operations::SignatureVerifyRequest {
-    operations::SignatureVerifyRequest {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        cryptographic_parameters: given("cryptographic_parameters").then(|| {
-            fit(
-                version,
-                Tag::CryptographicParameters,
-                [
-                    || cryptographic_parameters_full().try_into().unwrap(),
-                    crate::operation_samples::cryptographic_parameters_of_2,
-                ],
-            )
-        }),
-        data: given("data")
-            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
-        digested_data: given("digested_data").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        signature_data: given("signature_data").then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
-        correlation_value: given("correlation_value")
-            .then(|| vec![97, 98, 99, 100, 101, 102, 103, 104]),
-        init_indicator: given("init_indicator").then(|| false),
-        final_indicator: given("final_indicator").then(|| true),
+    let mut made = kmipkit::protocol::operations::SignatureVerifyRequest::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        cryptographic_parameters? fitted!(version, CryptographicParameters, cryptographic_parameters_full, crate::operation_samples::cryptographic_parameters_of_2),
+        data? Data::Bytes(Secret::from(eight(49))),
+        digested_data? eight(65),
+        signature_data? eight(81),
+        correlation_value? eight(97),
+        init_indicator? false,
+        final_indicator? true,
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn signature_verify_response(
     version: Version,
     given: Given<'_>,
 ) -> operations::SignatureVerifyResponse {
-    operations::SignatureVerifyResponse {
-        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
-        validity_indicator: given("validity_indicator").then(|| Enumerated::from_value(3)),
-        data: given("data").then(|| Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56])),
-        correlation_value: given("correlation_value").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = kmipkit::protocol::operations::SignatureVerifyResponse::default();
+    fields_given! {
+        made given
+        unique_identifier? Identifier::from("a-key"),
+        validity_indicator? Enumerated::from_value(3),
+        data? Secret::from(eight(49)),
+        correlation_value? eight(65),
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn validate_request(version: Version, given: Given<'_>) -> operations::ValidateRequest {
-    operations::ValidateRequest {
-        certificates: if given("certificates") {
-            vec![
-                fit(
-                    version,
-                    Tag::Certificate,
-                    [
-                        || certificate_full().try_into().unwrap(),
-                        || certificate_minimal().try_into().unwrap(),
-                    ],
-                ),
-                fit(
-                    version,
-                    Tag::Certificate,
-                    [
-                        || certificate_full().try_into().unwrap(),
-                        || certificate_minimal().try_into().unwrap(),
-                    ],
-                ),
-            ]
-        } else {
-            Default::default()
-        },
-        unique_identifiers: if given("unique_identifiers") {
-            vec![
-                Identifier::from("unique-identifiers-2"),
-                Identifier::from("unique-identifiers-3"),
-            ]
-        } else {
-            Default::default()
-        },
-        validity_date: given("validity_date").then(|| 5000000003),
+    let mut made = kmipkit::protocol::operations::ValidateRequest::default();
+    fields_given! {
+        made given
+        certificates* vec![fitted!(version, Certificate, certificate_full, certificate_minimal), fitted!(version, Certificate, certificate_full, certificate_minimal)],
+        unique_identifiers* vec![Identifier::from("unique-identifiers-2"), Identifier::from("unique-identifiers-3")],
+        validity_date? 5000000003,
     }
+    made
 }
 
-#[allow(unused_variables)]
+#[allow(unused_variables, unused_mut)]
 fn validate_response(version: Version, given: Given<'_>) -> operations::ValidateResponse {
-    operations::ValidateResponse {
-        validity_indicator: Enumerated::from_value(2),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: vec![vendor_field()],
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
+    let mut made = {
+        let validity_indicator: kmipkit::protocol::Enumerated<kmipkit::spec::ValidityIndicator> =
+            Enumerated::from_value(2);
+        kmipkit::protocol::operations::ValidateResponse::new(validity_indicator)
+    };
+    fields_given! {
+        made given
     }
+    made.extensions = vec![vendor_field()];
+    made
 }
 
 /// A request and a response of every operation, with every field that each version has.

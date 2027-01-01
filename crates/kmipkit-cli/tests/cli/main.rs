@@ -1225,10 +1225,10 @@ fn a_key_that_is_due_has_one_line() {
     let name = "one\ndue: other (fake-9), recipe dek";
     let recipe = ["--policy", &policy, "--recipe", "dek", "--name", name];
     let made = lab.ok(&[&["key", "create", "--activate", "--json"], &recipe[..]].concat());
-    let long_ago = kmipkit::protocol::operations::SetAttributeRequest {
-        unique_identifier: Some(made["id"].as_str().unwrap().into()),
-        new_attribute: Attribute::InitialDate(978_307_200),
-    };
+    let long_ago = kmipkit::protocol::operations::SetAttributeRequest::new(Attribute::InitialDate(
+        978_307_200,
+    ))
+    .with(|request| request.unique_identifier = Some(made["id"].as_str().unwrap().into()));
     lab.client().send(&long_ago).unwrap();
     let said = "due: one\\ndue: other (fake-9), recipe dek (fake-1), recipe dek\n";
     let asked = lab.run(&["policy", "rotate", &policy]);
@@ -1909,10 +1909,7 @@ fn what_a_server_lists_by_references_is_asked_for_so() {
     use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
     let lab = Lab::with("references", servers::serve_references);
     let policy = "format: 1\n";
-    let object = ManagedObject::OpaqueObject(OpaqueObject {
-        opaque_data_type: 0x8000_0001,
-        opaque_data_value: policy.as_bytes().into(),
-    });
+    let object = ManagedObject::OpaqueObject(OpaqueObject::new(0x8000_0001_u32, policy.as_bytes()));
     lab.client().register(object).name("token").send().unwrap();
     let print = if cfg!(windows) {
         "echo %DB_PASSWORD%"
@@ -1954,10 +1951,7 @@ fn a_program_runs_with_the_secrets_its_environment_names() {
     let id = register("db", password("hunter2 é ".as_bytes()));
     register(
         "opaque",
-        ManagedObject::OpaqueObject(OpaqueObject {
-            opaque_data_type: 0x8000_0001,
-            opaque_data_value: b"token".to_vec().into(),
-        }),
+        ManagedObject::OpaqueObject(OpaqueObject::new(0x8000_0001_u32, b"token".to_vec())),
     );
     register("binary", password(b"hunter\xff"));
     register("zero", password(b"hunter\0"));

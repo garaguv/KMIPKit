@@ -63,7 +63,7 @@ public final class TelemetryExample {
             Span task = sdk.getTracer("example").spanBuilder("task").startSpan();
             try (AsyncPool pool = AsyncPool.open(Common.options().trace(telemetry), 2);
                     Scope _ = task.makeCurrent()) {
-                pool.query(new QueryRequest()).join();
+                pool.send(new QueryRequest()).join();
             }
             task.end();
             for (SpanData span : spans.getFinishedSpanItems()) {

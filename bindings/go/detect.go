@@ -12,6 +12,8 @@ import "C"
 // profile (Options.Profile). Every text is "" when the server did not
 // give it.
 type DetectedProfile struct {
+	_ struct{}
+
 	// VendorIdentification is the Vendor Identification the server gave,
 	// without spaces around it.
 	VendorIdentification string

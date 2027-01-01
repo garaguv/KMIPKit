@@ -1486,24 +1486,19 @@ mod tests {
             },
             version: Version::V2_1,
         };
-        let put = PutRequest {
-            unique_identifier: "key-1".into(),
-            put_function: PutFunction::New.into(),
-            replaced_unique_identifier: None,
-            object: ManagedObject::OpaqueObject(OpaqueObject {
-                opaque_data_type: 0x8000_0001,
-                opaque_data_value: kmipkit::Secret::new(vec![1]),
-            }),
-            attributes: None,
-        };
+        let put = PutRequest::new(
+            "key-1",
+            PutFunction::New,
+            ManagedObject::OpaqueObject(OpaqueObject::new(
+                0x8000_0001_u32,
+                kmipkit::Secret::new(vec![1]),
+            )),
+        );
         let mut reason = |critical: bool| {
             let mut item =
                 RequestBatchItem::new(Operation::Put, put.encode(Version::V2_1).unwrap());
-            item.message_extensions.push(MessageExtension {
-                vendor_identification: "example".into(),
-                criticality_indicator: critical,
-                vendor_extension: Vec::new(),
-            });
+            item.message_extensions
+                .push(MessageExtension::new("example", critical));
             let request = RequestMessage::new(Version::V2_1, vec![item]);
             let request = ttlv::encode(&request.encode().unwrap()).unwrap();
             let reply = s2c::respond(&mut foreign, &request, 0);
@@ -1568,16 +1563,14 @@ mod tests {
                 },
                 version: Version::V2_1,
             };
-            let answered = foreign.on_put(PutRequest {
-                unique_identifier: "key-1".into(),
-                put_function: PutFunction::New.into(),
-                replaced_unique_identifier: None,
-                object: ManagedObject::OpaqueObject(OpaqueObject {
-                    opaque_data_type: 0x8000_0001,
-                    opaque_data_value: kmipkit::Secret::new(vec![1]),
-                }),
-                attributes: None,
-            });
+            let answered = foreign.on_put(PutRequest::new(
+                "key-1",
+                PutFunction::New,
+                ManagedObject::OpaqueObject(OpaqueObject::new(
+                    0x8000_0001_u32,
+                    kmipkit::Secret::new(vec![1]),
+                )),
+            ));
             assert_eq!(answered.err().map(|refusal| refusal.reason), reason);
         }
     }
@@ -1622,11 +1615,7 @@ mod tests {
                 },
                 version: Version::V2_1,
             };
-            let extension = MessageExtension {
-                vendor_identification: "example".into(),
-                criticality_indicator: false,
-                vendor_extension: Vec::new(),
-            };
+            let extension = MessageExtension::new("example", false);
             let answered =
                 foreign.on_message_extensions(Operation::Put.into(), &[extension], Version::V2_1);
             assert_eq!(answered.err().map(|refusal| refusal.reason), reason);
@@ -1649,11 +1638,7 @@ mod tests {
                 },
                 version: Version::V2_1,
             };
-            let critical = [MessageExtension {
-                vendor_identification: "example".into(),
-                criticality_indicator: true,
-                vendor_extension: Vec::new(),
-            }];
+            let critical = [MessageExtension::new("example", true)];
             let answered =
                 foreign.on_message_extensions(Operation::Put.into(), &critical, Version::V2_1);
             let words = s2c::default_message_extensions(&critical).unwrap_err();
@@ -1706,11 +1691,7 @@ mod tests {
             },
             version: Version::V2_1,
         };
-        let asked = MessageExtension {
-            vendor_identification: "a".into(),
-            criticality_indicator: false,
-            vendor_extension: Vec::new(),
-        };
+        let asked = MessageExtension::new("a", false);
         let refusal = foreign
             .on_message_extensions(Operation::Put.into(), &[asked], Version::V2_1)
             .unwrap_err();

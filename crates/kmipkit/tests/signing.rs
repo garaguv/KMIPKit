@@ -32,16 +32,15 @@ fn connected() -> (Client, Shared) {
 /// An Active pair: its private and its public key.
 fn pair(client: &mut Client, attributes: Vec<Attribute>) -> (String, String) {
     let pair = client
-        .send(&CreateKeyPairRequest {
-            common_attributes: Some(attributes),
-            private_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+        .send(&CreateKeyPairRequest::default().with(|made| {
+            made.common_attributes = Some(attributes);
+            made.private_key_attributes = Some(vec![Attribute::CryptographicUsageMask(
                 CryptographicUsageMask::SIGN | CryptographicUsageMask::DECRYPT,
-            )]),
-            public_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+            )]);
+            made.public_key_attributes = Some(vec![Attribute::CryptographicUsageMask(
                 CryptographicUsageMask::VERIFY,
-            )]),
-            ..Default::default()
-        })
+            )]);
+        }))
         .unwrap();
     let private = pair.private_key_unique_identifier.to_string();
     client.activate(private.as_str()).send().unwrap();

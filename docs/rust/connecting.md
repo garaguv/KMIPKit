@@ -480,10 +480,7 @@ use kmipkit::protocol::credential::Credential;
 
 let mut client = Client::builder("kms.example.com")
     .tls(tls)
-    .credential(Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("the password".into()),
-    })
+    .credential(Credential::username_and_password("ana", Some("the password".into())))
     .connect()?;
 ```
 

@@ -24,6 +24,8 @@ const MigratingSuffix = "-migrating"
 // Encrypted is data a key encrypted, and all that Decrypt needs: what a
 // program keeps, whole.
 type Encrypted struct {
+	_ struct{}
+
 	// UniqueIdentifier is the key's, and not its name, which will lead to
 	// another.
 	UniqueIdentifier string
@@ -96,6 +98,8 @@ func EncryptedOf(answer *kmipkit.EncryptResponse) (Encrypted, error) {
 // SignWith is one of the two keys of a SignDual: the one in use named Name,
 // of a Recipe that makes a pair.
 type SignWith struct {
+	_ struct{}
+
 	Recipe, Name string
 	// CryptographicParameters are those to sign with; nil for the key's own.
 	CryptographicParameters *kmipkit.Item
@@ -103,6 +107,8 @@ type SignWith struct {
 
 // KeySignature is a Signature, and what verifies it.
 type KeySignature struct {
+	_ struct{}
+
 	// PublicKey is the identifier of the public key of the one that signed.
 	PublicKey string
 	Signature []byte
@@ -150,6 +156,8 @@ func (s SignatureState) String() string {
 // SignatureCheck is what VerifyDual found of one signature: its State and,
 // if it is denied or unknown, Why; print it with %q.
 type SignatureCheck struct {
+	_ struct{}
+
 	State SignatureState
 	Why   string
 }
@@ -170,6 +178,8 @@ func checkOf(number uint32, why string) SignatureCheck {
 
 // Unfinished is the keys of a migration that Migrate does not go on with.
 type Unfinished struct {
+	_ struct{}
+
 	// Named is the Active key with the name; the zero ID if none has it.
 	Named kmipkit.ID
 	// Replaced have the data, and are not to be destroyed; empty if they are
@@ -229,6 +239,8 @@ func leftOf(left *C.kmip_left) kmipkit.Left {
 // OldKey is an old key, and how the data under it was encrypted: what the
 // program knows of it, and not what the data says. From 1.6.0 on.
 type OldKey struct {
+	_ struct{}
+
 	// UniqueIdentifier is the identifier of the key.
 	UniqueIdentifier string
 	// CryptographicParameters are those the data has to say, all of them; nil
@@ -241,6 +253,8 @@ type OldKey struct {
 
 // ReencryptOptions are the options of Reencrypt.
 type ReencryptOptions struct {
+	_ struct{}
+
 	// ThroughTheClient lets the plaintext come to this program and go back,
 	// if the server cannot do without it.
 	ThroughTheClient bool
@@ -258,6 +272,8 @@ type ReencryptOptions struct {
 // VerifyOptions are the options of VerifyDual. What each accepts is less
 // than two good signatures of two sound keys.
 type VerifyOptions struct {
+	_ struct{}
+
 	// OneIsEnough is for a verifier that does not know one of the
 	// algorithms; who can forge either can forge the whole.
 	OneIsEnough bool
@@ -297,6 +313,8 @@ func (g *Guard) Migrate(ctx context.Context, client *kmipkit.Client, recipe, nam
 
 // MigrateOptions are the options of MigrateWith. From 2.0.0 on.
 type MigrateOptions struct {
+	_ struct{}
+
 	// WithoutTrial: the new pair is not tried before it gets the name, for a
 	// program that may not sign.
 	WithoutTrial bool
@@ -318,6 +336,8 @@ func (g *Guard) migrateWith(ctx context.Context, client sender, recipe, name str
 // PlannedKey is a key of a MigrationPlan. What is nil, the server or the recipe
 // did not say. From 2.0.0 on.
 type PlannedKey struct {
+	_ struct{}
+
 	// UniqueIdentifier is the key; without a Text if it is still to be made.
 	UniqueIdentifier kmipkit.ID                      `json:"unique_identifier"`
 	Algorithm        *kmipkit.CryptographicAlgorithm `json:"algorithm"`
@@ -343,6 +363,8 @@ func (k *PlannedKey) UnmarshalJSON(text []byte) error {
 // It is advice: Migrate looks at everything again. String says it all, for a
 // person. From 2.0.0 on.
 type MigrationPlan struct {
+	_ struct{}
+
 	// Recipe is that of the new key, and Name the one that moves.
 	Recipe string `json:"recipe"`
 	Name   string `json:"name"`

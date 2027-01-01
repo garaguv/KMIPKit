@@ -11,6 +11,7 @@ use crate::protocol::layout::{Attributes, Repeated, Required, Target, Typed};
 
 payload! {
     /// The request payload of *Get Attributes*.
+    #[derive(Default)]
     pub struct GetAttributesRequest in RequestPayload {
         /// *Unique Identifier* of the object whose attributes are wanted. `None`, only in KMIP
         /// 2.x, means the ID Placeholder.

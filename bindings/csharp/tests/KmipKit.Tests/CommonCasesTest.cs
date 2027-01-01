@@ -464,7 +464,7 @@ public sealed class CommonCasesTest
         RevocationReason reason = new RevocationReason().WithCode(RevocationReasonCode.Superseded).WithMessage("old");
         using (client)
         {
-            Assert.ThrowsAny<KmipException>(() => client.Get(get));
+            Assert.ThrowsAny<KmipException>(() => client.Send(get));
             Assert.ThrowsAny<KmipException>(() => client.Revoke("a-key", reason).Send());
             Assert.ThrowsAny<KmipException>(() => client.Retire("a-key", reason).WithState(State.Active).Send());
             Name name = new Name().WithValue("b-key").WithNameType(NameType.UninterpretedTextString);
@@ -472,9 +472,9 @@ public sealed class CommonCasesTest
             Assert.ThrowsAny<KmipException>(() => client.CreateAesKey(128, KeyPurpose.Encrypt).WithAttribute(name).Send());
             Certificate certificate = new Certificate()
                 .WithCertificateType(CertificateType.X509).WithCertificateValue([1, 2]);
-            Assert.ThrowsAny<KmipException>(() => client.Validate(new ValidateRequest().WithCertificates([certificate])));
+            Assert.ThrowsAny<KmipException>(() => client.Send(new ValidateRequest().WithCertificates([certificate])));
             client.AddCredential(new CredentialUsernameAndPassword().WithUsername("user").WithPassword("pass"));
-            Assert.ThrowsAny<KmipException>(() => client.Get(get));
+            Assert.ThrowsAny<KmipException>(() => client.Send(get));
         }
         string[] expected = Rows("structure_where_an_item_is_asked").Select(row => row[1]).ToArray();
         Assert.Equal(expected.Length, sent.Count);
@@ -504,7 +504,7 @@ public sealed class CommonCasesTest
                     .WithAttributeReference(Structures.AttributeReference(Tag.ActivationDate))
                     .WithAdjustmentType(AdjustmentType.Increment)
                     .WithAdjustmentValue(Item.Decode(Encoding.Ttlv, Unhex(amount)));
-                Assert.ThrowsAny<KmipException>(() => client.AdjustAttribute(adjust));
+                Assert.ThrowsAny<KmipException>(() => client.Send(adjust));
             }
         }
         Assert.Equal(expected.Length, sent.Count);
@@ -757,7 +757,7 @@ public sealed class CommonCasesTest
         Item certificate = Structures.Certificate(CertificateType.X509, "der"u8.ToArray());
         using (client)
         {
-            Fails(ErrorKind.Server, () => client.ReProvision(new ReProvisionRequest { Certificate = certificate }));
+            Fails(ErrorKind.Server, () => client.Send(new ReProvisionRequest { Certificate = certificate }));
         }
         Assert.Equal(Operation.ReProvision, sent[0].Find(Tag.Operation)!.EnumerationValue);
         Assert.Equal(certificate, sent[0].Find(Tag.Certificate));
@@ -1184,7 +1184,7 @@ public sealed class CommonCasesTest
         using (client)
         {
             client.SetTrace(_ => throw new InvalidOperationException("the trace fails"));
-            client.DiscoverVersions(new DiscoverVersionsRequest());
+            client.Send(new DiscoverVersionsRequest());
         }
         Assert.Single(sent);
     }
@@ -1196,7 +1196,7 @@ public sealed class CommonCasesTest
         using (client)
         {
             KmipException failed =
-                Fails(ErrorKind.Connection, () => client.DiscoverVersions(new DiscoverVersionsRequest()));
+                Fails(ErrorKind.Connection, () => client.Send(new DiscoverVersionsRequest()));
             Assert.Contains("the tunnel is gone", failed.ToString());
         }
     }
@@ -1218,7 +1218,7 @@ public sealed class CommonCasesTest
                 (Client client, _) = Connected(Gone);
                 using (client)
                 {
-                    KmipException failed = Fails(kind, () => client.DiscoverVersions(new DiscoverVersionsRequest()));
+                    KmipException failed = Fails(kind, () => client.Send(new DiscoverVersionsRequest()));
                     Assert.Contains(Said, failed.Message + failed.Detail);
                 }
                 await using AsyncPool pool = AsyncPool.Over(new InMemory(Gone), KmipVersion.V2_1);

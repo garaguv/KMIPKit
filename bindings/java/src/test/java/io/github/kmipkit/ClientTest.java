@@ -53,7 +53,7 @@ class ClientTest {
                 .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK,
                     CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
                 .addName(name));
-        CreateResponse response = client.create(request);
+        CreateResponse response = client.send(request);
         assertEquals(ObjectType.SYMMETRIC_KEY, response.objectType());
         assertEquals(IdKind.TEXT, response.uniqueIdentifier().kind());
         // The response as it arrived, in the encoding of the connection.
@@ -63,7 +63,7 @@ class ClientTest {
     }
 
     static void destroy(Client client, String id) {
-        assertEquals(id, client.destroy(new DestroyRequest().uniqueIdentifier(id)).uniqueIdentifier().text());
+        assertEquals(id, client.send(new DestroyRequest().uniqueIdentifier(id)).uniqueIdentifier().text());
     }
 
     @Test
@@ -75,7 +75,7 @@ class ClientTest {
             String id = createKey(client, "java-test-key");
 
             GetRequest get = new GetRequest().uniqueIdentifier(id);
-            GetResponse got = client.get(get);
+            GetResponse got = client.send(get);
             assertEquals(ObjectType.SYMMETRIC_KEY, got.objectType());
             assertEquals(id, got.uniqueIdentifier().text());
             assertEquals(Tag.SYMMETRIC_KEY, got.object().tag());
@@ -87,7 +87,7 @@ class ClientTest {
 
             // What the server refuses comes back with its reason.
             GetRequest missing = new GetRequest().uniqueIdentifier("no-such-object");
-            KmipException refused = assertThrows(KmipException.class, () -> client.get(missing));
+            KmipException refused = assertThrows(KmipException.class, () -> client.send(missing));
             assertEquals(ErrorKind.SERVER, refused.kind());
             assertEquals(ResultStatus.OPERATION_FAILED, refused.resultStatus());
             assertTrue(refused.resultReason() == ResultReason.ITEM_NOT_FOUND
@@ -173,14 +173,14 @@ class ClientTest {
                 assertEquals(ItemType.TEXT_STRING, shortId.type());
             }
             // A typed answer does set it apart.
-            List<Item> unread = client.getAttributes(attributesOf).unreadAttributes();
+            List<Item> unread = client.send(attributesOf).unreadAttributes();
             assertEquals(1, unread.size());
             assertEquals(Tag.SHORT_UNIQUE_IDENTIFIER, unread.get(0).tag());
             client.setSettings(new Settings().unreadableAttributes(UnreadableAttributes.FAIL));
 
             // An operation the server does not have.
             KmipException unsupported = assertThrows(KmipException.class,
-                () -> client.check(new CheckRequest().uniqueIdentifier(id)));
+                () -> client.send(new CheckRequest().uniqueIdentifier(id)));
             assertEquals(ResultReason.OPERATION_NOT_SUPPORTED, unsupported.resultReason());
             assertNotNull(unsupported.hint());
 
@@ -224,7 +224,7 @@ class ClientTest {
             assertEquals(KmipVersion.V3_0, client.version());
             String id = createKey(client, "java-3-0-key");
             GetRequest get = new GetRequest().uniqueIdentifier(id);
-            GetResponse got = client.get(get);
+            GetResponse got = client.send(get);
             assertEquals(Id.of(id), got.uniqueIdentifier());
             assertNull(got.rawTtlv());
             assertNotNull(got.rawJson());
@@ -337,7 +337,7 @@ class ClientTest {
         ToIntFunction<ClientOptions> resumed = options -> {
             try (Client client = Client.connect(options.port(port))) {
                 for (int sent = 0; sent < 3; sent++) {
-                    client.discoverVersions(new DiscoverVersionsRequest());
+                    client.send(new DiscoverVersionsRequest());
                 }
             }
             return Integer.parseInt(server.ask("resumed " + port).split(" ")[2]);
@@ -456,7 +456,7 @@ class ClientTest {
             }), 1);
             Client client = pool.acquire();
             CompletableFuture<DiscoverVersionsResponse> sending =
-                CompletableFuture.supplyAsync(() -> client.discoverVersions(new DiscoverVersionsRequest()));
+                CompletableFuture.supplyAsync(() -> client.send(new DiscoverVersionsRequest()));
             assertTrue(asked.await(30, TimeUnit.SECONDS));
             CompletableFuture<Void> closed = CompletableFuture.completedFuture(null);
             if (waits) {
@@ -475,7 +475,7 @@ class ClientTest {
             goesOn.countDown();
             assertFalse(sending.get(30, TimeUnit.SECONDS).protocolVersions().isEmpty());
             closed.get(30, TimeUnit.SECONDS);
-            assertThrows(IllegalStateException.class, () -> client.discoverVersions(new DiscoverVersionsRequest()));
+            assertThrows(IllegalStateException.class, () -> client.send(new DiscoverVersionsRequest()));
             pool.close();
         }
     }
@@ -565,7 +565,7 @@ class ClientTest {
         Client client = Client.connect(server.options());
         client.close();
         client.close();
-        assertThrows(IllegalStateException.class, () -> client.get(new GetRequest().uniqueIdentifier("x")));
+        assertThrows(IllegalStateException.class, () -> client.send(new GetRequest().uniqueIdentifier("x")));
     }
 
     /** A path for HTTPS turns HTTPS on. */
@@ -575,7 +575,7 @@ class ClientTest {
         try (Client client = Client.connect(server.options().port(server.httpsPort).https(false).httpsPath("/kmip"))) {
             assertEquals(KmipVersion.V3_0, client.version());
             String id = createKey(client, "java-https-path-key");
-            assertNotNull(client.get(new GetRequest().uniqueIdentifier(id)).rawTtlv());
+            assertNotNull(client.send(new GetRequest().uniqueIdentifier(id)).rawTtlv());
             destroy(client, id);
         }
     }

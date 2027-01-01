@@ -119,10 +119,12 @@ fn not_valid(tag: Tag, reason: impl Into<String>) -> protocol::Error {
 /// What [`Client::encrypt_aes_gcm`] and [`Client::encrypt_chacha20_poly1305`]
 /// give: the encrypted data and all that decrypting it needs, but the additional
 /// data if there was any, and which of the two calls it was. None of it is a secret. To
-/// keep it, a program stores the four fields as it likes, and makes it again from them.
+/// keep it, a program stores the four fields as it likes, and makes it again from them
+/// with [`new`](EncryptedData::new).
 ///
 /// For files, for data of any size and for what another program has to open, there
 /// is [`Envelope`](crate::envelope::Envelope), which has a format of its own.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EncryptedData {
     /// The key it was encrypted with.
@@ -136,6 +138,21 @@ pub struct EncryptedData {
 }
 
 impl EncryptedData {
+    /// What was stored, to decrypt it: the key, the nonce, the data and the tag.
+    pub fn new(
+        key: impl Into<Identifier>,
+        iv: impl Into<Vec<u8>>,
+        data: impl Into<Vec<u8>>,
+        tag: impl Into<Vec<u8>>,
+    ) -> EncryptedData {
+        EncryptedData {
+            key: key.into(),
+            iv: iv.into(),
+            data: data.into(),
+            tag: tag.into(),
+        }
+    }
+
     /// Whether an answer to *Encrypt* has all that decrypting needs: a nonce of
     /// `iv` bytes, a tag of `tag` and as many bytes of data as were given.
     #[doc(hidden)] // for the C library
@@ -220,6 +237,7 @@ fn decrypted(encrypted: usize, answer: DecryptResponse) -> Result<Secret<Vec<u8>
 
 /// What [`Client::find_by_name`] found: nothing (`all` is empty), one object
 /// (`one`), or several, among which the program chooses.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Found {
     /// The object, only if exactly one has the name. `None` is not that there is

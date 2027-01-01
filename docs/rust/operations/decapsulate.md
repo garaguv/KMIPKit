@@ -63,10 +63,7 @@ let secret = client
     .send()?
     .unique_identifier;
 
-let parameters = DerivationParameters {
-    derivation_data: vec![Secret::new(b"file transfer v1".to_vec())],
-    ..DerivationParameters::default()
-};
+let parameters = DerivationParameters::default().with(|made| made.derivation_data = vec![Secret::new(b"file transfer v1".to_vec())]);
 let aes_key = client
     .derive_key(ObjectType::SymmetricKey, &secret, DerivationMethod::Hkdf, parameters)
     .cryptographic_algorithm(CryptographicAlgorithm::Aes)

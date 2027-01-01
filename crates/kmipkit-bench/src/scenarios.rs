@@ -149,13 +149,12 @@ fn text(error: kmipkit::Error) -> String {
 
 /// AES-GCM, with an IV the server makes.
 fn gcm() -> CryptographicParameters {
-    CryptographicParameters {
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-        block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        random_iv: Some(true),
-        tag_length: Some(16),
-        ..CryptographicParameters::default()
-    }
+    CryptographicParameters::default().with(|made| {
+        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+        made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+        made.random_iv = Some(true);
+        made.tag_length = Some(16);
+    })
 }
 
 /// The key every scenario reads and encrypts with: AES-256, Active. It has

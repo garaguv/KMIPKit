@@ -42,7 +42,7 @@ the link the server leaves.
 
 ```csharp
 static Id PrepareNext(Client client, Id key) =>
-    client.ReKey(new ReKeyRequest()
+    client.Send(new ReKeyRequest()
         .WithUniqueIdentifier(key)
         .WithOffset((uint)TimeSpan.FromDays(1).TotalSeconds))
         .UniqueIdentifier!;

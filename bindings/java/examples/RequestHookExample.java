@@ -92,7 +92,7 @@ public final class RequestHookExample {
         if (client.previewRequest(request).contains(GROUP)) {
             System.out.println("the request carries the group " + GROUP + ", which the program did not write");
         }
-        Id key = client.create(request).uniqueIdentifier();
+        Id key = client.send(request).uniqueIdentifier();
         System.out.println("created " + key);
         try {
             // 2. A key the rule refuses: nothing reaches the server.

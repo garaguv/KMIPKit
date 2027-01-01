@@ -23,7 +23,7 @@ Lists the requests that are not finished, or whose result nobody has asked
 for.
 
 ```csharp
-IReadOnlyList<Item> requests = client.QueryAsynchronousRequests(
+IReadOnlyList<Item> requests = client.Send(
     new QueryAsynchronousRequestsRequest()).AsynchronousRequests ?? [];
 foreach (Item request in requests)
 {
@@ -44,7 +44,7 @@ the others.
 ```csharp
 static List<byte[]> Creations(Client client, List<byte[]> ready)
 {
-    IReadOnlyList<Item> requests = client.QueryAsynchronousRequests(
+    IReadOnlyList<Item> requests = client.Send(
         new QueryAsynchronousRequestsRequest()
             .WithOperations(Item.Structure(Tag.Operations,
                 Item.Enumeration(Tag.Operation, Operation.Create))))
@@ -68,7 +68,7 @@ static List<byte[]> Creations(Client client, List<byte[]> ready)
 // Whether the server still knows a request whose correlation value was stored.
 static bool StillKnown(Client client, byte[] correlation)
 {
-    IReadOnlyList<Item>? requests = client.QueryAsynchronousRequests(
+    IReadOnlyList<Item>? requests = client.Send(
         new QueryAsynchronousRequestsRequest()
             .WithAsynchronousCorrelationValues(Item.Structure(Tag.AsynchronousCorrelationValues,
                 Item.Bytes(Tag.AsynchronousCorrelationValue, correlation))))

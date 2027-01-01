@@ -18,6 +18,8 @@ import (
 // CertificatePEM and KeyPEM, or PKCS12), and the authorities of the clients
 // (CAFile, CAFiles, CAPEM or several). The zero value of every other field is its default.
 type CentralOptions struct {
+	_ struct{}
+
 	// Folder is the folder of its policies and clients.yaml.
 	Folder string
 	// CertificateFile and KeyFile are its certificate and key, PEM files. If
@@ -314,6 +316,8 @@ func (s *CentralServer) Refresh() ([]string, error) {
 
 // PublishedPolicy is a policy a central server gives (CentralServer.Policies).
 type PublishedPolicy struct {
+	_ struct{}
+
 	// Name is the name of the policy.
 	Name string
 	// UniqueIdentifier is that of the version it gives: the Object of a
@@ -338,7 +342,7 @@ func (s *CentralServer) Policies() ([]PublishedPolicy, error) {
 	names, identifiers := listOf(named), listOf(versions)
 	policies := make([]PublishedPolicy, len(names))
 	for index, name := range names {
-		policies[index] = PublishedPolicy{name, identifiers[index]}
+		policies[index] = PublishedPolicy{Name: name, UniqueIdentifier: identifiers[index]}
 	}
 	return policies, nil
 }
@@ -363,6 +367,8 @@ func (s *CentralServer) Status() (string, error) {
 // CentralStatus is what a central server knows (CentralStatusOf). From 1.3.0
 // on.
 type CentralStatus struct {
+	_ struct{}
+
 	// Policies are those published, by name.
 	Policies []PolicyStatus `json:"policies"`
 	// Clients are the programs that listen or listened, and those refused.
@@ -398,6 +404,8 @@ func (s *CentralStatus) UnmarshalJSON(text []byte) error {
 
 // PolicyStatus is a policy that a central server publishes.
 type PolicyStatus struct {
+	_ struct{}
+
 	Name string
 	// Version is the Unique Identifier of the version published.
 	Version string
@@ -420,12 +428,15 @@ func (p *PolicyStatus) UnmarshalJSON(text []byte) error {
 	if err := json.Unmarshal(text, &read); err != nil {
 		return err
 	}
-	*p = PolicyStatus{read.Name, read.Version, read.Serial, read.State == "deprecated", time.Unix(read.Since, 0).UTC()}
+	*p = PolicyStatus{Name: read.Name, Version: read.Version, Serial: read.Serial,
+		Deprecated: read.State == "deprecated", Since: time.Unix(read.Since, 0).UTC()}
 	return nil
 }
 
 // ClientStatus is a program, as one of its connections shows it.
 type ClientStatus struct {
+	_ struct{}
+
 	// Number is that of the connection.
 	Number uint64
 	// Identity is the subject of its certificate, and CN its Common Name, or "".
@@ -455,12 +466,15 @@ func (c *ClientStatus) UnmarshalJSON(text []byte) error {
 	if err := json.Unmarshal(text, &read); err != nil {
 		return err
 	}
-	*c = ClientStatus{read.Number, read.Identity, read.CN, read.Line, read.Connected, time.Unix(read.Since, 0).UTC(), read.Policies}
+	*c = ClientStatus{Number: read.Number, Identity: read.Identity, CN: read.CN, Line: read.Line,
+		Connected: read.Connected, Since: time.Unix(read.Since, 0).UTC(), Policies: read.Policies}
 	return nil
 }
 
 // PolicyStanding is where a program stands with a policy.
 type PolicyStanding struct {
+	_ struct{}
+
 	// Policy is the name of the policy.
 	Policy string        `json:"policy"`
 	State  StandingState `json:"state"`
@@ -515,6 +529,8 @@ func CentralStatusOf(status string) (*CentralStatus, error) {
 // ClientReport is what a central server knows of a connection
 // (CentralServer.Clients).
 type ClientReport struct {
+	_ struct{}
+
 	// Number is its number, from 1, in the order they were accepted.
 	Number uint64 `json:"number"`
 	// Identity is the subject of the client's certificate
@@ -547,6 +563,8 @@ func (r *ClientReport) UnmarshalJSON(data []byte) error {
 // Delivery is the last version of a policy that a central server sent to a
 // program, and its answer.
 type Delivery struct {
+	_ struct{}
+
 	// Policy is the name of the policy.
 	Policy string `json:"policy"`
 	// Object is the Unique Identifier of the version sent, the version of

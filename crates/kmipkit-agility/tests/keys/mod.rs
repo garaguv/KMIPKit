@@ -138,10 +138,10 @@ pub fn names(client: &mut Client, id: &Identifier) -> Vec<String> {
 
 pub fn set(client: &mut Client, id: &Identifier, new_attribute: Attribute) {
     client
-        .send(&SetAttributeRequest {
-            unique_identifier: Some(id.clone()),
-            new_attribute,
-        })
+        .send(
+            &SetAttributeRequest::new(new_attribute)
+                .with(|made| made.unique_identifier = Some(id.clone())),
+        )
         .unwrap();
 }
 

@@ -85,17 +85,11 @@ fn an_authority_gives_back_the_key_it_was_given() {
         let mut context = BigNumContext::new().unwrap();
         let form = PointConversionForm::UNCOMPRESSED;
         let point = key.public_key().to_bytes(&group, form, &mut context);
-        let material = KeyMaterial::TransparentEcPublicKey {
-            recommended_curve: curve.into(),
-            q_string: point.unwrap(),
-        };
+        let material = KeyMaterial::transparent_ec_public_key(curve, point.unwrap());
         structures.push((material, key.public_key_to_der().unwrap()));
     }
     let key = Rsa::generate(2048).unwrap();
-    let material = KeyMaterial::TransparentRsaPublicKey {
-        modulus: key.n().to_vec(),
-        public_exponent: key.e().to_vec(),
-    };
+    let material = KeyMaterial::transparent_rsa_public_key(key.n().to_vec(), key.e().to_vec());
     structures.push((material, key.public_key_to_der().unwrap()));
     for (material, der) in structures {
         let mut block = KeyBlock::new(material.format().unwrap(), Vec::new());
@@ -155,12 +149,11 @@ fn a_wrong_cipher_is_an_answer() {
             .unwrap()
             .send();
         let key = key.unwrap().unique_identifier;
-        let parameters = CryptographicParameters {
-            block_cipher_mode: Some(mode.into()),
-            padding_method: (mode == cbc).then(|| PaddingMethod::Pkcs5.into()),
-            tag_length: tag,
-            ..Default::default()
-        };
+        let parameters = CryptographicParameters::default().with(|made| {
+            made.block_cipher_mode = Some(mode.into());
+            made.padding_method = (mode == cbc).then(|| PaddingMethod::Pkcs5.into());
+            made.tag_length = tag;
+        });
         let sent = client
             .encrypt(&key, b"some data".to_vec())
             .parameters(parameters.clone())
@@ -209,10 +202,8 @@ fn what_is_not_said_is_as_the_standard_says() {
         .send()
         .unwrap()
         .unique_identifier;
-    let cbc = CryptographicParameters {
-        block_cipher_mode: Some(BlockCipherMode::Cbc.into()),
-        ..Default::default()
-    };
+    let cbc = CryptographicParameters::default()
+        .with(|made| made.block_cipher_mode = Some(BlockCipherMode::Cbc.into()));
     let sent = client.encrypt(&key, vec![1; 16]).parameters(cbc);
     let sent = sent.iv(vec![7; 16]).send();
     assert!(matches!(sent, Err(Error::Server { .. })), "{sent:?}");
@@ -222,12 +213,13 @@ fn what_is_not_said_is_as_the_standard_says() {
         .unwrap()
         .send()
         .unwrap();
-    let pss = |mask: Option<HashingAlgorithm>| CryptographicParameters {
-        padding_method: Some(PaddingMethod::Pss.into()),
-        hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-        mask_generator_hashing_algorithm: mask.map(Into::into),
-        salt_length: Some(32),
-        ..Default::default()
+    let pss = |mask: Option<HashingAlgorithm>| {
+        CryptographicParameters::default().with(|made| {
+            made.padding_method = Some(PaddingMethod::Pss.into());
+            made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into());
+            made.mask_generator_hashing_algorithm = mask.map(Into::into);
+            made.salt_length = Some(32);
+        })
     };
     let signed = client.sign(&pair.private_key_unique_identifier, b"data".to_vec());
     let signature = signed.parameters(pss(None)).send().unwrap();

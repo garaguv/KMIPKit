@@ -84,17 +84,16 @@ pub(crate) fn text(members: &[Arc<Policy>], recipe: Option<&str>) -> Option<Stri
 /// The mark as an attribute.
 pub(crate) fn attribute(tag: PolicyTag, text: String) -> Option<Attribute> {
     match tag {
-        PolicyTag::ApplicationSpecificInformation => Some(
-            Attribute::ApplicationSpecificInformation(ApplicationSpecificInformation {
-                namespace: TAG_NAMESPACE.to_string(),
-                data: Some(text),
-            }),
-        ),
-        PolicyTag::VendorAttribute => Some(Attribute::Vendor(VendorAttribute {
-            vendor_identification: TAG_VENDOR.0.to_string(),
-            attribute_name: TAG_VENDOR.1.to_string(),
-            attribute_value: Some(Value::TextString(text)),
-        })),
+        PolicyTag::ApplicationSpecificInformation => {
+            Some(Attribute::ApplicationSpecificInformation(
+                ApplicationSpecificInformation::new(TAG_NAMESPACE.to_string())
+                    .with(|made| made.data = Some(text)),
+            ))
+        }
+        PolicyTag::VendorAttribute => Some(Attribute::Vendor(VendorAttribute::new(
+            (TAG_VENDOR.0.to_string(), TAG_VENDOR.1.to_string()),
+            Value::TextString(text),
+        ))),
         PolicyTag::Description => Some(Attribute::Description(text)),
         PolicyTag::Off => None,
     }

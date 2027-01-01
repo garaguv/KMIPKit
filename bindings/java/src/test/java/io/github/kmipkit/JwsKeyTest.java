@@ -37,7 +37,7 @@ class JwsKeyTest {
         if (length > 0) {
             common.addInteger(Tag.CRYPTOGRAPHIC_LENGTH, length);
         }
-        CreateKeyPairResponse pair = client.createKeyPair(new CreateKeyPairRequest().commonAttributes(common)
+        CreateKeyPairResponse pair = client.send(new CreateKeyPairRequest().commonAttributes(common)
             .privateKeyAttributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK,
                 CryptographicUsageMask.SIGN | CryptographicUsageMask.DECRYPT))
             .publicKeyAttributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.VERIFY)));
@@ -81,7 +81,7 @@ class JwsKeyTest {
 
     private static String register(Client client, Item object, int use) {
         int type = object.tag() == Tag.PUBLIC_KEY ? ObjectType.PUBLIC_KEY : ObjectType.PRIVATE_KEY;
-        String identifier = client.register(new RegisterRequest().objectType(type).object(object)
+        String identifier = client.send(new RegisterRequest().objectType(type).object(object)
             .attributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, use))).uniqueIdentifier().text();
         client.activate(identifier).send();
         return identifier;

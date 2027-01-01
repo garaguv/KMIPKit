@@ -153,10 +153,10 @@ impl Transport {
             }
         }
         if let Some(username) = option("username").filter(|_| !reach.no_credential) {
-            builder = builder.credential(Credential::UsernameAndPassword {
+            builder = builder.credential(Credential::username_and_password(
                 username,
-                password: option("password").map(|password| password.as_str().into()),
-            });
+                option("password").map(|password| password.as_str().into()),
+            ));
         }
         builder
     }
@@ -1058,10 +1058,7 @@ impl Session {
 pub fn destroy(client: &mut Client, made: &[Identifier]) -> Result<Vec<String>, Vec<String>> {
     let mut left = Vec::new();
     for (i, id) in made.iter().enumerate().rev() {
-        let reason = RevocationReason {
-            code: RevocationReasonCode::CessationOfOperation.into(),
-            message: None,
-        };
+        let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
         // Only an active object needs revoking; the result does not matter.
         let _ = client.revoke(id, reason).send();
         let mut destroyed = client.destroy(id).send();

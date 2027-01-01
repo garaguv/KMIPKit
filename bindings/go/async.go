@@ -347,6 +347,8 @@ func (p *AsyncPool) handle(pending *Pending) cgo.Handle {
 // Pending is a request given to an AsyncPool. When its answer arrives the
 // response is filled, Err is set, and the Pending is sent on Done.
 type Pending struct {
+	_ struct{}
+
 	// Request is the request, or nil for a batch.
 	Request Request
 	// Response is the response to fill.

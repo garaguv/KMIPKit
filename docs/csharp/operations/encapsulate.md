@@ -27,7 +27,7 @@ things: the identifier of the secret, which stays in the server, and the
 data to send.
 
 ```csharp
-EncapsulateResponse made = client.Encapsulate(new EncapsulateRequest()
+EncapsulateResponse made = client.Send(new EncapsulateRequest()
     .WithUniqueIdentifier(publicKey)
     .WithCryptographicParameters(new CryptographicParameters().WithKemAlgorithm(KemAlgorithm.Mlkem).ToItem()));
 
@@ -52,10 +52,10 @@ static bool Agree(Client ana, string publicKeyOfLuis, Client luis, string privat
         .AddMask(Tag.CryptographicUsageMask, CryptographicUsageMask.DeriveKey)
         .AddDateTime(Tag.ActivationDate, DateTimeOffset.UtcNow);
 
-    EncapsulateResponse made = ana.Encapsulate(new EncapsulateRequest()
+    EncapsulateResponse made = ana.Send(new EncapsulateRequest()
         .WithUniqueIdentifier(publicKeyOfLuis).WithCryptographicParameters(kem).WithAttributes(forDeriving));
     // made.Data travels from Ana to Luis.
-    Id received = luis.Decapsulate(new DecapsulateRequest()
+    Id received = luis.Send(new DecapsulateRequest()
         .WithUniqueIdentifier(privateKeyOfLuis).WithCryptographicParameters(kem)
         .WithData(made.Data!).WithAttributes(forDeriving)).UniqueIdentifier!;
 
@@ -65,7 +65,7 @@ static bool Agree(Client ana, string publicKeyOfLuis, Client luis, string privat
 
 static byte[] Confirmation(Client client, Id secret)
 {
-    Id macKey = client.DeriveKey(new DeriveKeyRequest()
+    Id macKey = client.Send(new DeriveKeyRequest()
         .WithObjectType(ObjectType.SymmetricKey)
         .WithUniqueIdentifiers([secret])
         .WithDerivationMethod(DerivationMethod.Hkdf)

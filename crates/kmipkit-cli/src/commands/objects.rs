@@ -479,12 +479,11 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
                 public_key.push(Attribute::Name(Name::new(format!("{own}{PUBLIC_SUFFIX}"))));
             }
             let some = |all: Vec<Attribute>| (!all.is_empty()).then_some(all);
-            let made = client.send(&CreateKeyPairRequest {
-                common_attributes: some(common),
-                private_key_attributes: some(private_key),
-                public_key_attributes: some(public_key),
-                ..Default::default()
-            })?;
+            let made = client.send(&CreateKeyPairRequest::default().with(|made| {
+                made.common_attributes = some(common);
+                made.private_key_attributes = some(private_key);
+                made.public_key_attributes = some(public_key);
+            }))?;
             (
                 vec![
                     made.private_key_unique_identifier,
@@ -781,28 +780,28 @@ fn derive(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
         }
     }
     let read = |flag| args.value(flag).map(items::bytes).transpose();
-    let parameters = DerivationParameters {
-        cryptographic_parameters: (hash.is_some() || mode.is_some()).then(|| {
-            CryptographicParameters {
-                block_cipher_mode: mode.map(Into::into),
-                hashing_algorithm: hash.map(Into::into),
-                ..Default::default()
-            }
-        }),
-        initialization_vector: iv,
-        derivation_data: read("data")?.into_iter().collect(),
-        salt: read("salt")?.map(|salt| salt.to_vec()),
-        iteration_count: iterations,
+    let parameters = {
+        let mut made = DerivationParameters::default();
+        made.cryptographic_parameters = (hash.is_some() || mode.is_some()).then(|| {
+            CryptographicParameters::default().with(|made| {
+                made.block_cipher_mode = mode.map(Into::into);
+                made.hashing_algorithm = hash.map(Into::into);
+            })
+        });
+        made.initialization_vector = iv;
+        made.derivation_data = read("data")?.into_iter().collect();
+        made.salt = read("salt")?.map(|salt| salt.to_vec());
+        made.iteration_count = iterations;
+        made
     };
     let from = args.operands.iter().map(|id| id.as_str().into()).collect();
     let id = client
-        .send(&DeriveKeyRequest {
-            object_type: kind.into(),
-            unique_identifiers: from,
-            derivation_method: method.into(),
-            derivation_parameters: parameters,
-            attributes,
-        })?
+        .send(
+            &DeriveKeyRequest::new(kind, method, parameters).with(|made| {
+                made.unique_identifiers = from;
+                made.attributes = attributes;
+            }),
+        )?
         .unique_identifier;
     let activated = activated(args, client, std::slice::from_ref(&id))?;
     Ok(made(

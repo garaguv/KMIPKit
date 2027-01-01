@@ -92,11 +92,10 @@ fn digests(s: &mut Session) {
                     let Some(value) = &digest.digest_value else {
                         continue;
                     };
-                    let request = GetRequest {
-                        unique_identifier: Some(id.clone()),
-                        key_format_type: digest.key_format_type,
-                        ..GetRequest::default()
-                    };
+                    let request = GetRequest::default().with(|made| {
+                        made.unique_identifier = Some(id.clone());
+                        made.key_format_type = digest.key_format_type;
+                    });
                     let (format, bytes) = key_material(&kit::send_raw(s, "Get", request)?)?;
                     let hash = digest.hashing_algorithm;
                     let Some(right) = hash.known().and_then(|hash| local::hashed(hash, &bytes))
@@ -195,10 +194,10 @@ fn expect_attribute(s: &mut Session, id: &Identifier, expected: &Attribute) -> C
         Err(Fail(Outcome::Library { step, error })) => {
             // The library cannot read the response: say whether the value
             // is there, for the report, and keep the failure.
-            let request = GetAttributesRequest {
-                unique_identifier: Some(id.clone()),
-                attribute_references: vec![reference(expected)],
-            };
+            let request = GetAttributesRequest::default().with(|made| {
+                made.unique_identifier = Some(id.clone());
+                made.attribute_references = vec![reference(expected)];
+            });
             if let Ok(answer) = kit::send_tolerant(s, "Get Attributes", &request) {
                 s.note(format!(
                     "read by hand, accepting the server's encoding, the value is {}",
@@ -270,18 +269,18 @@ fn set_by_the_client(s: &mut Session) {
         ("Activation Date", Attribute::ActivationDate(LATER), Always),
         (
             "Alternative Name",
-            Attribute::AlternativeName(AlternativeName {
-                value: "kmipkit-interop-alternative".into(),
-                name_type: AlternativeNameType::UninterpretedTextString.into(),
-            }),
+            Attribute::AlternativeName(AlternativeName::new(
+                "kmipkit-interop-alternative",
+                AlternativeNameType::UninterpretedTextString,
+            )),
             Always,
         ),
         (
             "Application Specific Information",
-            Attribute::ApplicationSpecificInformation(ApplicationSpecificInformation {
-                namespace: "kmipkit-interop".into(),
-                data: Some("application data".into()),
-            }),
+            Attribute::ApplicationSpecificInformation(
+                ApplicationSpecificInformation::new("kmipkit-interop")
+                    .with(|made| made.data = Some("application data".into())),
+            ),
             Always,
         ),
         (
@@ -296,11 +295,10 @@ fn set_by_the_client(s: &mut Session) {
         ),
         (
             "Cryptographic Parameters",
-            Attribute::CryptographicParameters(CryptographicParameters {
-                block_cipher_mode: Some(BlockCipherMode::Cbc.into()),
-                padding_method: Some(PaddingMethod::Pkcs5.into()),
-                ..CryptographicParameters::default()
-            }),
+            Attribute::CryptographicParameters(CryptographicParameters::default().with(|made| {
+                made.block_cipher_mode = Some(BlockCipherMode::Cbc.into());
+                made.padding_method = Some(PaddingMethod::Pkcs5.into());
+            })),
             Always,
         ),
         (
@@ -323,10 +321,10 @@ fn set_by_the_client(s: &mut Session) {
         ("Extractable", Attribute::Extractable(false), AtCreation),
         (
             "Link",
-            Attribute::Link(Link {
-                link_type: LinkType::ParentLink.into(),
-                linked_object: Identifier::from("kmipkit-interop-parent"),
-            }),
+            Attribute::Link(Link::new(
+                LinkType::ParentLink,
+                Identifier::from("kmipkit-interop-parent"),
+            )),
             Always,
         ),
         (
@@ -392,20 +390,15 @@ fn set_by_the_client(s: &mut Session) {
         ("Sensitive", Attribute::Sensitive(true), Always),
         (
             "Usage Limits",
-            Attribute::UsageLimits(UsageLimits {
-                total: 1000,
-                count: None,
-                unit: UsageLimitsUnit::Object.into(),
-            }),
+            Attribute::UsageLimits(UsageLimits::new(1000, UsageLimitsUnit::Object)),
             AtCreation,
         ),
         (
             "Vendor Attribute",
-            Attribute::Vendor(VendorAttribute {
-                vendor_identification: "kmipkit".into(),
-                attribute_name: "interop".into(),
-                attribute_value: Some(Value::TextString("a vendor value".into())),
-            }),
+            Attribute::Vendor(VendorAttribute::new(
+                ("kmipkit", "interop"),
+                Value::TextString("a vendor value".into()),
+            )),
             Always,
         ),
     ];
@@ -651,10 +644,10 @@ enum Fixture {
 
 /// Where the Key Value of [`Fixture::KeyWithoutValue`] is said to be.
 fn key_value_location() -> KeyValueLocation {
-    KeyValueLocation {
-        value: "kmipkit-interop-elsewhere".into(),
-        location_type: KeyValueLocationType::UninterpretedTextString.into(),
-    }
+    KeyValueLocation::new(
+        "kmipkit-interop-elsewhere",
+        KeyValueLocationType::UninterpretedTextString,
+    )
 }
 
 impl Fixture {
@@ -686,10 +679,8 @@ impl Fixture {
             Fixture::ActiveKey => kit::active_aes(s, 256, cipher_usage()),
             Fixture::CompromisedKey => {
                 let id = kit::active_aes(s, 256, cipher_usage())?;
-                let reason = RevocationReason {
-                    code: RevocationReasonCode::KeyCompromise.into(),
-                    message: Some("kmipkit interoperability test".into()),
-                };
+                let reason = RevocationReason::new(RevocationReasonCode::KeyCompromise)
+                    .with(|made| made.message = Some("kmipkit interoperability test".into()));
                 s.go("Revoke", |c| {
                     c.revoke(&id, reason).compromised_at(1_700_000_000)
                 })?;
@@ -720,10 +711,7 @@ impl Fixture {
                 let der = local::ok(local::certificate(local::rsa(), CERTIFICATE_NAME))?;
                 kit::register(
                     s,
-                    ManagedObject::Certificate(Certificate {
-                        certificate_type: CertificateType::X509.into(),
-                        certificate_value: der,
-                    }),
+                    ManagedObject::Certificate(Certificate::new(CertificateType::X509, der)),
                     Vec::new(),
                 )
             }
@@ -737,22 +725,21 @@ impl Fixture {
             }
             Fixture::OpaqueObject => kit::register(
                 s,
-                ManagedObject::OpaqueObject(OpaqueObject {
-                    opaque_data_type: OPAQUE_DATA_TYPE,
-                    opaque_data_value: kit::bytes(95, 64).into(),
-                }),
+                ManagedObject::OpaqueObject(OpaqueObject::new(
+                    OPAQUE_DATA_TYPE,
+                    kit::bytes(95, 64),
+                )),
                 Vec::new(),
             ),
             Fixture::KeyWithoutValue => kit::register(
                 s,
-                ManagedObject::SymmetricKey(KeyBlock {
-                    key_format_type: KeyFormatType::Raw.into(),
-                    key_compression_type: None,
-                    key_value: None,
-                    cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-                    cryptographic_length: Some(256),
-                    key_wrapping_data: None,
-                }),
+                ManagedObject::SymmetricKey(KeyBlock::new(KeyFormatType::Raw, Vec::new()).with(
+                    |made| {
+                        made.key_value = None;
+                        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+                        made.cryptographic_length = Some(256);
+                    },
+                )),
                 vec![
                     Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
                     Attribute::CryptographicLength(256),
@@ -1138,10 +1125,10 @@ fn special_cases(s: &mut Session) {
             let value = "kmipkit-interop-rotated";
             let attribute = Attribute::Other(Ttlv::new(Tag::RotateName, Value::TextString(value.into())));
             let id = create_with(s, &attribute)?;
-            let request = GetAttributesRequest {
-                unique_identifier: Some(id.clone()),
-                attribute_references: vec![Tag::RotateName.into()],
-            };
+            let request = GetAttributesRequest::default().with(|made| {
+                made.unique_identifier = Some(id.clone());
+                made.attribute_references = vec![Tag::RotateName.into()];
+            });
             let fields = kit::send_raw(s, "Get Attributes", request)?;
             let found = fields
                 .iter()
@@ -1216,10 +1203,10 @@ fn special_cases(s: &mut Session) {
         "Create (AES-256); Get Attributes (Short Unique Identifier); the response is read by hand",
         |s| {
             let id = kit::create_aes(s, 256, cipher_usage())?;
-            let request = GetAttributesRequest {
-                unique_identifier: Some(id.clone()),
-                attribute_references: vec![Tag::ShortUniqueIdentifier.into()],
-            };
+            let request = GetAttributesRequest::default().with(|made| {
+                made.unique_identifier = Some(id.clone());
+                made.attribute_references = vec![Tag::ShortUniqueIdentifier.into()];
+            });
             let found = kit::send_tolerant(s, "Get Attributes", &request)?.attributes;
             let Some(Attribute::ShortUniqueIdentifier(short)) = found.first() else {
                 return Err(Fail::wrong(format!("Get Attributes returns {found:?}")));
@@ -1377,11 +1364,7 @@ fn special_cases(s: &mut Session) {
         "the count goes down with use",
         "Create (AES-256, Usage Limits: 2 objects); Activate; Encrypt (AES, GCM, IV/Counter/Nonce: 12 bytes) three times; Get Attributes (Usage Limits)",
         |s| {
-            let limits = Attribute::UsageLimits(UsageLimits {
-                total: 2,
-                count: None,
-                unit: UsageLimitsUnit::Object.into(),
-            });
+            let limits = Attribute::UsageLimits(UsageLimits::new(2, UsageLimitsUnit::Object));
             let id = create_with(s, &limits)?;
             kit::activate(s, &id)?;
             let encrypt = |s: &mut Session, nonce| {

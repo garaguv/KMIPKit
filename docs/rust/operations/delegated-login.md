@@ -26,14 +26,10 @@ key.
 use kmipkit::protocol::operations::{Objects, Operations, Right, Rights};
 use kmipkit::spec::Operation;
 
-let rights = Rights {
-    rights: vec![Right {
-        usage_limits: None,
-        operations: Some(Operations { operations: vec![Operation::Encrypt.into()] }),
-        objects: Some(Objects { unique_identifiers: vec![key] }),
-        object_groups: None,
-    }],
-};
+let rights = Rights::default().with(|made| made.rights = vec![Right::default().with(|made| {
+        made.operations = Some(Operations::default().with(|made| made.operations = vec![Operation::Encrypt.into()]));
+        made.objects = Some(Objects::default().with(|made| made.unique_identifiers = vec![key]));
+    })]);
 let ticket = client.delegated_login(rights).send()?.ticket;
 println!("a ticket of {} bytes", ticket.ticket_value.len());
 ```
@@ -54,24 +50,14 @@ use kmipkit::protocol::operations::{LeaseTime, Objects, Operations, Right, Right
 use kmipkit::spec::{Operation, UsageLimitsUnit};
 use kmipkit::{Client, ErrorKind};
 
-let encrypt = Right {
-    usage_limits: Some(UsageLimits {
-        total: 1_000_000,
-        count: None,
-        unit: UsageLimitsUnit::Byte.into(),
-    }),
-    operations: Some(Operations { operations: vec![Operation::Encrypt.into()] }),
-    objects: Some(Objects { unique_identifiers: vec![key.clone()] }),
-    object_groups: None,
-};
-let read_attributes = Right {
-    usage_limits: None,
-    operations: Some(Operations { operations: vec![Operation::GetAttributes.into()] }),
-    objects: None,
-    object_groups: None,
-};
+let encrypt = Right::default().with(|made| {
+    made.usage_limits = Some(UsageLimits::new(1_000_000, UsageLimitsUnit::Byte));
+    made.operations = Some(Operations::default().with(|made| made.operations = vec![Operation::Encrypt.into()]));
+    made.objects = Some(Objects::default().with(|made| made.unique_identifiers = vec![key.clone()]));
+});
+let read_attributes = Right::default().with(|made| made.operations = Some(Operations::default().with(|made| made.operations = vec![Operation::GetAttributes.into()])));
 let ticket = client
-    .delegated_login(Rights { rights: vec![encrypt, read_attributes] })
+    .delegated_login(Rights::default().with(|made| made.rights = vec![encrypt, read_attributes]))
     .lease_time(LeaseTime::Interval(60 * 60))
     .send()?
     .ticket;

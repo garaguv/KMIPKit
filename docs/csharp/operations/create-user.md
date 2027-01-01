@@ -24,7 +24,7 @@ A user with a name and a credential. `credential` is the identifier
 
 ```csharp
 static Id CreateUser(Client client, string name, string credential) =>
-    client.CreateUser(new CreateUserRequest()
+    client.Send(new CreateUserRequest()
         .WithAttributes(new Attributes()
             .AddName(name)
             .AddItem(Item.Reference(Tag.CredentialLink, credential))))
@@ -43,17 +43,17 @@ static Id Enrol(Client client, string name, string password, string group)
     var made = new List<Id>();
     try
     {
-        Id credential = client.CreateCredential(new CreateCredentialRequest()
+        Id credential = client.Send(new CreateCredentialRequest()
             .WithCredentialType(CredentialType.Password)
             .WithCredential(Item.Structure(Tag.PasswordCredential, Item.Text(Tag.Password, password))))
             .UniqueIdentifier!;
         made.Add(credential);
 
-        Id team = client.CreateGroup(new CreateGroupRequest()
+        Id team = client.Send(new CreateGroupRequest()
             .WithAttributes(new Attributes().AddName(group))).UniqueIdentifier!;
         made.Add(team);
 
-        return client.CreateUser(new CreateUserRequest()
+        return client.Send(new CreateUserRequest()
             .WithAttributes(new Attributes()
                 .AddName(name)
                 .AddItem(Item.Reference(Tag.CredentialLink, credential.Text!))

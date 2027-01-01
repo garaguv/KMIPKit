@@ -106,7 +106,7 @@ public sealed class KmipHealthCheck(Pool pool) : IHealthCheck
     {
         try
         {
-            client.Query(new QueryRequest { QueryFunctions = [QueryFunction.QueryOperations] });
+            client.Send(new QueryRequest { QueryFunctions = [QueryFunction.QueryOperations] });
             return null;
         }
         catch (KmipServerException failure) when (failure.ResultReason == ResultReason.PermissionDenied)

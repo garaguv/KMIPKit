@@ -58,7 +58,7 @@ static byte[] signFile(Client client, String privateKey, Path file)
         .maskGenerator(MaskGenerator.MGF1)
         .maskGeneratorHashingAlgorithm(HashingAlgorithm.SHA_256)
         .item();
-    return client.sign(new SignRequest()
+    return client.send(new SignRequest()
         .uniqueIdentifier(privateKey)
         .cryptographicParameters(pss)
         .digestedData(sha256.digest())).signatureData();

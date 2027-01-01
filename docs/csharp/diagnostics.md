@@ -24,7 +24,7 @@ Common first-run failures are listed in [troubleshooting](troubleshooting.md).
 ```csharp
 try
 {
-    client.Get(new GetRequest().WithUniqueIdentifier("there is no such object"));
+    client.Send(new GetRequest().WithUniqueIdentifier("there is no such object"));
 }
 catch (KmipException error)
 {
@@ -58,7 +58,7 @@ var create = new CreateRequest()
 
 client.ValidateRequest(create);                      // checks version, vendors, limits
 Console.WriteLine(client.PreviewRequest(create));    // redacted message tree
-client.Create(create);
+client.Send(create);
 ```
 
 ```text

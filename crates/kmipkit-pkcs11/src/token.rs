@@ -898,10 +898,12 @@ fn public_key(material: &KeyMaterial) -> Option<PKey<Public>> {
         KeyMaterial::TransparentRsaPublicKey {
             modulus,
             public_exponent,
+            ..
         } => rsa(modulus, public_exponent).ok(),
         KeyMaterial::TransparentEcPublicKey {
             recommended_curve,
             q_string,
+            ..
         } => {
             let curve = match recommended_curve.known()? {
                 RecommendedCurve::P256 => Nid::X9_62_PRIME256V1,

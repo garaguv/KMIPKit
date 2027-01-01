@@ -1,6 +1,7 @@
 //! More of the common tests (`common_cases.rs`): the settings in each place that
 //! takes them, and what a server that says what it saw is needed for.
 
+mod cases;
 mod certificates;
 mod fake;
 mod servers;
@@ -9,6 +10,7 @@ mod watching;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use cases::{hex, rows};
 use certificates::Certificates;
 use fake::Shared;
 use kmipkit::client::*;
@@ -25,27 +27,6 @@ use kmipkit::transfer::{TransferOptions, TransferOutcome, transfer};
 use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::ttlv::{self, Limits, Ttlv};
 use kmipkit::{Client, Error, ErrorKind, Version, vendors};
-
-/// The fields of each `data` line of the case `name`.
-fn rows(name: &str) -> Vec<Vec<&'static str>> {
-    let list = include_str!("../../../tests/common/cases.txt");
-    let found: Vec<Vec<&str>> = list
-        .lines()
-        .skip_while(|line| *line != format!("case {name}"))
-        .skip(1)
-        .take_while(|line| !line.starts_with("case "))
-        .filter_map(|line| line.strip_prefix("data "))
-        .map(|line| line.split(' ').collect())
-        .collect();
-    assert!(!found.is_empty(), "no data of {name}");
-    found
-}
-
-/// The bytes a line has in hexadecimal.
-fn hex(text: &str) -> Vec<u8> {
-    let byte = |at| u8::from_str_radix(&text[at..at + 2], 16).unwrap();
-    (0..text.len()).step_by(2).map(byte).collect()
-}
 
 /// What says the setting `name` to anything that has the methods of the settings.
 macro_rules! say {
@@ -95,10 +76,7 @@ fn create() -> CreateRequest {
 }
 
 fn attributes() -> GetAttributesRequest {
-    GetAttributesRequest {
-        unique_identifier: Some("fake-1".into()),
-        attribute_references: Vec::new(),
-    }
+    GetAttributesRequest::default().with(|made| made.unique_identifier = Some("fake-1".into()))
 }
 
 /// What came of a request, in the words of the lines: the request itself as the
@@ -354,9 +332,8 @@ fn has(message: &[u8], part: &[u8]) -> bool {
 fn common_batch_that_names_by_index() {
     let (mut client, sent) = in_memory();
     let encrypt = client.encrypt("key", Data::Index(1)).into_request();
-    let destroy = DestroyRequest {
-        unique_identifier: Some(Identifier::Index(2)),
-    };
+    let destroy =
+        DestroyRequest::default().with(|made| made.unique_identifier = Some(Identifier::Index(2)));
     let mut batch = client.batch();
     batch.add(&destroy).unwrap();
     batch.add(&encrypt).unwrap();
@@ -370,14 +347,7 @@ fn common_batch_that_names_by_index() {
 /// the server `echo`, and `$given` of `watch given`.
 macro_rules! changed_while_open {
     ($echo:ident, $given:ident $($wait:tt)*) => {{
-        let device = Credential::Device {
-            device_serial_number: Some("SN-0042".into()),
-            password: None,
-            device_identifier: None,
-            network_identifier: None,
-            machine_identifier: None,
-            media_identifier: None,
-        };
+        let device = Credential::device(Some("SN-0042".into()), None, None, None, None, None);
         let (create, options) = (create(), CallOptions::new().extension_field(field()));
         macro_rules! echoed {
             () => { came($echo.send_with(&create, &options)$($wait)*, true) };
@@ -440,9 +410,8 @@ fn common_client_changed_while_open() {
 fn common_batch_that_may_be_answered_later() {
     let indicator = hex(rows("batch_that_may_be_answered_later")[0][0]);
     let (mut client, sent) = in_memory();
-    let destroy = DestroyRequest {
-        unique_identifier: Some("key".into()),
-    };
+    let destroy =
+        DestroyRequest::default().with(|made| made.unique_identifier = Some("key".into()));
     let mut batch = client
         .batch()
         .asynchronous(AsynchronousIndicator::Mandatory);

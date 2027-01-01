@@ -26,7 +26,7 @@ Reserves 1000 units of what a key may still protect. The unit, bytes or
 objects, is in the *Usage Limits* of the key.
 
 ```csharp
-client.GetUsageAllocation(new GetUsageAllocationRequest()
+client.Send(new GetUsageAllocationRequest()
     .WithUniqueIdentifier(key)
     .WithUsageLimitsCount(1000));
 Console.WriteLine("1000 units reserved");
@@ -56,7 +56,7 @@ static long ReserveBlock(Client client, Id key)
     const long block = 1000;
     try
     {
-        client.GetUsageAllocation(new GetUsageAllocationRequest()
+        client.Send(new GetUsageAllocationRequest()
             .WithUniqueIdentifier(key).WithUsageLimitsCount(block));
         return block;
     }

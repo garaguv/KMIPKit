@@ -46,6 +46,7 @@ fn read(material: &KeyMaterial) -> Option<PKey<Public>> {
         KeyMaterial::TransparentEcPublicKey {
             recommended_curve,
             q_string,
+            ..
         } => {
             let curve = EcGroup::from_curve_name(match recommended_curve.known()? {
                 RecommendedCurve::P256 => Nid::X9_62_PRIME256V1,
@@ -60,6 +61,7 @@ fn read(material: &KeyMaterial) -> Option<PKey<Public>> {
         KeyMaterial::TransparentRsaPublicKey {
             modulus,
             public_exponent,
+            ..
         } => {
             let number = |bytes: &[u8]| BigNum::from_slice(bytes).ok();
             let key = Rsa::from_public_components(number(modulus)?, number(public_exponent)?);
@@ -185,10 +187,7 @@ fn hosts_of(certificate: &X509) -> Vec<String> {
 }
 
 fn object(der: Vec<u8>) -> ManagedObject {
-    ManagedObject::Certificate(Certificate {
-        certificate_type: CertificateType::X509.into(),
-        certificate_value: der,
-    })
+    ManagedObject::Certificate(Certificate::new(CertificateType::X509, der))
 }
 
 fn refused(why: &str) -> Failure {
@@ -379,15 +378,7 @@ impl FakeServer {
         }
         let refused = std::mem::take(&mut self.refuses_once_rekeyed);
         self.refuses.extend(refused);
-        let response = CertifyResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = CertifyResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 
@@ -433,15 +424,7 @@ impl FakeServer {
             });
             self.link(&key, LinkType::CertificateLink, &id, version);
         }
-        let response = ReCertifyResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = ReCertifyResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 }

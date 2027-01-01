@@ -983,11 +983,9 @@ fn a_critical_extension_of_a_client_rejects_the_whole_message() {
         for (number, item) in (1u8..).zip(&mut items) {
             item.unique_batch_item_id = Some(vec![number]);
         }
-        items[1].message_extensions.push(MessageExtension {
-            vendor_identification: "other".into(),
-            criticality_indicator: critical,
-            vendor_extension: Vec::new(),
-        });
+        items[1]
+            .message_extensions
+            .push(MessageExtension::new("other", critical));
         let request = RequestMessage::new(version, items).encode().unwrap();
         let reply = transport
             .exchange(&ttlv::encode(&request).unwrap())
@@ -1063,10 +1061,8 @@ fn a_response_is_not_larger_than_it_may_be() {
         &certificates.config(),
     )
     .unwrap();
-    let get = kmipkit::protocol::operations::GetRequest {
-        unique_identifier: Some(version_of(&server, "payments").into()),
-        ..Default::default()
-    };
+    let get = kmipkit::protocol::operations::GetRequest::default()
+        .with(|made| made.unique_identifier = Some(version_of(&server, "payments").into()));
     let get = get.encode(Version::V2_1).unwrap();
     let many = vec![RequestBatchItem::new(Operation::Get, get); 200];
     // What the server takes itself: 16 MiB.
@@ -1094,9 +1090,7 @@ fn a_response_is_not_larger_than_it_may_be() {
 /// small.
 fn talkative(first: Vec<RequestBatchItem>) -> RequestMessage {
     use kmipkit::protocol::operations::DiscoverVersionsRequest;
-    let versions = DiscoverVersionsRequest {
-        protocol_versions: Vec::new(),
-    };
+    let versions = DiscoverVersionsRequest::default();
     let versions = versions.encode(Version::V2_1).unwrap();
     let item = RequestBatchItem::new(Operation::DiscoverVersions, versions);
     let items = first.into_iter().chain(vec![item; 30]).collect();
@@ -1203,9 +1197,7 @@ fn a_change_of_roles_whose_answer_is_too_large_is_not_made() {
     let server = server(&certificates, &folder);
     let port = server.local_addr().port();
     let mut transport = TlsTransport::connect("localhost", port, &certificates.config()).unwrap();
-    let role = SetEndpointRoleRequest {
-        endpoint_role: EndpointRole::Server.into(),
-    };
+    let role = SetEndpointRoleRequest::new(EndpointRole::Server);
     let role = role.encode(Version::V2_1).unwrap();
     let role = RequestBatchItem::new(Operation::SetEndpointRole, role);
     let mut message = talkative(vec![role]);
@@ -1227,14 +1219,10 @@ fn a_search_of_archived_or_system_objects_finds_no_policy() {
     let server = server(&certificates, &folder);
     let mut client = client_of(&certificates, &server);
     let mut found = |storage_status_mask, object_class_mask| {
-        let request = LocateRequest {
-            maximum_items: None,
-            offset_items: None,
-            storage_status_mask,
-            object_group_member: None,
-            object_class_mask,
-            attributes: Vec::new(),
-        };
+        let request = LocateRequest::default().with(|made| {
+            made.storage_status_mask = storage_status_mask;
+            made.object_class_mask = object_class_mask;
+        });
         client.send(&request).unwrap().unique_identifiers.len()
     };
     let (online, archived) = (
@@ -1527,10 +1515,8 @@ fn the_server_says_what_it_does_and_refuses_the_rest() {
     // KMIP 3.0 asks for an object by its Name too: the version in force,
     // and only of a policy given to the program.
     let mut by_name = |name: &str| {
-        let request = kmipkit::protocol::operations::GetRequest {
-            unique_identifier: Some(Identifier::Name(name.into())),
-            ..Default::default()
-        };
+        let request = kmipkit::protocol::operations::GetRequest::default()
+            .with(|made| made.unique_identifier = Some(Identifier::Name(name.into())));
         let payload = request.encode(Version::V3_0).unwrap();
         ask(Version::V3_0, Operation::Get, payload)
     };
@@ -2052,10 +2038,9 @@ fn a_central_server_that_is_told_no_limit_has_that_of_every_language() {
         }
         let server = CentralServer::builder(&folder, listener);
         let server = server.address("127.0.0.1:0").start().unwrap();
-        let get = GetRequest {
-            unique_identifier: Some(Identifier::from(version_of(&server, "payments"))),
-            ..GetRequest::default()
-        };
+        let get = GetRequest::default().with(|made| {
+            made.unique_identifier = Some(Identifier::from(version_of(&server, "payments")))
+        });
         let get = RequestBatchItem::new(Operation::Get, get.encode(Version::V2_1).unwrap());
         let message = RequestMessage::new(Version::V2_1, vec![get; 20]);
         let port = server.local_addr().port();
@@ -2141,10 +2126,8 @@ fn common_agility_vendor_of_the_program() {
         "format: 1\nproduct: Cosmian KMS\nidentifies:\n  vendor_identification: acme\n  version_from: server_version\nversions: [9.9.9]\nsource: by hand\nsettings: []\n",
     )
     .unwrap();
-    let answer = QueryResponse {
-        vendor_identification: Some("acme".into()),
-        ..QueryResponse::default()
-    };
+    let answer =
+        QueryResponse::default().with(|made| made.vendor_identification = Some("acme".into()));
     let orders = Policy::from_yaml("format: 1\nname: orders\n").unwrap();
     let measured = orders.check_answer(&answer, Version::V2_1).measured;
     assert_eq!(measured.unwrap().product, "Cosmian KMS");

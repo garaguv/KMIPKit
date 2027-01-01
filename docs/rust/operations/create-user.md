@@ -54,13 +54,7 @@ fn add_user(
     password: String,
     made: &mut Vec<Identifier>,
 ) -> Result<Identifier, Error> {
-    let credential = ManagedObject::PasswordCredential(PasswordCredential {
-        password: Some(Secret::new(password)),
-        password_salt: None,
-        password_salt_algorithm: None,
-        salted_password: None,
-        iteration_count: None,
-    });
+    let credential = ManagedObject::PasswordCredential(PasswordCredential::default().with(|made| made.password = Some(Secret::new(password))));
     let credential = client.create_credential(CredentialType::Password, credential).send()?;
     made.push(credential.unique_identifier.clone());
     let group = client.create_group().name(format!("{name}-group")).send()?;

@@ -15,6 +15,7 @@ use crate::spec::{KeyWrapType, ObjectType, Tag};
 use crate::ttlv::Ttlv;
 
 /// The request payload of *Import*.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImportRequest {
     /// *Unique Identifier* the object must have.
@@ -32,6 +33,8 @@ pub struct ImportRequest {
     /// The object.
     pub object: ManagedObject,
 }
+
+made! { ImportRequest { unique_identifier: Identifier, object_type: Enumerated<ObjectType>, object: ManagedObject, } [replace_existing key_wrap_type attributes] [] }
 
 operation!(ImportRequest, Import, ImportResponse);
 

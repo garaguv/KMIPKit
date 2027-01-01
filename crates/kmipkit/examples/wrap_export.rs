@@ -48,11 +48,10 @@ fn main() -> ExitCode {
 /// wraps only as the *Cryptographic Parameters* of the wrapping key say (KMIP
 /// 2.1, *Key Wrapping Specification*), so the key is made with them.
 fn key_wrap() -> CryptographicParameters {
-    CryptographicParameters {
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-        block_cipher_mode: Some(BlockCipherMode::NISTKeyWrap.into()),
-        ..CryptographicParameters::default()
-    }
+    CryptographicParameters::default().with(|made| {
+        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+        made.block_cipher_mode = Some(BlockCipherMode::NISTKeyWrap.into());
+    })
 }
 
 fn example(
@@ -64,18 +63,15 @@ fn example(
     client.activate(data_key).send()?;
 
     // How to wrap: encrypt the key bytes with the wrapping key.
-    let specification = KeyWrappingSpecification {
-        wrapping_method: WrappingMethod::Encrypt.into(),
-        encryption_key_information: Some(KeyInformation {
-            unique_identifier: wrapping_key.clone(),
-            cryptographic_parameters: Some(key_wrap()),
-        }),
-        mac_signature_key_information: None,
-        attribute_names: Vec::new(),
+    let specification = KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(|made| {
+        made.encryption_key_information = Some(
+            KeyInformation::new(wrapping_key.clone())
+                .with(|made| made.cryptographic_parameters = Some(key_wrap())),
+        );
         // Wrap the key bytes alone, not a TTLV structure around them: what
         // any other implementation of RFC 3394 unwraps.
-        encoding_option: Some(EncodingOption::NoEncoding.into()),
-    };
+        made.encoding_option = Some(EncodingOption::NoEncoding.into());
+    });
 
     let wrapped = client.get(data_key).wrapped_with(specification).send()?;
     let block = wrapped

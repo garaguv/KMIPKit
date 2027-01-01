@@ -36,15 +36,16 @@ import java.util.function.ToLongFunction;
  * try (AsyncPool pool = AsyncPool.open(options, 4)) {
  *     List<CompletableFuture<CreateResponse>> created = new ArrayList<>();
  *     for (int i = 0; i < 100; i++) {
- *         created.add(pool.create(request));
+ *         created.add(pool.send(request));
  *     }
  *     CompletableFuture.allOf(created.toArray(CompletableFuture[]::new)).join();
  * }
  * }</pre>
  *
- * <p>It has the operations of a {@link Client} ({@link AsyncOperations}) and
- * its shortcuts ({@link AsyncShortcuts}), whose {@code send()} returns the
- * future: {@code pool.createAesKey(256, KeyPurpose.ENCRYPT).name("backups").send()}.
+ * <p>A request that is made is sent with {@link #send(Request)}
+ * ({@link AsyncOperations}), which returns the future. It has the shortcuts of a
+ * {@link Client} too ({@link AsyncShortcuts}), whose {@code send()} returns
+ * one: {@code pool.createAesKey(256, KeyPurpose.ENCRYPT).name("backups").send()}.
  *
  * <p>The response is read on the library's thread, and the future is completed
  * on an executor (by default {@link ForkJoinPool#commonPool()}), so that what

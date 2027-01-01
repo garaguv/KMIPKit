@@ -27,6 +27,7 @@ operation!(PollRequest, Poll, PollResponse);
 
 /// The response payload of *Poll*: the response payload of the operation
 /// polled, not yet read.
+#[non_exhaustive]
 #[derive(Clone, PartialEq, Eq, Default)]
 pub struct PollResponse {
     /// The fields of the payload, except those with a vendor's tag.
@@ -48,6 +49,8 @@ pub struct PollResponse {
     /// error.
     pub message_extensions: Vec<MessageExtension>,
 }
+
+made! { PollResponse }
 
 impl fmt::Debug for PollResponse {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

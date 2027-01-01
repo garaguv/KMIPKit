@@ -27,13 +27,12 @@ use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm};
 
 // How to encrypt: AES in GCM mode, which also authenticates the data.
-let gcm = || CryptographicParameters {
-    cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-    block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-    iv_length: Some(96), // in bits
-    tag_length: Some(16), // in bytes: GCM needs both
-    ..CryptographicParameters::default()
-};
+let gcm = || CryptographicParameters::default().with(|made| {
+    made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+    made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+    made.iv_length = Some(96); // in bits
+    made.tag_length = Some(16); // in bytes: GCM needs both
+});
 
 let encrypted = client
     .encrypt(&key, b"the invoice of March")
@@ -144,15 +143,14 @@ use kmipkit::spec::{
     CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod, ValidityIndicator,
 };
 
-let pss = || CryptographicParameters {
-    cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
-    padding_method: Some(PaddingMethod::Pss.into()),
-    hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-    salt_length: Some(32), // that of the digest
-    mask_generator: Some(MaskGenerator::Mgf1.into()),
-    mask_generator_hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-    ..CryptographicParameters::default()
-};
+let pss = || CryptographicParameters::default().with(|made| {
+    made.cryptographic_algorithm = Some(CryptographicAlgorithm::Rsa.into());
+    made.padding_method = Some(PaddingMethod::Pss.into());
+    made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into());
+    made.salt_length = Some(32); // that of the digest
+    made.mask_generator = Some(MaskGenerator::Mgf1.into());
+    made.mask_generator_hashing_algorithm = Some(HashingAlgorithm::Sha256.into());
+});
 let document = b"pay 100 to Ana";
 
 let signed = client.sign(&private_key, document).parameters(pss()).send()?;
@@ -188,10 +186,7 @@ let checked = client.mac_verify(&key, b"a message", mac).send()?;
 let valid = checked.validity_indicator == Some(ValidityIndicator::Valid.into());
 
 // A digest: no key, the algorithm in the parameters.
-let sha256 = CryptographicParameters {
-    hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-    ..CryptographicParameters::default()
-};
+let sha256 = CryptographicParameters::default().with(|made| made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into()));
 let digest = client.hash(sha256, b"a message").send()?.data.expect("the digest");
 
 // Random bytes from the server's generator.

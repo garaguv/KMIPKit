@@ -158,10 +158,7 @@ let (private_key, public_key) = (
 // An elliptic curve pair: the curve is an attribute of both keys.
 client
     .create_key_pair(CryptographicAlgorithm::Ec, 256, KeyPurpose::Sign)?
-    .cryptographic_domain_parameters(CryptographicDomainParameters {
-        recommended_curve: Some(RecommendedCurve::P256.into()),
-        ..CryptographicDomainParameters::default()
-    })
+    .cryptographic_domain_parameters(CryptographicDomainParameters::default().with(|made| made.recommended_curve = Some(RecommendedCurve::P256.into())))
     .send()?;
 
 // Anything else: the object type, and every attribute by its name.
@@ -417,22 +414,17 @@ use kmipkit::protocol::objects::{KeyInformation, KeyValue};
 use kmipkit::protocol::operations::KeyWrappingSpecification;
 use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, EncodingOption, WrappingMethod};
 
-let specification = KeyWrappingSpecification {
-    wrapping_method: WrappingMethod::Encrypt.into(),
-    encryption_key_information: Some(KeyInformation {
-        unique_identifier: wrapping_key.clone(),
-        cryptographic_parameters: Some(CryptographicParameters {
-            cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-            block_cipher_mode: Some(BlockCipherMode::NISTKeyWrap.into()),  // RFC 3394
-            ..CryptographicParameters::default()
-        }),
-    }),
-    mac_signature_key_information: None,
-    attribute_names: Vec::new(),
+let specification = KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(|made| {
+    made.encryption_key_information = Some(KeyInformation::new(wrapping_key.clone()).with(|made| {
+        made.cryptographic_parameters = Some(CryptographicParameters::default().with(|made| {
+            made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+            made.block_cipher_mode = Some(BlockCipherMode::NISTKeyWrap.into()); // RFC 3394
+        }));
+    }));
     // The key bytes alone, not a TTLV structure around them: what any
     // other implementation of RFC 3394 unwraps.
-    encoding_option: Some(EncodingOption::NoEncoding.into()),
-};
+    made.encoding_option = Some(EncodingOption::NoEncoding.into());
+});
 let wrapped = client.get(&key).wrapped_with(specification).send()?;
 let block = wrapped.object.key_block().expect("a key has a key block");
 if let Some(KeyValue::Wrapped(bytes)) = &block.key_value {

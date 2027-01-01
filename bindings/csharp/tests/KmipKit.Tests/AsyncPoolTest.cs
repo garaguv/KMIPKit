@@ -69,7 +69,7 @@ public sealed class AsyncPoolTest
         var pool = AsyncPool.Open(server.Options(), 1);
         using var cts = new CancellationTokenSource();
         cts.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pool.PingAsync(new PingRequest(), cts.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pool.SendAsync(new PingRequest(), cts.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pool.CreateAesKey(256, KeyPurpose.Encrypt).Send(cts.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pool.Retire(
             "k", Structures.RevocationReason(RevocationReasonCode.CessationOfOperation)).Send(cts.Token));
@@ -87,6 +87,6 @@ public sealed class AsyncPoolTest
 
         pool.Dispose();
         Assert.True(pool.IsClosed);
-        await Assert.ThrowsAsync<ObjectDisposedException>(() => pool.PingAsync(new PingRequest()));
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => pool.SendAsync(new PingRequest()));
     }
 }

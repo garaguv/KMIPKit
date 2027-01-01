@@ -96,18 +96,14 @@ fn data(
     let name = common::unique_name("archive");
     let old = make(guard, client, ("archive-dek", &name), mine)?;
     let letter = b"letter 1: dear all";
-    let gcm = CryptographicParameters {
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-        block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        iv_length: Some(96),  // in bits
-        tag_length: Some(16), // in bytes: GCM needs both
-        ..CryptographicParameters::default()
-    };
+    let gcm = CryptographicParameters::default().with(|made| {
+        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+        made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+        made.iv_length = Some(96); // in bits
+        made.tag_length = Some(16); // in bytes: GCM needs both
+    });
     // To encrypt, the server makes the IV, and returns it.
-    let random_iv = CryptographicParameters {
-        random_iv: Some(true),
-        ..gcm.clone()
-    };
+    let random_iv = gcm.clone().with(|made| made.random_iv = Some(true));
     let answer = client
         .encrypt(&old.unique_identifier, &letter[..])
         .parameters(random_iv.clone())
@@ -173,15 +169,14 @@ fn signatures(guard: &Guard, client: &mut Client, mine: &mut Vec<Identifier>) ->
     make(guard, client, ("archive-rsa", &rsa), mine)?;
     make(guard, client, ("archive-ed25519", &ed25519), mine)?;
     // An RSA key has to be told how it signs; Ed25519 has one way.
-    let pss = CryptographicParameters {
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
-        padding_method: Some(PaddingMethod::Pss.into()),
-        hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-        salt_length: Some(32), // that of the digest
-        mask_generator: Some(MaskGenerator::Mgf1.into()),
-        mask_generator_hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-        ..CryptographicParameters::default()
-    };
+    let pss = CryptographicParameters::default().with(|made| {
+        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Rsa.into());
+        made.padding_method = Some(PaddingMethod::Pss.into());
+        made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into());
+        made.salt_length = Some(32); // that of the digest
+        made.mask_generator = Some(MaskGenerator::Mgf1.into());
+        made.mask_generator_hashing_algorithm = Some(HashingAlgorithm::Sha256.into());
+    });
     let keys = [
         SignWith::new("archive-rsa", rsa).parameters(pss),
         SignWith::new("archive-ed25519", ed25519),

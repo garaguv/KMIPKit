@@ -915,10 +915,7 @@ async fn an_object_of_another_type_is_not_a_secret() {
     use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
 
     let lab = Lab::new();
-    let object = OpaqueObject {
-        opaque_data_type: 0,
-        opaque_data_value: b"hunter2".to_vec().into(),
-    };
+    let object = OpaqueObject::new(0u32, b"hunter2".to_vec());
     let object = ManagedObject::OpaqueObject(object);
     let mut admin = lab.admin();
     admin.register(object).name("database").send().unwrap();

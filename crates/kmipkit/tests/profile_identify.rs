@@ -32,13 +32,14 @@ fn small(product: &str, vendor: &str, versions: &str) -> String {
 
 #[test]
 fn identify_sees_loaded_profiles_first() {
-    let answer = |vendor: &str, version: &str| QueryResponse {
-        vendor_identification: Some(vendor.into()),
-        server_information: Some(ServerInformation {
-            server_version: Some(version.into()),
-            ..ServerInformation::default()
-        }),
-        ..QueryResponse::default()
+    let answer = |vendor: &str, version: &str| {
+        QueryResponse::default().with(|made| {
+            made.vendor_identification = Some(vendor.into());
+            made.server_information = Some(
+                ServerInformation::default()
+                    .with(|made| made.server_version = Some(version.into())),
+            );
+        })
     };
     assert_eq!(
         profiles::identify(&answer("detected", "2.0.0")).product,

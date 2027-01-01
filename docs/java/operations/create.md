@@ -51,7 +51,7 @@ request, with each attribute written by hand.
 
 ```java
 long now = System.currentTimeMillis() / 1000;
-CreateResponse made = client.create(new CreateRequest()
+CreateResponse made = client.send(new CreateRequest()
     .objectType(ObjectType.SYMMETRIC_KEY)
     .attributes(new Attributes()
         .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)

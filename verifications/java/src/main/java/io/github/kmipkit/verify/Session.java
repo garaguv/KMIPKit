@@ -325,7 +325,7 @@ public final class Session {
             String id = objects.get(i);
             // Only an active object needs revoking; the result does not matter.
             try {
-                client.revoke(new RevokeRequest().uniqueIdentifier(id).revocationReason(reason));
+                client.send(new RevokeRequest().uniqueIdentifier(id).revocationReason(reason));
             } catch (KmipException e) {
                 // Not active, or gone already.
             }
@@ -356,17 +356,17 @@ public final class Session {
     /** Destroy; an archived object is not destroyed until it is recovered. */
     private static void destroy(Client client, String id) {
         try {
-            client.destroy(new DestroyRequest().uniqueIdentifier(id));
+            client.send(new DestroyRequest().uniqueIdentifier(id));
         } catch (KmipException refused) {
             if (refused.kind() != ErrorKind.SERVER) {
                 throw refused;
             }
             try {
-                client.recover(new RecoverRequest().uniqueIdentifier(id));
+                client.send(new RecoverRequest().uniqueIdentifier(id));
             } catch (KmipException e) {
                 throw refused;
             }
-            client.destroy(new DestroyRequest().uniqueIdentifier(id));
+            client.send(new DestroyRequest().uniqueIdentifier(id));
         }
     }
 
@@ -384,7 +384,7 @@ public final class Session {
      */
     private static boolean exists(Client client, String id) {
         try {
-            GetAttributesResponse answer = client.getAttributes(new GetAttributesRequest().uniqueIdentifier(id)
+            GetAttributesResponse answer = client.send(new GetAttributesRequest().uniqueIdentifier(id)
                 .attributeReferences(List.of(Kit.makeReference(Tag.STATE))));
             Item state = answer.attributes() != null ? Kit.itemsGet(answer.attributes().items(), Tag.STATE) : null;
             Integer value = state != null ? state.enumerationValue() : null;
@@ -397,13 +397,13 @@ public final class Session {
     /** Destroy, or Obliterate if that fails: whether one of them removed the user, group or credential. */
     private boolean removeAccount(String id) {
         try {
-            client.destroy(new DestroyRequest().uniqueIdentifier(id));
+            client.send(new DestroyRequest().uniqueIdentifier(id));
             return true;
         } catch (KmipException e) {
             // Obliterate may do it.
         }
         try {
-            client.obliterate(new ObliterateRequest().uniqueIdentifier(id));
+            client.send(new ObliterateRequest().uniqueIdentifier(id));
             return true;
         } catch (KmipException e) {
             return false;
@@ -547,7 +547,7 @@ public final class Session {
         if (operations == null) {
             operations = List.of();
             try (Client asking = config.connect(Way.FLEXIBLE, Reach.RUN)) {
-                operations = asking.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)))
+                operations = asking.send(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)))
                     .operations().stream().map(operation -> Kit.enumName(Tag.OPERATION, operation)).toList();
             } catch (KmipException e) {
                 // It does not say.

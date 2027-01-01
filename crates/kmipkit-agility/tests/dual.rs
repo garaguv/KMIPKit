@@ -376,11 +376,10 @@ fn a_rule_limited_to_some_keys_is_not_forgotten() {
         if !named {
             for name in ["one", "one-public"] {
                 let id = guard.key(&mut client, name).unwrap();
-                let request = DeleteAttributeRequest {
-                    unique_identifier: Some(id),
-                    current_attribute: Some(Attribute::Name(Name::new(name))),
-                    attribute_reference: None,
-                };
+                let request = DeleteAttributeRequest::default().with(|made| {
+                    made.unique_identifier = Some(id);
+                    made.current_attribute = Some(Attribute::Name(Name::new(name)));
+                });
                 client.send(&request).unwrap();
             }
         }
@@ -482,10 +481,8 @@ fn parameters_the_policies_refuse_do_not_weaken_a_signature() {
     for operation in ["Sign", "Signature Verify"] {
         for of_the_key in [false, true] {
             let (mut client, _, guard, mut signatures) = signed(Version::V2_1);
-            let weak = CryptographicParameters {
-                hashing_algorithm: Some(HashingAlgorithm::Sha1.into()),
-                ..Default::default()
-            };
+            let weak = CryptographicParameters::default()
+                .with(|made| made.hashing_algorithm = Some(HashingAlgorithm::Sha1.into()));
             if of_the_key {
                 let attribute = Attribute::CryptographicParameters(weak);
                 set(&mut client, &signatures[0].public_key, attribute);
@@ -524,24 +521,15 @@ fn later(rule: &str) -> Policy {
 type Parameters = CryptographicParameters;
 
 fn hash(hash: HashingAlgorithm) -> Parameters {
-    Parameters {
-        hashing_algorithm: Some(hash.into()),
-        ..Default::default()
-    }
+    Parameters::default().with(|made| made.hashing_algorithm = Some(hash.into()))
 }
 
 fn named(algorithm: DigitalSignatureAlgorithm) -> Parameters {
-    Parameters {
-        digital_signature_algorithm: Some(algorithm.into()),
-        ..Default::default()
-    }
+    Parameters::default().with(|made| made.digital_signature_algorithm = Some(algorithm.into()))
 }
 
 fn padded(padding: PaddingMethod) -> Parameters {
-    Parameters {
-        padding_method: Some(padding.into()),
-        ..Default::default()
-    }
+    Parameters::default().with(|made| made.padding_method = Some(padding.into()))
 }
 
 /// What is each signature, whatever the answer is.
@@ -594,24 +582,15 @@ fn a_rule_on_how_it_is_signed_is_never_passed_over() {
     const SHA256: &str = "field: Hashing Algorithm\n    allow: [SHA-256]";
     let scoped = |scope: &str| format!("{scope}\n    {NO_SHA1}");
     let rule = |field: &str, effect: &str| format!("field: {field}\n    {effect}");
-    let contradiction = Parameters {
-        digital_signature_algorithm: Some(Sha1WithRsaEncryption.into()),
-        ..hash(Sha256)
-    };
-    let pss = Parameters {
-        padding_method: Some(Pss.into()),
-        ..hash(Sha256)
-    };
-    let sha1_pkcs1 = Parameters {
-        padding_method: Some(Pkcs1V1_5.into()),
-        ..hash(Sha1)
-    };
-    let whole = Parameters {
-        mask_generator: Some(MaskGenerator::Mgf1.into()),
-        mask_generator_hashing_algorithm: Some(Sha256.into()),
-        salt_length: Some(32),
-        ..pss.clone()
-    };
+    let contradiction = hash(Sha256)
+        .with(|made| made.digital_signature_algorithm = Some(Sha1WithRsaEncryption.into()));
+    let pss = hash(Sha256).with(|made| made.padding_method = Some(Pss.into()));
+    let sha1_pkcs1 = hash(Sha1).with(|made| made.padding_method = Some(Pkcs1V1_5.into()));
+    let whole = pss.clone().with(|made| {
+        made.mask_generator = Some(MaskGenerator::Mgf1.into());
+        made.mask_generator_hashing_algorithm = Some(Sha256.into());
+        made.salt_length = Some(32);
+    });
     let salt = rule("Salt Length", "allow: {at_least: 32}");
     let mask = rule("Mask Generator Hashing Algorithm", "deny: SHA-1");
     let no_pkcs1 = rule("Padding Method", "deny: PKCS1 v1.5");
@@ -768,11 +747,10 @@ fn what_is_not_read_of_a_key_is_not_known_to_pass_the_rule() {
     signatures[0].cryptographic_parameters = Some(hash(HashingAlgorithm::Sha1));
     for name in ["one", "one-public"] {
         let id = guard.key(&mut client, name).unwrap();
-        let request = DeleteAttributeRequest {
-            unique_identifier: Some(id),
-            current_attribute: Some(Attribute::Name(Name::new(name))),
-            attribute_reference: None,
-        };
+        let request = DeleteAttributeRequest::default().with(|made| {
+            made.unique_identifier = Some(id);
+            made.current_attribute = Some(Attribute::Name(Name::new(name)));
+        });
         client.send(&request).unwrap();
     }
     guard.set_policy(later(&format!("names: [one]\n    {no_sha1}")));
@@ -1010,10 +988,8 @@ fn a_signature_of_an_ec_key_is_an_ecdsa_one() {
             (HashingAlgorithm::Sha256, Good),
             (HashingAlgorithm::Sha1, Refused),
         ] {
-            signatures[0].cryptographic_parameters = Some(Parameters {
-                padding_method,
-                ..hash(of)
-            });
+            signatures[0].cryptographic_parameters =
+                Some(hash(of).with(|made| made.padding_method = padding_method));
             let checks = checks(&guard, &mut client, &signatures, VerifyOptions::default());
             assert_eq!(is(&checks[0]), expected, "{:?}", checks[0]);
         }
@@ -1027,10 +1003,7 @@ fn the_private_key_of_a_signature_has_to_be_one_and_of_it() {
     // A public key that says it is its own private key; and one that names
     // that of another pair.
     for to in [&signatures[0].public_key, &private] {
-        let link = Attribute::Link(Link {
-            link_type: LinkType::PrivateKeyLink.into(),
-            linked_object: to.clone(),
-        });
+        let link = Attribute::Link(Link::new(LinkType::PrivateKeyLink, to.clone()));
         set(&mut client, &signatures[0].public_key, link);
         let options = VerifyOptions::default();
         let error = guard.verify_dual(&mut client, DATA, &signatures, options);

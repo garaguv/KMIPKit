@@ -42,7 +42,7 @@ the link the server leaves.
 
 ```java
 static Id prepareNext(Client client, Id key) {
-    return client.reKey(new ReKeyRequest()
+    return client.send(new ReKeyRequest()
         .uniqueIdentifier(key)
         .offset((int) Duration.ofDays(1).toSeconds()))
         .uniqueIdentifier();

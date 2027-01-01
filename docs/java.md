@@ -330,7 +330,7 @@ static Id newKeyFromTheRequestForm(ClientOptions options) {
                 .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
                 .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256)
                 .addName("backups"));
-        CreateResponse response = client.create(request); // ...a method per operation exchanges it.
+        CreateResponse response = client.send(request);   // ...and send exchanges it.
         return response.uniqueIdentifier();
     }
 }
@@ -363,7 +363,7 @@ requests of any operation ([requests](java/requests.md)).
   list ([requests, responses, attributes and items](java/requests.md)).
 
 The names are the specification's in Java's case: *Re-key* is
-`client.reKey(key)` and `client.reKey(new ReKeyRequest())`, *Unique
+`client.reKey(key)` and `client.send(new ReKeyRequest())`, *Unique
 Identifier* is `uniqueIdentifier`. Two names end with `_` because they are keywords of
 Java: `client.import_(...)` and `Pkcs11Request.interface_(...)`.
 
@@ -460,9 +460,8 @@ of it is needed to start.
 | How the binding is made, generated and tested | [java/internals.md](java/internals.md) |
 | Every class, method and constant | The Javadoc, below |
 
-The Javadoc is the reference to search: every operation is a method of
-`Client` (the interface `Operations`), every shortcut too (the interface
-`Shortcuts`, the classes it returns), every request and response a class of
+The Javadoc is the reference to search: every shortcut is a method of
+`Client` (the interface `Shortcuts`, the classes it returns), every request and response a class of
 `io.github.kmipkit`, every tag, enumeration and mask of the specification a
 constant of `io.github.kmipkit.spec`. It is published with the jar, as
 `kmipkit-1.6.1-javadoc.jar` on Maven Central (and in the GitHub release

@@ -65,11 +65,10 @@ fn cosmian(version: &str) -> Shared {
     {
         let mut server = kms.0.lock().unwrap();
         server.vendor_identification = Some("cosmian".into());
-        server.server_information = Some(ServerInformation {
-            server_name: Some("Cosmian KMS".into()),
-            server_version: Some(version.into()),
-            ..ServerInformation::default()
-        });
+        server.server_information = Some(ServerInformation::default().with(|made| {
+            made.server_name = Some("Cosmian KMS".into());
+            made.server_version = Some(version.into());
+        }));
     }
     kms
 }
@@ -148,15 +147,13 @@ fn each_recipe_is_a_yes_a_no_or_not_known_and_why() {
 #[test]
 fn what_only_one_key_of_a_pair_says_is_looked_at() {
     // Cosmian KMS says its name, and its Query lists nothing here.
-    let answer = QueryResponse {
-        vendor_identification: Some("cosmian".into()),
-        server_information: Some(ServerInformation {
-            server_name: Some("Cosmian KMS".into()),
-            server_version: Some("5.30.0".into()),
-            ..ServerInformation::default()
-        }),
-        ..QueryResponse::default()
-    };
+    let answer = QueryResponse::default().with(|made| {
+        made.vendor_identification = Some("cosmian".into());
+        made.server_information = Some(ServerInformation::default().with(|made| {
+            made.server_name = Some("Cosmian KMS".into());
+            made.server_version = Some("5.30.0".into());
+        }));
+    });
     let can = |place: &str| {
         let text = format!(
             "format: 1\nname: x\nrecipes:\n  pair:\n    object_type: Key Pair\n    {place}: {{Cryptographic Algorithm: RSA, Cryptographic Length: 3072}}\n"
@@ -225,10 +222,8 @@ fn a_loaded_profile_says_which_product_a_server_is() {
             "0.10.0-rc.1",
         ),
     ] {
-        let answer = QueryResponse {
-            vendor_identification: Some(vendor.into()),
-            ..QueryResponse::default()
-        };
+        let answer =
+            QueryResponse::default().with(|made| made.vendor_identification = Some(vendor.into()));
         assert_eq!(policy.check_answer(&answer, Version::V2_0).measured, None);
         kmipkit::profiles::load_str(&format!(
             "format: 1\nproduct: {product}\nidentifies:\n  vendor_identification: {vendor}\n  version_from: server_version\nversions: [{version}]\nsource: by hand\nsettings: []\n"

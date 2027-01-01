@@ -68,7 +68,7 @@ public sealed class SigningKeyTest : IDisposable
     private KmipEd25519 Ed25519(out string publicKey)
     {
         using Client client = _pool.Acquire();
-        CreateKeyPairResponse pair = client.CreateKeyPair(new CreateKeyPairRequest()
+        CreateKeyPairResponse pair = client.Send(new CreateKeyPairRequest()
             .WithCommonAttributes(new Attributes()
                 .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Ed25519))
             .WithPrivateKeyAttributes(new Attributes().AddUsage(CryptographicUsageMask.Sign))

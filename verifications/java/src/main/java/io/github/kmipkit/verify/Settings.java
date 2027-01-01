@@ -33,7 +33,7 @@ public enum Settings {
     CONSTRAINTS("constraints", Tag.CONSTRAINT) {
         @Override
         Item read(Client client) {
-            GetConstraintsResponse answer = client.getConstraints(new GetConstraintsRequest());
+            GetConstraintsResponse answer = client.send(new GetConstraintsRequest());
             return whole(answer.constraints(), answer.unreadAttributes());
         }
 
@@ -43,12 +43,12 @@ public enum Settings {
         @Override
         void write(Client client, Item item) {
             try {
-                client.setConstraints(new SetConstraintsRequest().constraints(item));
+                client.send(new SetConstraintsRequest().constraints(item));
             } catch (KmipException e) {
                 if (item != null) {
                     throw e;
                 }
-                client.setConstraints(new SetConstraintsRequest().constraints(Item.structure(Tag.CONSTRAINTS)));
+                client.send(new SetConstraintsRequest().constraints(Item.structure(Tag.CONSTRAINTS)));
             }
         }
     },
@@ -56,13 +56,13 @@ public enum Settings {
         @Override
         Item read(Client client) {
             QueryResponse answer =
-                client.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_DEFAULTS_INFORMATION)));
+                client.send(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_DEFAULTS_INFORMATION)));
             return whole(answer.defaultsInformation(), answer.unreadAttributes());
         }
 
         @Override
         void write(Client client, Item item) {
-            client.setDefaults(new SetDefaultsRequest().defaultsInformation(item));
+            client.send(new SetDefaultsRequest().defaultsInformation(item));
         }
     };
 

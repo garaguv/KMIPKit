@@ -13,7 +13,7 @@ import java.util.Objects;
  *
  * <pre>{@code
  * byte[] none = {};
- * CreateResponse made = client.create(new CreateRequest()
+ * CreateResponse made = client.send(new CreateRequest()
  *     .objectType(ObjectType.SYMMETRIC_KEY)
  *     .attributes(Tape.attributesToCreate(TapeFormat.LTO6, kad, none, "XXA012L6")
  *         .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
@@ -21,7 +21,7 @@ import java.util.Objects;
  *         .addUsage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)));
  *
  * // Later, with the KAD that was read from the tape:
- * LocateResponse found = client.locate(new LocateRequest()
+ * LocateResponse found = client.send(new LocateRequest()
  *     .attributes(Tape.attributesToLocate(TapeFormat.LTO6, kad, none)));
  * }</pre>
  *

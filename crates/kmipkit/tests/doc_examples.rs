@@ -194,12 +194,7 @@ mod docs_client_profiles_2 {
         fn with_profiles(query: &QueryRequest, version: Version) -> QueryResponse {
             let mut answer = default_query(query, version);
             if query.query_functions.contains(&QueryFunction::QueryProfiles.into()) {
-                answer.profile_information = vec![ProfileInformation {
-                    profile_name: ProfileName::BaselineClient.into(),
-                    profile_version: None,
-                    server_uri: None,
-                    server_port: None,
-                }];
+                answer.profile_information = vec![ProfileInformation::new(ProfileName::BaselineClient)];
             }
             answer
         }
@@ -955,10 +950,7 @@ mod docs_rust_connecting_14 {
 
         let mut client = Client::builder("kms.example.com")
             .tls(tls)
-            .credential(Credential::UsernameAndPassword {
-                username: "ana".into(),
-                password: Some("the password".into()),
-            })
+            .credential(Credential::username_and_password("ana", Some("the password".into())))
             .connect()?;
         Ok(())
     }
@@ -1131,13 +1123,12 @@ mod docs_rust_cryptography_1 {
         use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm};
 
         // How to encrypt: AES in GCM mode, which also authenticates the data.
-        let gcm = || CryptographicParameters {
-            cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-            block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-            iv_length: Some(96), // in bits
-            tag_length: Some(16), // in bytes: GCM needs both
-            ..CryptographicParameters::default()
-        };
+        let gcm = || CryptographicParameters::default().with(|made| {
+            made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+            made.block_cipher_mode = Some(BlockCipherMode::Gcm.into());
+            made.iv_length = Some(96); // in bits
+            made.tag_length = Some(16); // in bytes: GCM needs both
+        });
 
         let encrypted = client
             .encrypt(&key, b"the invoice of March")
@@ -1199,15 +1190,14 @@ mod docs_rust_cryptography_3 {
             CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod, ValidityIndicator,
         };
 
-        let pss = || CryptographicParameters {
-            cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
-            padding_method: Some(PaddingMethod::Pss.into()),
-            hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-            salt_length: Some(32), // that of the digest
-            mask_generator: Some(MaskGenerator::Mgf1.into()),
-            mask_generator_hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-            ..CryptographicParameters::default()
-        };
+        let pss = || CryptographicParameters::default().with(|made| {
+            made.cryptographic_algorithm = Some(CryptographicAlgorithm::Rsa.into());
+            made.padding_method = Some(PaddingMethod::Pss.into());
+            made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into());
+            made.salt_length = Some(32); // that of the digest
+            made.mask_generator = Some(MaskGenerator::Mgf1.into());
+            made.mask_generator_hashing_algorithm = Some(HashingAlgorithm::Sha256.into());
+        });
         let document = b"pay 100 to Ana";
 
         let signed = client.sign(&private_key, document).parameters(pss()).send()?;
@@ -1241,10 +1231,7 @@ mod docs_rust_cryptography_4 {
         let valid = checked.validity_indicator == Some(ValidityIndicator::Valid.into());
 
         // A digest: no key, the algorithm in the parameters.
-        let sha256 = CryptographicParameters {
-            hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-            ..CryptographicParameters::default()
-        };
+        let sha256 = CryptographicParameters::default().with(|made| made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into()));
         let digest = client.hash(sha256, b"a message").send()?.data.expect("the digest");
 
         // Random bytes from the server's generator.
@@ -1926,10 +1913,7 @@ mod docs_rust_keys_3 {
         // An elliptic curve pair: the curve is an attribute of both keys.
         client
             .create_key_pair(CryptographicAlgorithm::Ec, 256, KeyPurpose::Sign)?
-            .cryptographic_domain_parameters(CryptographicDomainParameters {
-                recommended_curve: Some(RecommendedCurve::P256.into()),
-                ..CryptographicDomainParameters::default()
-            })
+            .cryptographic_domain_parameters(CryptographicDomainParameters::default().with(|made| made.recommended_curve = Some(RecommendedCurve::P256.into())))
             .send()?;
 
         // Anything else: the object type, and every attribute by its name.
@@ -2145,22 +2129,17 @@ mod docs_rust_keys_11 {
         use kmipkit::protocol::operations::KeyWrappingSpecification;
         use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, EncodingOption, WrappingMethod};
 
-        let specification = KeyWrappingSpecification {
-            wrapping_method: WrappingMethod::Encrypt.into(),
-            encryption_key_information: Some(KeyInformation {
-                unique_identifier: wrapping_key.clone(),
-                cryptographic_parameters: Some(CryptographicParameters {
-                    cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-                    block_cipher_mode: Some(BlockCipherMode::NISTKeyWrap.into()),  // RFC 3394
-                    ..CryptographicParameters::default()
-                }),
-            }),
-            mac_signature_key_information: None,
-            attribute_names: Vec::new(),
+        let specification = KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(|made| {
+            made.encryption_key_information = Some(KeyInformation::new(wrapping_key.clone()).with(|made| {
+                made.cryptographic_parameters = Some(CryptographicParameters::default().with(|made| {
+                    made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+                    made.block_cipher_mode = Some(BlockCipherMode::NISTKeyWrap.into()); // RFC 3394
+                }));
+            }));
             // The key bytes alone, not a TTLV structure around them: what any
             // other implementation of RFC 3394 unwraps.
-            encoding_option: Some(EncodingOption::NoEncoding.into()),
-        };
+            made.encoding_option = Some(EncodingOption::NoEncoding.into());
+        });
         let wrapped = client.get(&key).wrapped_with(specification).send()?;
         let block = wrapped.object.key_block().expect("a key has a key block");
         if let Some(KeyValue::Wrapped(bytes)) = &block.key_value {
@@ -2644,15 +2623,16 @@ mod docs_rust_operations_certify_2 {
         use kmipkit::spec::CertificateRequestType;
 
         let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64;
-        let request = CertifyRequest {
-            certificate_request_type: Some(CertificateRequestType::Pkcs10.into()),
-            certificate_request_value: Some(std::fs::read("orders.csr.der")?),
-            attributes: Some(vec![
+        let request = {
+            let mut made = CertifyRequest::default();
+            made.certificate_request_type = Some(CertificateRequestType::Pkcs10.into());
+            made.certificate_request_value = Some(std::fs::read("orders.csr.der")?);
+            made.attributes = Some(vec![
                 Attribute::Name(Name::new("orders-certificate")),
                 Attribute::ActivationDate(now),
                 Attribute::DeactivationDate(now + 90 * 24 * 60 * 60),
-            ]),
-            ..CertifyRequest::default()
+            ]);
+            made
         };
         let issued = client.send(&request)?;
 
@@ -2740,12 +2720,10 @@ mod docs_rust_operations_create_credential_1 {
         use kmipkit::protocol::objects::{ManagedObject, PasswordCredential};
         use kmipkit::spec::CredentialType;
 
-        let credential = PasswordCredential {
-            password: Some(Secret::new(std::env::var("NEW_USER_PASSWORD")?)),
-            password_salt: None,
-            password_salt_algorithm: None,
-            salted_password: None,
-            iteration_count: None,
+        let credential = {
+            let mut made = PasswordCredential::default();
+            made.password = Some(Secret::new(std::env::var("NEW_USER_PASSWORD")?));
+            made
         };
         let created = client
             .create_credential(CredentialType::Password, ManagedObject::PasswordCredential(credential))
@@ -2773,14 +2751,13 @@ mod docs_rust_operations_create_credential_2 {
         }
 
         let seed = client.rng_retrieve(20).send()?.data;
-        let credential = OtpCredential {
-            otp_algorithm: OtpAlgorithm::Totp.into(),
-            otp_digest: Some(CryptographicAlgorithm::HmacSha1.into()),
-            otp_serial: Some("anna-phone".into()),
-            otp_seed: Some(seed.clone()),
-            otp_interval: Some(30),
-            otp_digits: Some(6),
-        };
+        let credential = OtpCredential::new(OtpAlgorithm::Totp).with(|made| {
+            made.otp_digest = Some(CryptographicAlgorithm::HmacSha1.into());
+            made.otp_serial = Some("anna-phone".into());
+            made.otp_seed = Some(seed.clone());
+            made.otp_interval = Some(30);
+            made.otp_digits = Some(6);
+        });
         let created = client
             .create_credential(CredentialType::OneTimePassword, ManagedObject::OtpCredential(credential))
             .send()?;
@@ -2980,13 +2957,7 @@ mod docs_rust_operations_create_user_2 {
             password: String,
             made: &mut Vec<Identifier>,
         ) -> Result<Identifier, Error> {
-            let credential = ManagedObject::PasswordCredential(PasswordCredential {
-                password: Some(Secret::new(password)),
-                password_salt: None,
-                password_salt_algorithm: None,
-                salted_password: None,
-                iteration_count: None,
-            });
+            let credential = ManagedObject::PasswordCredential(PasswordCredential::default().with(|made| made.password = Some(Secret::new(password))));
             let credential = client.create_credential(CredentialType::Password, credential).send()?;
             made.push(credential.unique_identifier.clone());
             let group = client.create_group().name(format!("{name}-group")).send()?;
@@ -3050,9 +3021,7 @@ mod docs_rust_operations_create_2 {
         use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, ObjectType};
 
         let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64;
-        let request = CreateRequest {
-            object_type: ObjectType::SymmetricKey.into(),
-            attributes: vec![
+        let request = CreateRequest::new(ObjectType::SymmetricKey).with(|made| made.attributes = vec![
                 Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
                 Attribute::CryptographicLength(256),
                 Attribute::CryptographicUsageMask(
@@ -3062,9 +3031,7 @@ mod docs_rust_operations_create_2 {
                 Attribute::ActivationDate(now),
                 Attribute::Sensitive(true),
                 Attribute::Extractable(false),
-            ],
-            protection_storage_masks: None,
-        };
+            ]);
         let created = client.send(&request)?;
         println!("created {}", created.unique_identifier);
         Ok(())
@@ -3099,10 +3066,7 @@ mod docs_rust_operations_deactivate_2 {
         client
             .deactivate(&key)
             .with(|request| {
-                request.deactivation_reason = Some(DeactivationReason {
-                    code: DeactivationReasonCode::Unspecified.into(),
-                    message: Some("replaced by the key of 2027".into()),
-                });
+                request.deactivation_reason = Some(DeactivationReason::new(DeactivationReasonCode::Unspecified).with(|made| made.message = Some("replaced by the key of 2027".into())));
             })
             .send()?;
 
@@ -3170,10 +3134,7 @@ mod docs_rust_operations_decapsulate_2 {
             .send()?
             .unique_identifier;
 
-        let parameters = DerivationParameters {
-            derivation_data: vec![Secret::new(b"file transfer v1".to_vec())],
-            ..DerivationParameters::default()
-        };
+        let parameters = DerivationParameters::default().with(|made| made.derivation_data = vec![Secret::new(b"file transfer v1".to_vec())]);
         let aes_key = client
             .derive_key(ObjectType::SymmetricKey, &secret, DerivationMethod::Hkdf, parameters)
             .cryptographic_algorithm(CryptographicAlgorithm::Aes)
@@ -3279,14 +3240,10 @@ mod docs_rust_operations_delegated_login_1 {
         use kmipkit::protocol::operations::{Objects, Operations, Right, Rights};
         use kmipkit::spec::Operation;
 
-        let rights = Rights {
-            rights: vec![Right {
-                usage_limits: None,
-                operations: Some(Operations { operations: vec![Operation::Encrypt.into()] }),
-                objects: Some(Objects { unique_identifiers: vec![key] }),
-                object_groups: None,
-            }],
-        };
+        let rights = Rights::default().with(|made| made.rights = vec![Right::default().with(|made| {
+                made.operations = Some(Operations::default().with(|made| made.operations = vec![Operation::Encrypt.into()]));
+                made.objects = Some(Objects::default().with(|made| made.unique_identifiers = vec![key]));
+            })]);
         let ticket = client.delegated_login(rights).send()?.ticket;
         println!("a ticket of {} bytes", ticket.ticket_value.len());
         Ok(())
@@ -3313,24 +3270,14 @@ mod docs_rust_operations_delegated_login_2 {
         use kmipkit::spec::{Operation, UsageLimitsUnit};
         use kmipkit::{Client, ErrorKind};
 
-        let encrypt = Right {
-            usage_limits: Some(UsageLimits {
-                total: 1_000_000,
-                count: None,
-                unit: UsageLimitsUnit::Byte.into(),
-            }),
-            operations: Some(Operations { operations: vec![Operation::Encrypt.into()] }),
-            objects: Some(Objects { unique_identifiers: vec![key.clone()] }),
-            object_groups: None,
-        };
-        let read_attributes = Right {
-            usage_limits: None,
-            operations: Some(Operations { operations: vec![Operation::GetAttributes.into()] }),
-            objects: None,
-            object_groups: None,
-        };
+        let encrypt = Right::default().with(|made| {
+            made.usage_limits = Some(UsageLimits::new(1_000_000, UsageLimitsUnit::Byte));
+            made.operations = Some(Operations::default().with(|made| made.operations = vec![Operation::Encrypt.into()]));
+            made.objects = Some(Objects::default().with(|made| made.unique_identifiers = vec![key.clone()]));
+        });
+        let read_attributes = Right::default().with(|made| made.operations = Some(Operations::default().with(|made| made.operations = vec![Operation::GetAttributes.into()])));
         let ticket = client
-            .delegated_login(Rights { rights: vec![encrypt, read_attributes] })
+            .delegated_login(Rights::default().with(|made| made.rights = vec![encrypt, read_attributes]))
             .lease_time(LeaseTime::Interval(60 * 60))
             .send()?
             .ticket;
@@ -3419,14 +3366,13 @@ mod docs_rust_operations_derive_key_1 {
         client.activate(&password_id).send()?;
 
         let salt = client.rng_retrieve(16).send()?.data.to_vec();
-        let parameters = DerivationParameters {
-            cryptographic_parameters: Some(
+        let parameters = DerivationParameters::default().with(|made| {
+            made.cryptographic_parameters = Some(
                 CryptographicParameters::new().hashing_algorithm(HashingAlgorithm::Sha256),
-            ),
-            salt: Some(salt.clone()),
-            iteration_count: Some(600_000),
-            ..DerivationParameters::default()
-        };
+            );
+            made.salt = Some(salt.clone());
+            made.iteration_count = Some(600_000);
+        });
         let derived = client
             .derive_key(ObjectType::SymmetricKey, &password_id, DerivationMethod::Pbkdf2, parameters)
             .cryptographic_algorithm(CryptographicAlgorithm::Aes)
@@ -3458,13 +3404,12 @@ mod docs_rust_operations_derive_key_2 {
 
         let master_key = key;    // its Cryptographic Usage Mask has Derive Key
         for customer in ["acme", "globex"] {
-            let parameters = DerivationParameters {
-                cryptographic_parameters: Some(
+            let parameters = DerivationParameters::default().with(|made| {
+                made.cryptographic_parameters = Some(
                     CryptographicParameters::new().hashing_algorithm(HashingAlgorithm::Sha256),
-                ),
-                derivation_data: vec![Secret::new(format!("customer:{customer}").into_bytes())],
-                ..DerivationParameters::default()
-            };
+                );
+                made.derivation_data = vec![Secret::new(format!("customer:{customer}").into_bytes())];
+            });
             let derived = client
                 .derive_key(ObjectType::SymmetricKey, &master_key, DerivationMethod::Hkdf, parameters)
                 .name(format!("customer-{customer}"))
@@ -3779,20 +3724,14 @@ mod docs_rust_operations_export_2 {
 
         let exported = source
             .export(&key)
-            .wrapped_with(KeyWrappingSpecification {
-                wrapping_method: WrappingMethod::Encrypt.into(),
-                encryption_key_information: Some(KeyInformation {
-                    unique_identifier: wrapping_key,
-                    cryptographic_parameters: Some(
+            .wrapped_with(KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(|made| {
+                made.encryption_key_information = Some(KeyInformation::new(wrapping_key).with(|made| made.cryptographic_parameters = Some(
                         CryptographicParameters::new()
                             .cryptographic_algorithm(CryptographicAlgorithm::Aes)
                             .block_cipher_mode(BlockCipherMode::NISTKeyWrap),
-                    ),
-                }),
-                mac_signature_key_information: None,
-                attribute_names: Vec::new(),
-                encoding_option: Some(EncodingOption::NoEncoding.into()),
-            })
+                    )));
+                made.encoding_option = Some(EncodingOption::NoEncoding.into());
+            }))
             .send()?;
         let imported = target
             .import(&key, exported.object)
@@ -4010,11 +3949,7 @@ mod docs_rust_operations_get_usage_allocation_2 {
         const BLOCK: i64 = 1_000_000;
         let key = client
             .create_aes_key(256, KeyPurpose::Encrypt)?
-            .usage_limits(UsageLimits {
-                total: 10 * BLOCK,
-                count: None,    // the server keeps it
-                unit: UsageLimitsUnit::Byte.into(),
-            })
+            .usage_limits(UsageLimits::new(10 * BLOCK, UsageLimitsUnit::Byte))
             .send()?
             .unique_identifier;
         client.activate(&key).send()?;
@@ -4068,21 +4003,15 @@ mod docs_rust_operations_get_2 {
         use kmipkit::protocol::operations::KeyWrappingSpecification;
         use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, EncodingOption, WrappingMethod};
 
-        let specification = KeyWrappingSpecification {
-            wrapping_method: WrappingMethod::Encrypt.into(),
-            encryption_key_information: Some(KeyInformation {
-                unique_identifier: wrapping_key,
-                cryptographic_parameters: Some(
+        let specification = KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(|made| {
+            made.encryption_key_information = Some(KeyInformation::new(wrapping_key).with(|made| made.cryptographic_parameters = Some(
                     CryptographicParameters::new()
                         .cryptographic_algorithm(CryptographicAlgorithm::Aes)
                         .block_cipher_mode(BlockCipherMode::NISTKeyWrap),
-                ),
-            }),
-            mac_signature_key_information: None,
-            attribute_names: Vec::new(),
+                )));
             // Wrap the bytes of the key alone, without a KMIP structure around them.
-            encoding_option: Some(EncodingOption::NoEncoding.into()),
-        };
+            made.encoding_option = Some(EncodingOption::NoEncoding.into());
+        });
         let got = client.get(&key).wrapped_with(specification).send()?;
         let block = got.object.key_block().ok_or("the object has no key block")?;
         let Some(KeyValue::Wrapped(wrapped)) = &block.key_value else {
@@ -5080,7 +5009,7 @@ mod docs_rust_operations_query_asynchronous_requests_2 {
         let requests = client
             .query_asynchronous_requests()
             .with(|request| {
-                request.operations = Some(Operations { operations: vec![Operation::Create.into()] });
+                request.operations = Some(Operations::default().with(|made| made.operations = vec![Operation::Create.into()]));
             })
             .send()?
             .asynchronous_requests;
@@ -5330,10 +5259,7 @@ mod docs_rust_operations_re_provision_1 {
         use kmipkit::protocol::objects::CertificateRequest;
         use kmipkit::spec::CertificateRequestType;
 
-        let certificate_request = CertificateRequest {
-            certificate_request_type: CertificateRequestType::Pkcs10.into(),
-            certificate_request_value: std::fs::read("client.csr.der")?,
-        };
+        let certificate_request = CertificateRequest::new(CertificateRequestType::Pkcs10, std::fs::read("client.csr.der")?);
         let answer = client
             .re_provision()
             .with(|request| request.certificate_request = Some(certificate_request))
@@ -5361,10 +5287,7 @@ mod docs_rust_operations_re_provision_2 {
         use kmipkit::spec::CertificateRequestType;
         use kmipkit::transport::tls::TlsConfig;
 
-        let certificate_request = CertificateRequest {
-            certificate_request_type: CertificateRequestType::Pkcs10.into(),
-            certificate_request_value: std::fs::read("client-new.csr.der")?,
-        };
+        let certificate_request = CertificateRequest::new(CertificateRequestType::Pkcs10, std::fs::read("client-new.csr.der")?);
         let id = client
             .re_provision()
             .with(|request| request.certificate_request = Some(certificate_request))
@@ -5936,11 +5859,10 @@ mod docs_rust_operations_server_query_2 {
                 // Only what the server asked for goes in the answer.
                 if query.query_functions.contains(&QueryFunction::QueryServerInformation.into()) {
                     answer.vendor_identification = Some("Example".into());
-                    answer.server_information = Some(ServerInformation {
-                        product_name: Some("key watcher".into()),
-                        server_version: Some(env!("CARGO_PKG_VERSION").into()),
-                        ..ServerInformation::default()
-                    });
+                    answer.server_information = Some(ServerInformation::default().with(|made| {
+                        made.product_name = Some("key watcher".into());
+                        made.server_version = Some(env!("CARGO_PKG_VERSION").into());
+                    }));
                 }
                 Ok(answer)
             }
@@ -6089,15 +6011,14 @@ mod docs_rust_operations_set_constraints_1 {
         use kmipkit::protocol::operations::{Constraint, Constraints, ObjectTypes};
         use kmipkit::spec::{CryptographicAlgorithm, ObjectType};
 
-        let aes_256 = Constraint {
-            object_types: Some(ObjectTypes { object_types: vec![ObjectType::SymmetricKey.into()] }),
-            object_groups: None,
-            attributes: Some(vec![
+        let aes_256 = Constraint::default().with(|made| {
+            made.object_types = Some(ObjectTypes::default().with(|made| made.object_types = vec![ObjectType::SymmetricKey.into()]));
+            made.attributes = Some(vec![
                 Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
                 Attribute::CryptographicLength(256),
-            ]),
-        };
-        client.set_constraints(Some(Constraints { constraints: vec![aes_256] })).send()?;
+            ]);
+        });
+        client.set_constraints(Some(Constraints::default().with(|made| made.constraints = vec![aes_256]))).send()?;
         Ok(())
     }
 }
@@ -6151,17 +6072,15 @@ mod docs_rust_operations_set_defaults_1 {
         use kmipkit::protocol::operations::{DefaultsInformation, ObjectDefaults};
         use kmipkit::spec::{CryptographicAlgorithm, ObjectType};
 
-        let symmetric_keys = ObjectDefaults {
-            object_type: Some(ObjectType::SymmetricKey.into()),
-            object_types: None,
-            attributes: vec![
+        let symmetric_keys = ObjectDefaults::default().with(|made| {
+            made.object_type = Some(ObjectType::SymmetricKey.into());
+            made.attributes = vec![
                 Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
                 Attribute::CryptographicLength(256),
-            ],
-            object_groups: None,
-        };
+            ];
+        });
         client
-            .set_defaults(Some(DefaultsInformation { object_defaults: vec![symmetric_keys] }))
+            .set_defaults(Some(DefaultsInformation::default().with(|made| made.object_defaults = vec![symmetric_keys])))
             .send()?;
         Ok(())
     }
@@ -6194,12 +6113,10 @@ mod docs_rust_operations_set_defaults_2 {
                 entry.attributes.retain(|attribute| !matches!(attribute, Attribute::Extractable(_)));
                 entry.attributes.push(wanted);
             }
-            None => defaults.object_defaults.push(ObjectDefaults {
-                object_type: Some(ObjectType::PrivateKey.into()),
-                object_types: None,
-                attributes: vec![wanted],
-                object_groups: None,
-            }),
+            None => defaults.object_defaults.push(ObjectDefaults::default().with(|made| {
+                made.object_type = Some(ObjectType::PrivateKey.into());
+                made.attributes = vec![wanted];
+            })),
         }
         client.set_defaults(Some(defaults)).send()?;
         Ok(())
@@ -6319,9 +6236,9 @@ mod docs_rust_operations_sign_2 {
             hasher.update(&chunk[..size]);
         }
 
-        let request = SignRequest {
-            unique_identifier: Some(private_key),
-            cryptographic_parameters: Some(
+        let request = SignRequest::default().with(|made| {
+            made.unique_identifier = Some(private_key);
+            made.cryptographic_parameters = Some(
                 CryptographicParameters::new()
                     .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
                     .padding_method(PaddingMethod::Pss)
@@ -6329,10 +6246,9 @@ mod docs_rust_operations_sign_2 {
                     .salt_length(32) // that of the digest
                     .mask_generator(MaskGenerator::Mgf1)
                     .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
-            ),
-            digested_data: Some(hasher.finish().to_vec()),
-            ..SignRequest::default()
-        };
+            );
+            made.digested_data = Some(hasher.finish().to_vec());
+        });
         let signature = client.send(&request)?.signature_data.ok_or("no signature")?;
         std::fs::write("release.tar.gz.sig", signature)?;
         Ok(())
@@ -6383,9 +6299,10 @@ mod docs_rust_operations_signature_verify_2 {
         };
 
         let digest = openssl::sha::sha256(&std::fs::read("release.tar.gz")?);
-        let request = SignatureVerifyRequest {
-            unique_identifier: Some(public_key),
-            cryptographic_parameters: Some(
+        let request = {
+            let mut made = SignatureVerifyRequest::default();
+            made.unique_identifier = Some(public_key);
+            made.cryptographic_parameters = Some(
                 CryptographicParameters::new()
                     .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
                     .padding_method(PaddingMethod::Pss)
@@ -6393,10 +6310,10 @@ mod docs_rust_operations_signature_verify_2 {
                     .salt_length(32) // that of the digest
                     .mask_generator(MaskGenerator::Mgf1)
                     .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
-            ),
-            digested_data: Some(digest.to_vec()),
-            signature_data: Some(std::fs::read("release.tar.gz.sig")?),
-            ..SignatureVerifyRequest::default()
+            );
+            made.digested_data = Some(digest.to_vec());
+            made.signature_data = Some(std::fs::read("release.tar.gz.sig")?);
+            made
         };
         match client.send(&request) {
             Ok(answer) => match answer.validity_indicator {
@@ -6450,11 +6367,10 @@ mod docs_rust_operations_validate_2 {
             certificates.push(Certificate::new(CertificateType::X509, std::fs::read(file)?));
         }
         let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64;
-        let request = ValidateRequest {
-            certificates,
-            validity_date: Some(now + 30 * 24 * 60 * 60),
-            ..ValidateRequest::default()
-        };
+        let request = ValidateRequest::default().with(|made| {
+            made.certificates = certificates;
+            made.validity_date = Some(now + 30 * 24 * 60 * 60);
+        });
         match client.send(&request)?.validity_indicator {
             Enumerated::Known(ValidityIndicator::Valid) => println!("valid in 30 days"),
             Enumerated::Known(ValidityIndicator::Invalid) => println!("renew it now"),
@@ -6767,18 +6683,17 @@ mod docs_rust_post_quantum_1 {
         use kmipkit::protocol::operations::CreateKeyPairRequest;
         use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
 
-        let pair = client.send(&CreateKeyPairRequest {
-            common_attributes: Some(vec![Attribute::CryptographicAlgorithm(
+        let pair = client.send(&CreateKeyPairRequest::default().with(|made| {
+            made.common_attributes = Some(vec![Attribute::CryptographicAlgorithm(
                 CryptographicAlgorithm::MlDsa65.into(),
-            )]),
-            private_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+            )]);
+            made.private_key_attributes = Some(vec![Attribute::CryptographicUsageMask(
                 CryptographicUsageMask::SIGN,
-            )]),
-            public_key_attributes: Some(vec![Attribute::CryptographicUsageMask(
+            )]);
+            made.public_key_attributes = Some(vec![Attribute::CryptographicUsageMask(
                 CryptographicUsageMask::VERIFY,
-            )]),
-            ..CreateKeyPairRequest::default()
-        })?;
+            )]);
+        }))?;
         client.activate(&pair.private_key_unique_identifier).send()?;
         client.activate(&pair.public_key_unique_identifier).send()?;
         Ok(())
@@ -7000,10 +6915,7 @@ mod docs_rust_requests_1 {
 
         // The same request written whole: every field is public, and `Default`
         // leaves the optional ones out.
-        let written = GetRequest {
-            unique_identifier: Some(Identifier::from("backups-2026")),
-            ..Default::default()
-        };
+        let written = GetRequest::default().with(|made| made.unique_identifier = Some(Identifier::from("backups-2026")));
         let got = client.send(&written)?;
         Ok(())
     }
@@ -7925,12 +7837,9 @@ mod docs_rust_vendors_4 {
         let item: Ttlv = todo!();
         use kmipkit::vendors::cosmian;
 
-        let subject = cosmian::CertificateAttributes {
-            subject_cn: "www.example.com".into(),
-            subject_o: "Example".into(),
-            subject_c: "ES".into(),
-            ..Default::default()
-        };
+        let mut subject = cosmian::CertificateAttributes::subject("www.example.com");
+        subject.subject_o = "Example".into();
+        subject.subject_c = "ES".into();
         // The structure converts into an attribute; `subject.to_ttlv()` is the
         // same item.
         client.certify(&public_key).attribute(subject).send()?;
@@ -8061,11 +7970,7 @@ mod docs_rust_vendors_10 {
         let field = Ttlv::new(TagId::new(0x54_0001)?, Value::TextString("gold".into()));
         let answer = client
             .get("an-id")
-            .message_extension(MessageExtension {
-                vendor_identification: "example".into(),
-                criticality_indicator: false,
-                vendor_extension: vec![field],
-            })
+            .message_extension(MessageExtension::new("example", false).with(|made| made.vendor_extension = vec![field]))
             .send()?;
         for extension in &answer.message_extensions {
             println!("{}", extension.vendor_identification);

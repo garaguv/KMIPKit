@@ -96,12 +96,8 @@ pub unsafe extern "C" fn kmip_import_request_set_private_key_seed(
             let made = ImportRequest::private_key_seed(name, algorithm, seed, usage)?;
             let last = offset_of!(kmip_import_request, object);
             reaching(request, last, size_of::<*const kmip_item>())?;
-            let stored = RegisterRequest {
-                object_type: made.object_type,
-                attributes: made.attributes,
-                object: made.object,
-                protection_storage_masks: None,
-            };
+            let stored = RegisterRequest::new(made.object_type, made.object)
+                .with(|stored| stored.attributes = made.attributes);
             set(ptr::null_mut(), attributes, object, &stored)?;
             let request = &mut *request;
             request.unique_identifier = *id;

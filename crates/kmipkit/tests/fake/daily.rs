@@ -86,18 +86,14 @@ impl FakeServer {
     pub(super) fn says_quantum_safe(&self, response: &mut QueryResponse, asked: [bool; 2]) {
         let [capabilities, profiles] = asked;
         if capabilities && self.quantum_safe.is_some() {
-            response.capability_information = vec![CapabilityInformation {
-                quantum_safe_capability: self.quantum_safe,
-                ..CapabilityInformation::default()
-            }];
+            response.capability_information = vec![
+                CapabilityInformation::default()
+                    .with(|made| made.quantum_safe_capability = self.quantum_safe),
+            ];
         }
         if profiles && self.quantum_safe_profile {
-            response.profile_information = vec![ProfileInformation {
-                profile_name: ProfileName::QuantumSafeServer.into(),
-                profile_version: None,
-                server_uri: None,
-                server_port: None,
-            }];
+            response.profile_information =
+                vec![ProfileInformation::new(ProfileName::QuantumSafeServer)];
         }
     }
 
@@ -199,15 +195,7 @@ impl FakeServer {
         self.free(&request.attributes, "")?;
         let key = KeyBlock::raw(key, algorithm, bits);
         let id = self.store(ManagedObject::SymmetricKey(key), request.attributes);
-        let response = DeriveKeyResponse {
-            unique_identifier: id.into(),
-            raw_ttlv: Default::default(),
-            raw_json: Default::default(),
-            raw_xml: Default::default(),
-            extensions: Vec::new(),
-            unread_attributes: Vec::new(),
-            message_extensions: Vec::new(),
-        };
+        let response = DeriveKeyResponse::new(id);
         response.encode(version).map_err(invalid)
     }
 }

@@ -15,7 +15,7 @@ use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{
     MessageExtension, ResponseBatchItem, ResponseHeader, ResponseMessage,
 };
-use kmipkit::protocol::operations::{CreateResponse, GetRequest, KeyPurpose, Payload};
+use kmipkit::protocol::operations::{CreateResponse, KeyPurpose, Payload};
 use kmipkit::spec::{
     AsynchronousIndicator, BatchErrorContinuationOption, Enumeration, ObjectType, Operation,
     ResultReason, ResultStatus, Tag,
@@ -104,10 +104,7 @@ fn a_failed_request_stops_the_batch_unless_told_to_continue() {
 fn a_batch_carries_the_credentials_and_leaves_them_with_the_client() {
     let shared = Shared::new(&[Version::V2_1]);
     let mut client = Client::over(shared.clone(), Version::V2_1);
-    let credential = Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("secret".into()),
-    };
+    let credential = Credential::username_and_password("ana", Some("secret".into()));
     client.add_credential(credential.clone());
     let create = client
         .create_aes_key(128, KeyPurpose::Encrypt)
@@ -145,10 +142,8 @@ fn what_cannot_be_sent_is_an_error_before_anything_travels() {
     ));
 
     // Finding an object by name is KMIP 3.0.
-    let by_name = GetRequest {
-        unique_identifier: Some(Identifier::Name("backups".into())),
-        ..client.get("x").into_request()
-    };
+    let by_name = (client.get("x").into_request())
+        .with(|made| made.unique_identifier = Some(Identifier::Name("backups".into())));
     let mut batch = client.batch();
     let kept = batch.add(&get).unwrap();
     assert!(matches!(batch.add(&by_name), Err(Error::InvalidRequest(_))));
@@ -259,16 +254,7 @@ fn created(id: &str) -> ResponseBatchItem {
 }
 
 fn created_in(version: Version, id: &str) -> ResponseBatchItem {
-    let payload = CreateResponse {
-        object_type: ObjectType::SymmetricKey.into(),
-        unique_identifier: id.into(),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: Vec::new(),
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
-    };
+    let payload = CreateResponse::new(ObjectType::SymmetricKey, id);
     let payload = payload.encode(version).unwrap();
     ResponseBatchItem::success(Operation::Create, payload)
 }
@@ -276,10 +262,8 @@ fn created_in(version: Version, id: &str) -> ResponseBatchItem {
 #[test]
 fn answers_without_identifiers_go_by_position_and_strays_are_refused() {
     // KMIP 3.0 has no Unique Batch Item ID: answers come in order.
-    let two = ResponseMessage {
-        header: ResponseHeader::new(Version::V3_0, 0),
-        batch_items: vec![created("a"), created("b")],
-    };
+    let two = ResponseMessage::new(ResponseHeader::new(Version::V3_0, 0))
+        .with(|made| made.batch_items = vec![created("a"), created("b")]);
     let mut client = Client::over(Canned(two.clone()), Version::V3_0);
     let create = client
         .create_aes_key(128, KeyPurpose::Encrypt)
@@ -314,10 +298,10 @@ fn answers_without_identifiers_go_by_position_and_strays_are_refused() {
 #[test]
 fn an_answer_without_its_identifier_is_not_taken_for_one_of_several() {
     let answers = |items: Vec<ResponseBatchItem>| {
-        Canned(ResponseMessage {
-            header: ResponseHeader::new(Version::V2_1, 0),
-            batch_items: items,
-        })
+        Canned(
+            ResponseMessage::new(ResponseHeader::new(Version::V2_1, 0))
+                .with(|made| made.batch_items = items),
+        )
     };
     let two = || {
         let item = |id| created_in(Version::V2_1, id);
@@ -378,10 +362,8 @@ fn an_answer_without_its_identifier_is_not_taken_for_one_of_several() {
 
 #[test]
 fn a_receipt_is_of_its_batch_only_and_debug_shows_no_payload() {
-    let message = ResponseMessage {
-        header: ResponseHeader::new(Version::V3_0, 0),
-        batch_items: vec![created("the-payload")],
-    };
+    let message = ResponseMessage::new(ResponseHeader::new(Version::V3_0, 0))
+        .with(|made| made.batch_items = vec![created("the-payload")]);
     let mut client = Client::over(Canned(message), Version::V3_0);
     let create = client
         .create_aes_key(128, KeyPurpose::Encrypt)
@@ -408,15 +390,10 @@ fn a_receipt_is_of_its_batch_only_and_debug_shows_no_payload() {
 fn a_critical_extension_of_a_response_rejects_it() {
     for critical in [false, true] {
         let mut item = created_in(Version::V2_1, "a");
-        item.message_extensions.push(MessageExtension {
-            vendor_identification: "example".into(),
-            criticality_indicator: critical,
-            vendor_extension: Vec::new(),
-        });
-        let message = ResponseMessage {
-            header: ResponseHeader::new(Version::V2_1, 0),
-            batch_items: vec![item],
-        };
+        item.message_extensions
+            .push(MessageExtension::new("example", critical));
+        let message = ResponseMessage::new(ResponseHeader::new(Version::V2_1, 0))
+            .with(|made| made.batch_items = vec![item]);
         let mut client = Client::over(Canned(message), Version::V2_1);
         let answer = client
             .create_aes_key(128, KeyPurpose::Encrypt)
@@ -458,10 +435,8 @@ fn the_asynchronous_indicator_goes_in_the_header_and_pending_is_reported() {
     pending.result_status = ResultStatus::OperationPending.into();
     pending.asynchronous_correlation_value = Some(vec![7; 4]);
     pending.payload = None;
-    let deferred = ResponseMessage {
-        header: ResponseHeader::new(Version::V3_0, 0),
-        batch_items: vec![pending],
-    };
+    let deferred = ResponseMessage::new(ResponseHeader::new(Version::V3_0, 0))
+        .with(|made| made.batch_items = vec![pending]);
     let mut client = Client::over(Canned(deferred), Version::V3_0);
     let asked = client
         .create_aes_key(128, KeyPurpose::Encrypt)
@@ -484,17 +459,14 @@ fn the_asynchronous_indicator_goes_in_the_header_and_pending_is_reported() {
 
 #[test]
 fn every_response_keeps_the_message_it_came_in() {
-    let message = ResponseMessage {
-        header: ResponseHeader::new(Version::V3_0, 0),
-        batch_items: vec![created("a"), created("b")],
-    };
+    let message = ResponseMessage::new(ResponseHeader::new(Version::V3_0, 0))
+        .with(|made| made.batch_items = vec![created("a"), created("b")]);
     let sent = ttlv::encode(&message.encode().unwrap()).unwrap();
 
     // One request: the whole message, as the server wrote it.
-    let one = ResponseMessage {
-        batch_items: vec![created("a")],
-        ..message.clone()
-    };
+    let one = message
+        .clone()
+        .with(|made| made.batch_items = vec![created("a")]);
     let one_sent = ttlv::encode(&one.encode().unwrap()).unwrap();
     let mut client = Client::over(Canned(one), Version::V3_0);
     let response = client
@@ -528,16 +500,7 @@ fn every_response_keeps_the_message_it_came_in() {
 
     // It says where a response came from, not what it says: it does not
     // count in comparisons, is not shown, and is not encoded.
-    let built = CreateResponse {
-        object_type: ObjectType::SymmetricKey.into(),
-        unique_identifier: "a".into(),
-        raw_ttlv: Default::default(),
-        raw_json: Default::default(),
-        raw_xml: Default::default(),
-        extensions: Vec::new(),
-        unread_attributes: Vec::new(),
-        message_extensions: Vec::new(),
-    };
+    let built = CreateResponse::new(ObjectType::SymmetricKey, "a");
     assert!(built.raw_ttlv.is_empty());
     assert_eq!(first, built);
     assert_eq!(

@@ -23,7 +23,7 @@ the server has to say.
 What the server is and which operations it has.
 
 ```csharp
-QueryResponse answer = client.Query(new QueryRequest().WithQueryFunctions([
+QueryResponse answer = client.Send(new QueryRequest().WithQueryFunctions([
     QueryFunction.QueryServerInformation, QueryFunction.QueryOperations]));
 Console.WriteLine($"made by {answer.VendorIdentification}");
 foreach (uint operation in answer.Operations ?? [])
@@ -40,7 +40,7 @@ says what is missing. It is better than an error in the middle of the work.
 ```csharp
 static List<string> Missing(Client client)
 {
-    QueryResponse server = client.Query(new QueryRequest().WithQueryFunctions([
+    QueryResponse server = client.Send(new QueryRequest().WithQueryFunctions([
         QueryFunction.QueryOperations, QueryFunction.QueryObjects, QueryFunction.QueryProfiles]));
     IReadOnlyList<uint> operations = server.Operations ?? [];
     IReadOnlyList<uint> types = server.ObjectTypes ?? [];

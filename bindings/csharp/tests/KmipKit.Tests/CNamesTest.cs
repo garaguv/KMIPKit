@@ -15,7 +15,7 @@ public sealed class CNamesTest
     [Theory]
     [InlineData("kmip_locate", "Client.Locate")]
     [InlineData("kmip_client_version", "Client.Version")]
-    [InlineData("kmip_async_create", "AsyncPool.CreateAsync")]
+    [InlineData("kmip_async_create", "AsyncPool.Create")]
     [InlineData("kmip_options", "ClientOptions")]
     [InlineData("kmip_options.timeout_ms", "ClientOptions.Timeout")]
     [InlineData("kmip_options.ca_pem", "ClientOptions.CaPem")]
@@ -94,7 +94,7 @@ public sealed class CNamesTest
     {
         TestServer.EnsureLibraryLoaded();
         using var client = Client.Over(new NothingIsSent(), KmipVersion.V2_1);
-        var missing = Assert.Throws<KmipLibraryException>(() => client.Create(new CreateRequest()));
+        var missing = Assert.Throws<KmipLibraryException>(() => client.Send(new CreateRequest()));
         Assert.Equal("KMIPKit: ObjectType: is required", missing.Message);
         var notIn = Assert.Throws<KmipLibraryException>(
             () => client.ValidateRequest(new GetRequest().WithUniqueIdentifier(Id.Name("a-name"))));

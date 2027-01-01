@@ -128,11 +128,7 @@ public sealed class OperationsTest
     /// <summary>Calls the method of <paramref name="on"/> that is of the operation.</summary>
     private static object Call(object on, object request)
     {
-        // Those of data in parts send nothing yet (CommonPartsTest).
-        MethodInfo method = Assert.Single(on.GetType().GetMethods(),
-            each => !each.Name.EndsWith("Parts", StringComparison.Ordinal) && each.GetParameters() is [var first, ..] && first.ParameterType == request.GetType()
-                && each.GetParameters().Skip(1).All(more => more.IsOptional));
-        return Invoke(method, on, [request, .. method.GetParameters().Skip(1).Select(_ => Type.Missing)]);
+        return on is Client client ? client.Send((dynamic)request) : ((AsyncPool)on).SendAsync((dynamic)request);
     }
 
     /// <summary>Calls a method that takes a request or a receipt of any operation.</summary>
@@ -313,7 +309,7 @@ public sealed class OperationsTest
             using Client client = Client.Connect(Options(version));
             foreach (string operation in Operations(samples).Where(name => name != "Poll"))
             {
-                PollResponse polled = client.Poll(
+                PollResponse polled = client.Send(
                     new PollRequest { AsynchronousCorrelationValue = System.Text.Encoding.UTF8.GetBytes(operation) });
                 Type type = typeof(Client).Assembly.GetType($"KmipKit.{operation}Response", throwOnError: true)!;
                 MethodInfo read = type.GetMethod("FromPoll", [typeof(PollResponse), typeof(KmipVersion)])!;

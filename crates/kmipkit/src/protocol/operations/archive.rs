@@ -9,6 +9,7 @@ use crate::protocol::layout::{Required, Target, Typed};
 
 payload! {
     /// The request payload of *Archive*.
+    #[derive(Default)]
     pub struct ArchiveRequest in RequestPayload {
         /// *Unique Identifier* of the object to archive. `None`, only in KMIP
         /// 2.x, means the ID Placeholder.

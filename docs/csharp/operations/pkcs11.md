@@ -29,7 +29,7 @@ Calls `C_Initialize`, the first function of PKCS#11. Functions are numbered
 by their place in the list of PKCS#11, from 1: `Pkcs11Function` has them all.
 
 ```csharp
-Pkcs11Response initialized = client.Pkcs11(new Pkcs11Request()
+Pkcs11Response initialized = client.Send(new Pkcs11Request()
     .WithFunction(Pkcs11Function.CInitialize)
     .WithInputParameters([1]));                     // version 1 of how parameters are written
 if (initialized.ReturnCode != 0)                    // 0 is CKR_OK
@@ -54,7 +54,7 @@ static string CryptokiLibrary(Client client)
 
     byte[]? Call(string name, uint function, byte[]? input = null)
     {
-        Pkcs11Response answer = client.Pkcs11(new Pkcs11Request()
+        Pkcs11Response answer = client.Send(new Pkcs11Request()
             .WithFunction(function)
             .WithCorrelationValue(correlation)
             .WithInputParameters(input));

@@ -472,10 +472,10 @@ mod tests {
         let mut session = Session::new(link, Vec::new(), None, None, None);
         let mut see = |ids: Vec<String>| {
             let unique_identifiers = ids.into_iter().map(Into::into).collect();
-            session.see(&LocateResponse {
-                unique_identifiers,
-                ..LocateResponse::default()
-            });
+            session.see(
+                &LocateResponse::default()
+                    .with(|made| made.unique_identifiers = unique_identifiers),
+            );
             (session.seen.len(), session.has_seen("new"))
         };
         assert_eq!(see(vec!["1".into(), "2".into(), "1".into()]), (2, false));

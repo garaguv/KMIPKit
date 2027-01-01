@@ -361,14 +361,13 @@ fn command_line(s: &mut Session) {
         |s| {
             let folder = Folder::new(s)?;
             let secret = String::from_utf8_lossy(TEXT).into_owned();
-            let object = ManagedObject::SecretData(SecretData {
-                secret_data_type: SecretDataType::Password.into(),
-                key_block: KeyBlock {
-                    cryptographic_algorithm: None,
-                    cryptographic_length: None,
-                    ..KeyBlock::raw(TEXT, CryptographicAlgorithm::Aes, 0)
-                },
-            });
+            let object = ManagedObject::SecretData(SecretData::new(
+                SecretDataType::Password,
+                (KeyBlock::raw(TEXT, CryptographicAlgorithm::Aes, 0)).with(|made| {
+                    made.cryptographic_algorithm = None;
+                    made.cryptographic_length = None;
+                }),
+            ));
             let usage = Attribute::CryptographicUsageMask(CryptographicUsageMask::DERIVE_KEY);
             let name = s.name();
             let made = s.go("Register", |c| {

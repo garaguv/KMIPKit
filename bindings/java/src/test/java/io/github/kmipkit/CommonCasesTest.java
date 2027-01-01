@@ -506,7 +506,7 @@ class CommonCasesTest {
         assertNull(new GetAttributesRequest().attributeReferences(null).attributeReferences());
         RevocationReason reason = new RevocationReason().code(RevocationReasonCode.SUPERSEDED).message("old");
         try (Client client = Client.over(transport, KmipVersion.V2_1)) {
-            assertThrows(KmipException.class, () -> client.get(get));
+            assertThrows(KmipException.class, () -> client.send(get));
             assertThrows(KmipException.class, () -> client.revoke("a-key", reason).send());
             assertThrows(KmipException.class, () -> client.retire("a-key", reason).state(State.ACTIVE).send());
             Name name = new Name().value("b-key").nameType(NameType.UNINTERPRETED_TEXT_STRING);
@@ -515,9 +515,9 @@ class CommonCasesTest {
                 () -> client.createAesKey(128, KeyPurpose.ENCRYPT).attribute(name).send());
             Certificate certificate = new Certificate().certificateType(CertificateType.X_509)
                 .certificateValue(new byte[] {1, 2});
-            assertThrows(KmipException.class, () -> client.validate(new ValidateRequest().certificates(certificate)));
+            assertThrows(KmipException.class, () -> client.send(new ValidateRequest().certificates(certificate)));
             client.addCredential(new CredentialUsernameAndPassword().username("user").password("pass"));
-            assertThrows(KmipException.class, () -> client.get(get));
+            assertThrows(KmipException.class, () -> client.send(get));
         }
         List<String[]> expected = rows("structure_where_an_item_is_asked");
         assertEquals(expected.size(), sent.size());
@@ -542,7 +542,7 @@ class CommonCasesTest {
                     .attributeReference(Structures.attributeReference(Tag.ACTIVATION_DATE))
                     .adjustmentType(AdjustmentType.INCREMENT)
                     .adjustmentValue(Item.decode(Encoding.TTLV, unhex(row[1])));
-                assertThrows(KmipException.class, () -> client.adjustAttribute(adjust));
+                assertThrows(KmipException.class, () -> client.send(adjust));
             }
         }
         assertEquals(expected.size(), sent.size());
@@ -750,7 +750,7 @@ class CommonCasesTest {
     void commonRequestOfReProvision() {
         try (InMemory on = new InMemory()) {
             Item certificate = Structures.certificate(CertificateType.X_509, "der".getBytes(StandardCharsets.UTF_8));
-            fails(ErrorKind.SERVER, () -> on.client.reProvision(new ReProvisionRequest().certificate(certificate)));
+            fails(ErrorKind.SERVER, () -> on.client.send(new ReProvisionRequest().certificate(certificate)));
             assertEquals(Operation.RE_PROVISION, on.sent.get(0).find(Tag.OPERATION).enumerationValue());
             assertEquals(certificate, on.sent.get(0).find(Tag.CERTIFICATE));
         }
@@ -1105,7 +1105,7 @@ class CommonCasesTest {
             on.client.setTrace(event -> {
                 throw new IllegalStateException("the trace fails");
             });
-            on.client.discoverVersions(new DiscoverVersionsRequest());
+            on.client.send(new DiscoverVersionsRequest());
             assertEquals(1, on.sent.size());
         }
     }
@@ -1116,7 +1116,7 @@ class CommonCasesTest {
             throw new IllegalStateException("the tunnel is gone");
         }, KmipVersion.V2_1)) {
             KmipException failed =
-                fails(ErrorKind.CONNECTION, () -> client.discoverVersions(new DiscoverVersionsRequest()));
+                fails(ErrorKind.CONNECTION, () -> client.send(new DiscoverVersionsRequest()));
             StringWriter all = new StringWriter();
             failed.printStackTrace(new PrintWriter(all));
             assertTrue(all.toString().contains("the tunnel is gone"), all.toString());
@@ -1138,9 +1138,9 @@ class CommonCasesTest {
                     }, KmipVersion.V2_1);
                      AsyncPool pool = AsyncPool.over(request -> CompletableFuture.failedFuture(failure),
                          KmipVersion.V2_1)) {
-                    KmipException failed = fails(kind, () -> client.discoverVersions(new DiscoverVersionsRequest()));
+                    KmipException failed = fails(kind, () -> client.send(new DiscoverVersionsRequest()));
                     CompletionException other = assertThrows(CompletionException.class,
-                        () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
+                        () -> pool.send(new DiscoverVersionsRequest()).join());
                     KmipException failedToo = (KmipException) other.getCause();
                     assertEquals(kind, failedToo.kind(), failure.toString());
                     for (KmipException each : List.of(failed, failedToo)) {
@@ -1560,9 +1560,9 @@ class CommonCasesTest {
         for (boolean waits : new boolean[] {false, true}) {
             Told told = new Told();
             AsyncPool pool = AsyncPool.over(told, KmipVersion.V2_1);
-            CompletableFuture<DiscoverVersionsResponse> first = pool.discoverVersions(new DiscoverVersionsRequest());
+            CompletableFuture<DiscoverVersionsResponse> first = pool.send(new DiscoverVersionsRequest());
             told.asked.acquire();
-            CompletableFuture<DiscoverVersionsResponse> second = pool.discoverVersions(new DiscoverVersionsRequest());
+            CompletableFuture<DiscoverVersionsResponse> second = pool.send(new DiscoverVersionsRequest());
             CompletableFuture<Void> closed = CompletableFuture.completedFuture(null);
             if (waits) {
                 closed = CompletableFuture.runAsync(pool::close);
@@ -1578,7 +1578,7 @@ class CommonCasesTest {
             }
             assertTrue(pool.isClosed());
             CompletionException late = assertThrows(CompletionException.class,
-                () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
+                () -> pool.send(new DiscoverVersionsRequest()).join());
             assertTrue(late.getCause() instanceof IllegalStateException, late.toString());
             Thread.sleep(50);
             assertFalse(first.isDone());
@@ -1596,7 +1596,7 @@ class CommonCasesTest {
         pool.closeNow();
         assertTrue(client.isClosed());
         CompletionException late = assertThrows(CompletionException.class,
-            () -> client.discoverVersions(new DiscoverVersionsRequest()).join());
+            () -> client.send(new DiscoverVersionsRequest()).join());
         assertTrue(late.getCause() instanceof IllegalStateException, late.toString());
         pool.close();
     }
@@ -1665,7 +1665,7 @@ class CommonCasesTest {
         try (AsyncPool pool = AsyncPool.over(told, KmipVersion.V2_1)) {
             Instant started = Instant.now();
             CompletionException failed = assertThrows(CompletionException.class,
-                () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
+                () -> pool.send(new DiscoverVersionsRequest()).join());
             assertEquals(ErrorKind.TIMEOUT, ((KmipException) failed.getCause()).kind());
             assertTrue(Duration.between(started, Instant.now()).toSeconds() < 20);
         }
@@ -1676,11 +1676,11 @@ class CommonCasesTest {
         Told told = new Told();
         told.wait = Duration.ofMillis(50);
         try (AsyncPool pool = AsyncPool.over(told, KmipVersion.V2_1)) {
-            CompletableFuture<?> first = pool.discoverVersions(new DiscoverVersionsRequest());
+            CompletableFuture<?> first = pool.send(new DiscoverVersionsRequest());
             told.asked.acquire();
             Instant started = Instant.now();
             CompletionException failed = assertThrows(CompletionException.class,
-                () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
+                () -> pool.send(new DiscoverVersionsRequest()).join());
             assertEquals(ErrorKind.POOL_TIMEOUT, ((KmipException) failed.getCause()).kind());
             assertTrue(Duration.between(started, Instant.now()).toSeconds() < 20);
             told.answers.complete(null);
@@ -1700,7 +1700,7 @@ class CommonCasesTest {
                     AsyncPool one = taken ? pool.acquire().join() : pool;
                     try (Batch batch = one.batch()) {
                         batch.add(destroy);
-                        for (CompletableFuture<?> asked : List.of(one.destroy(destroy), batch.sendAsync())) {
+                        for (CompletableFuture<?> asked : List.of(one.send(destroy), batch.sendAsync())) {
                             KmipException refused =
                                 (KmipException) assertThrows(CompletionException.class, asked::join).getCause();
                             if (row[0].equals("done")) {
@@ -1733,14 +1733,14 @@ class CommonCasesTest {
                 given.join().cancel(false);
                 return Verdict.send();
             });
-            CompletableFuture<?> judged = pool.discoverVersions(new DiscoverVersionsRequest());
+            CompletableFuture<?> judged = pool.send(new DiscoverVersionsRequest());
             given.complete(judged);
             assertThrows(CancellationException.class, judged::join);
             while (pool.inFlight() > 0) {
                 Thread.sleep(1);
             }
             pool.setRequestHook(null);
-            CompletableFuture<?> underWay = pool.discoverVersions(new DiscoverVersionsRequest());
+            CompletableFuture<?> underWay = pool.send(new DiscoverVersionsRequest());
             told.asked.acquire();
             assertTrue(underWay.cancel(false));
         }

@@ -89,6 +89,8 @@ func (k *RotationProblemKind) UnmarshalText(text []byte) error {
 // RotationProblem is something that is not as it should be after a Rotate, a
 // Migrate or a RenewCertificate, although the new key or certificate was made.
 type RotationProblem struct {
+	_ struct{}
+
 	Kind RotationProblemKind `json:"kind"`
 	// Message is the same in words, with the identifier of the key; it may
 	// have text of a server: print it with %q.
@@ -99,6 +101,8 @@ type RotationProblem struct {
 // Created, and the states read afterwards: nil if one could not be read,
 // and PublicState if it is not a pair.
 type RotatedKey struct {
+	_ struct{}
+
 	UniqueIdentifier kmipkit.ID     `json:"unique_identifier"`
 	PublicKey        kmipkit.ID     `json:"public_key"`
 	State            *kmipkit.State `json:"state"`
@@ -184,6 +188,8 @@ func (i identifiers) write(from any) ([]byte, error) {
 
 // Rotated is what Rotate or Migrate did.
 type Rotated struct {
+	_ struct{}
+
 	// Created is the new key, which has the name now.
 	Created RotatedKey `json:"created"`
 	// Replaced is the key it replaces, which the server keeps: what
@@ -195,6 +201,8 @@ type Rotated struct {
 
 // RotateOptions are the options of Rotate and RotateIfDue.
 type RotateOptions struct {
+	_ struct{}
+
 	// Offset is after how long the new key is Active, in whole seconds.
 	// nil: at once. Until it passes, Key finds no Active key.
 	Offset *time.Duration
@@ -259,6 +267,8 @@ func (r *Rules) UnmarshalText(text []byte) error {
 // RulesToday is what the rules in force say of a key: with RulesRefused, the
 // Policy and its Rule; Why it is refused, or what is not known.
 type RulesToday struct {
+	_ struct{}
+
 	Rules  Rules  `json:"rules"`
 	Policy string `json:"policy"`
 	Rule   string `json:"rule"`
@@ -268,6 +278,8 @@ type RulesToday struct {
 // MarkedPolicy is a policy that the mark of a key names: its Version is 16
 // digits of its text's SHA-256.
 type MarkedPolicy struct {
+	_ struct{}
+
 	Name    string `json:"name"`
 	Version string `json:"version"`
 	Serial  uint64 `json:"serial"`
@@ -278,6 +290,8 @@ type MarkedPolicy struct {
 // inventory without policies (ReadInventory) nothing is said of them: MadeUnder
 // and Today.Rules are ""; Policies, Recipe and Due, empty.
 type InventoryKey struct {
+	_ struct{}
+
 	// UniqueIdentifier is as the server wrote it: a kmipkit.ReferenceID if as
 	// a Reference of KMIP 3.0.
 	UniqueIdentifier kmipkit.ID                      `json:"unique_identifier"`
@@ -323,6 +337,8 @@ func (k InventoryKey) MarshalJSON() ([]byte, error) {
 
 // Inventory is the keys a client sees (Guard.Inventory, ReadInventory).
 type Inventory struct {
+	_ struct{}
+
 	Keys []InventoryKey `json:"keys"`
 	// Complete is false if the server did not give every key it says it has.
 	Complete bool `json:"complete"`
@@ -444,6 +460,8 @@ func (i *Inventory) export(format C.uint32_t) (string, error) {
 
 // InventoryOptions are the options of Inventory, ReadInventory and Certificates.
 type InventoryOptions struct {
+	_ struct{}
+
 	// PageSize is how many objects each Locate asks for. 0: 500.
 	PageSize int
 	// TimeLimit is how long it may take in all; 0: an hour. Negative: for as
@@ -485,6 +503,8 @@ func (g *Guard) keyWith(ctx context.Context, client sender, name string) (kmipki
 
 // KeyInUse is what KeyOrCreate gives. From 2.0.0 on.
 type KeyInUse struct {
+	_ struct{}
+
 	// Key is the Unique Identifier of the key, Active and compared with the
 	// recipe; as
 	// the server wrote it: a kmipkit.ReferenceID if as a Reference of KMIP 3.0.

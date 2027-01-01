@@ -17,12 +17,9 @@ use super::Tag;
 /// ```
 /// use kmipkit::vendors::cosmian::CertificateAttributes;
 ///
-/// let subject = CertificateAttributes {
-///     subject_cn: "backup-signer".into(),
-///     subject_o: "Example".into(),
-///     subject_c: "ES".into(),
-///     ..CertificateAttributes::default()
-/// };
+/// let mut subject = CertificateAttributes::subject("backup-signer");
+/// subject.subject_o = "Example".into();
+/// subject.subject_c = "ES".into();
 /// let item = subject.to_ttlv();
 /// assert_eq!(item.children().len(), 24);
 /// ```
@@ -44,6 +41,7 @@ use super::Tag;
 /// (`.attribute(Attribute::CertificateSubjectCn(...))`), is what KMIP says
 /// and what other servers read; Cosmian KMS 5.30.0 refuses it
 /// ([`docs/interop.md`](https://github.com/garaguv/KMIPKit/blob/main/docs/interop.md#cosmian-kms-5300)).
+#[non_exhaustive]
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CertificateAttributes {
     /// *Certificate Subject CN*: the common name.

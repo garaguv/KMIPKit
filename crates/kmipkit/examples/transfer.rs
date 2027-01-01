@@ -104,20 +104,18 @@ fn wrapping_key_in_both(
     source: &mut Client,
     target: &mut Client,
 ) -> Result<(String, String), Error> {
-    let oaep = CryptographicParameters {
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
-        padding_method: Some(PaddingMethod::Oaep.into()),
-        hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-        mask_generator: Some(MaskGenerator::Mgf1.into()),
-        mask_generator_hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-        ..Default::default()
-    };
+    let oaep = CryptographicParameters::default().with(|made| {
+        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Rsa.into());
+        made.padding_method = Some(PaddingMethod::Oaep.into());
+        made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into());
+        made.mask_generator = Some(MaskGenerator::Mgf1.into());
+        made.mask_generator_hashing_algorithm = Some(HashingAlgorithm::Sha256.into());
+    });
     // What `transfer` wraps with: the servers check that the key says it.
-    let key_wrap = CryptographicParameters {
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-        block_cipher_mode: Some(BlockCipherMode::AESKeyWrapPadding.into()),
-        ..Default::default()
-    };
+    let key_wrap = CryptographicParameters::default().with(|made| {
+        made.cryptographic_algorithm = Some(CryptographicAlgorithm::Aes.into());
+        made.block_cipher_mode = Some(BlockCipherMode::AESKeyWrapPadding.into());
+    });
 
     let pair = target
         .create_key_pair(CryptographicAlgorithm::Rsa, 3072, KeyPurpose::Wrap)?
@@ -150,42 +148,41 @@ fn wrapping_key_in_both(
 
     let mut wrapped = source
         .get(&in_source)
-        .wrapped_with(KeyWrappingSpecification {
-            wrapping_method: WrappingMethod::Encrypt.into(),
-            encryption_key_information: Some(KeyInformation {
-                unique_identifier: once.clone(),
-                cryptographic_parameters: Some(oaep.clone()),
+        .wrapped_with(
+            KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(|made| {
+                made.encryption_key_information = Some(
+                    KeyInformation::new(once.clone())
+                        .with(|made| made.cryptographic_parameters = Some(oaep.clone())),
+                );
+                made.encoding_option = Some(EncodingOption::NoEncoding.into());
             }),
-            mac_signature_key_information: None,
-            attribute_names: Vec::new(),
-            encoding_option: Some(EncodingOption::NoEncoding.into()),
-        })
+        )
         .send()?
         .object;
     // The target knows the pair by another identifier.
     if let ManagedObject::SymmetricKey(block) = &mut wrapped
         && let Some(how) = &mut block.key_wrapping_data
     {
-        how.encryption_key_information = Some(KeyInformation {
-            unique_identifier: private.clone(),
-            cryptographic_parameters: Some(oaep),
-        });
+        how.encryption_key_information = Some(
+            KeyInformation::new(private.clone())
+                .with(|made| made.cryptographic_parameters = Some(oaep)),
+        );
     }
     let in_target = target
-        .send(&ImportRequest {
-            unique_identifier: in_source.clone(),
-            object_type: ObjectType::SymmetricKey.into(),
-            replace_existing: None,
-            key_wrap_type: Some(KeyWrapType::NotWrapped.into()),
-            attributes: vec![
-                Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
-                Attribute::CryptographicLength(256),
-                Attribute::CryptographicUsageMask(usage),
-                Attribute::CryptographicParameters(key_wrap),
-                Attribute::State(State::Active.into()),
-            ],
-            object: wrapped,
-        })?
+        .send(
+            &ImportRequest::new(in_source.clone(), ObjectType::SymmetricKey, wrapped).with(
+                |made| {
+                    made.key_wrap_type = Some(KeyWrapType::NotWrapped.into());
+                    made.attributes = vec![
+                        Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
+                        Attribute::CryptographicLength(256),
+                        Attribute::CryptographicUsageMask(usage),
+                        Attribute::CryptographicParameters(key_wrap),
+                        Attribute::State(State::Active.into()),
+                    ];
+                },
+            ),
+        )?
         .unique_identifier;
 
     common::retire(source, &once);

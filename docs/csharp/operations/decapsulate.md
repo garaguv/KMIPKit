@@ -23,7 +23,7 @@ Recovers the secret from the data that came from the other side. The secret
 stays in the server: the answer has its identifier.
 
 ```csharp
-DecapsulateResponse recovered = client.Decapsulate(new DecapsulateRequest()
+DecapsulateResponse recovered = client.Send(new DecapsulateRequest()
     .WithUniqueIdentifier(privateKey)
     .WithCryptographicParameters(new CryptographicParameters().WithKemAlgorithm(KemAlgorithm.Mlkem).ToItem())
     .WithData(data));                             // what Encapsulate returned
@@ -41,7 +41,7 @@ static byte[] OpenMessage(Client client, string privateKey, byte[] encapsulated,
     byte[] ciphertext, byte[] iv, byte[] tag)
 {
     DateTimeOffset now = DateTimeOffset.UtcNow;
-    Id secret = client.Decapsulate(new DecapsulateRequest()
+    Id secret = client.Send(new DecapsulateRequest()
         .WithUniqueIdentifier(privateKey)
         .WithCryptographicParameters(new CryptographicParameters().WithKemAlgorithm(KemAlgorithm.Mlkem).ToItem())
         .WithData(encapsulated)
@@ -49,7 +49,7 @@ static byte[] OpenMessage(Client client, string privateKey, byte[] encapsulated,
             .AddMask(Tag.CryptographicUsageMask, CryptographicUsageMask.DeriveKey)
             .AddDateTime(Tag.ActivationDate, now))).UniqueIdentifier!;
 
-    Id messageKey = client.DeriveKey(new DeriveKeyRequest()
+    Id messageKey = client.Send(new DeriveKeyRequest()
         .WithObjectType(ObjectType.SymmetricKey)
         .WithUniqueIdentifiers([secret])
         .WithDerivationMethod(DerivationMethod.Hkdf)

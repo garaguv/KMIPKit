@@ -543,14 +543,15 @@ fn to_another(s: &mut Session) {
                 let key = kit::active_aes(s, 256, kit::cipher_usage())?;
                 let (private, public) = signing_pair(s, CryptographicAlgorithm::Ec, 256)?;
                 let password = b"a secret that is not a key";
-                let object = ManagedObject::SecretData(SecretData {
-                    secret_data_type: SecretDataType::Password.into(),
-                    key_block: KeyBlock {
-                        cryptographic_algorithm: None,
-                        cryptographic_length: None,
-                        ..KeyBlock::raw(password.to_vec(), CryptographicAlgorithm::Aes, 0)
-                    },
-                });
+                let object = ManagedObject::SecretData(SecretData::new(
+                    SecretDataType::Password,
+                    (KeyBlock::raw(password.to_vec(), CryptographicAlgorithm::Aes, 0)).with(
+                        |made| {
+                            made.cryptographic_algorithm = None;
+                            made.cryptographic_length = None;
+                        },
+                    ),
+                ));
                 let usage = CryptographicUsageMask::DERIVE_KEY;
                 let usage = vec![Attribute::CryptographicUsageMask(usage)];
                 let secret = kit::register(s, object, usage)?;

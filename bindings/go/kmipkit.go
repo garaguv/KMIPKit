@@ -273,6 +273,8 @@ var (
 // Error is the failure of a call: its kind and what is known of it. It
 // comes from the server or from the library: [Error.Origin].
 type Error struct {
+	_ struct{}
+
 	// Kind is the kind of failure.
 	Kind Status
 	// Message says what happened, in English. It starts with where it
@@ -333,6 +335,8 @@ type Error struct {
 // LoadProblem is one thing that is wrong in the file of a vendor or of a
 // profile (Error.Problems). From 1.6.0 on.
 type LoadProblem struct {
+	_ struct{}
+
 	// Line is the line, from 1; 0 when it is about the whole file.
 	Line int
 	// Column is the column, from 1; 0 with no line.
@@ -346,6 +350,8 @@ type LoadProblem struct {
 // Sent is how a request was written that the server refused (Error.Sent): what
 // tells whether a setting of the connection may be why. From 1.6.0 on.
 type Sent struct {
+	_ struct{}
+
 	// Operation is the operation refused; 0 if it is not known.
 	Operation Operation
 	// Encoding is the encoding of the connection; nil if it is not known.
@@ -394,6 +400,8 @@ func getSent(failure *C.kmip_error) *Sent {
 // ErrorValues is what an error knows as values, apart from its text
 // (Error.Values). What is not of the failure is empty or 0.
 type ErrorValues struct {
+	_ struct{}
+
 	// RequestedIdentifier: the answer is about another object, and this is
 	// the identifier the request named.
 	RequestedIdentifier string
@@ -492,6 +500,8 @@ type ErrorValues struct {
 // Done is something a call of several requests did to an object of the program
 // (ErrorValues.Done). From 2.0.0 on.
 type Done struct {
+	_ struct{}
+
 	// Operation is what was asked for.
 	Operation Operation
 	// Object is the object; nil if it is of none.
@@ -503,6 +513,8 @@ type Done struct {
 // Left is something a call of several requests made and could not take away
 // (ErrorValues.Left). From 2.0.0 on.
 type Left struct {
+	_ struct{}
+
 	// Object is its identifier; nil if it is not known: look for its name.
 	Object *ID
 	// Name is its Name, if the call gave it one.
@@ -873,6 +885,8 @@ func OpenSSLVersion() string { return goText(C.kmip_openssl_version()) }
 // certificate is of one version of a module, on the platforms it was tested
 // on (docs/fips.md).
 type FIPSDetails struct {
+	_ struct{}
+
 	// InUse is whether what the library asks of OpenSSL goes to the FIPS
 	// module: both FIPSByDefault and ProviderLoaded.
 	InUse bool

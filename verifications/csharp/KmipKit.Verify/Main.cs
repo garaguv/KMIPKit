@@ -98,7 +98,7 @@ public static class Program
         {
             try
             {
-                DiscoverVersionsResponse discovered = client.DiscoverVersions(new DiscoverVersionsRequest());
+                DiscoverVersionsResponse discovered = client.Send(new DiscoverVersionsRequest());
                 var listed = new List<string>();
                 if (discovered.ProtocolVersions is not null)
                 {
@@ -119,7 +119,7 @@ public static class Program
             }
             try
             {
-                QueryResponse answer = client.Query(
+                QueryResponse answer = client.Send(
                     new QueryRequest().WithQueryFunctions([QueryFunction.QueryServerInformation]));
                 if (answer.VendorIdentification is not null)
                 {

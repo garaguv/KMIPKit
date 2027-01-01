@@ -150,7 +150,7 @@ pub(super) fn file(types: &[Type], names: &Names) -> Result<String, String> {
         out.push('\n');
         if !BY_HAND.contains(&each.payload.name.as_str()) {
             comment(&mut out, "", &first_doc(&name, &each.payload.docs));
-            let _ = writeln!(out, "type {name} struct {{");
+            let _ = writeln!(out, "type {name} struct {{\n\t_ struct{{}}\n");
             structure_fields(&mut out, &fields);
             out.push_str("}\n\n");
             getters(&mut out, &name, &fields);

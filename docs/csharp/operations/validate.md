@@ -22,7 +22,7 @@ invalid or unknown.
 Checks a certificate the server has, with its chain.
 
 ```csharp
-uint validity = client.Validate(new ValidateRequest()
+uint validity = client.Send(new ValidateRequest()
     .WithUniqueIdentifiers([Id.Of(certificate)])).ValidityIndicator;
 if (validity != ValidityIndicator.Valid)
 {
@@ -45,7 +45,7 @@ static bool WasValid(Client client, IReadOnlyList<byte[]> chain, DateTimeOffset 
     var certificates = chain
         .Select(der => Structures.Certificate(CertificateType.X509, der))
         .ToList();
-    uint validity = client.Validate(new ValidateRequest()
+    uint validity = client.Send(new ValidateRequest()
         .WithCertificates(certificates)
         .WithValidityDate(signedAt.ToUnixTimeSeconds())).ValidityIndicator;
     if (validity == ValidityIndicator.Unknown)

@@ -14,7 +14,7 @@ use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
 use kmipkit::protocol::objects::{ManagedObject, PasswordCredential};
 use kmipkit::protocol::operations::{
-    CapabilityInformation, DerivationParameters, Operation, Payload, Response, Right, Rights,
+    CapabilityInformation, DerivationParameters, Operation, Payload, Response, Rights,
 };
 use kmipkit::protocol::{Error, Item};
 use kmipkit::spec::{Enumeration, Tag};
@@ -57,53 +57,73 @@ pub(crate) fn fit<T: Item>(version: Version, tag: Tag, values: [fn() -> T; 2]) -
     }
 }
 
+/// Eight bytes in a row, from `first`.
+pub(crate) fn eight(first: u8) -> Vec<u8> {
+    (first..first + 8).collect()
+}
+
+/// Gives `made` the fields that are given: with `?` one that may be absent, and with
+/// `*` a list, which may be empty.
+macro_rules! fields_given {
+    ($made:ident $given:ident) => {};
+    ($made:ident $given:ident $field:ident? $value:expr, $($rest:tt)*) => {
+        $made.$field = $given(stringify!($field)).then(|| $value);
+        $crate::operation_samples::fields_given! { $made $given $($rest)* }
+    };
+    ($made:ident $given:ident $field:ident* $value:expr, $($rest:tt)*) => {
+        $made.$field = $given(stringify!($field)).then(|| $value).unwrap_or_default();
+        $crate::operation_samples::fields_given! { $made $given $($rest)* }
+    };
+}
+pub(crate) use fields_given;
+
+/// [`fit`] of the two samples of a structure, each made by its function.
+macro_rules! fitted {
+    ($version:ident, $tag:ident, $full:path, $less:path) => {
+        $crate::operation_samples::fit(
+            $version,
+            Tag::$tag,
+            [
+                || $full().try_into().unwrap(),
+                || $less().try_into().unwrap(),
+            ],
+        )
+    };
+}
+pub(crate) use fitted;
+
 /// Structures with every field but those of a later version.
 pub(crate) fn cryptographic_parameters_of_2() -> CryptographicParameters {
-    CryptographicParameters {
-        kem_algorithm: None,
-        deterministic: None,
-        context_string: None,
-        input_key_material: None,
-        internal: None,
-        external_mu: None,
-        random: None,
-        ..samples::cryptographic_parameters_full()
-    }
+    samples::cryptographic_parameters_full().with(|made| {
+        made.kem_algorithm = None;
+        made.deterministic = None;
+        made.context_string = None;
+        made.input_key_material = None;
+        made.internal = None;
+        made.external_mu = None;
+        made.random = None;
+    })
 }
 
 pub(crate) fn derivation_parameters_of_2() -> DerivationParameters {
-    DerivationParameters {
-        cryptographic_parameters: Some(cryptographic_parameters_of_2()),
-        ..samples::derivation_parameters_full()
-    }
+    samples::derivation_parameters_full()
+        .with(|made| made.cryptographic_parameters = Some(cryptographic_parameters_of_2()))
 }
 
 pub(crate) fn rights_of_2() -> Rights {
-    let right = Right {
-        object_groups: None,
-        ..samples::right_full()
-    };
-    Rights {
-        rights: vec![right],
-    }
+    let right = samples::right_full().with(|made| made.object_groups = None);
+    Rights::default().with(|made| made.rights = vec![right])
 }
 
 pub(crate) fn capability_information_of_2() -> CapabilityInformation {
-    CapabilityInformation {
-        performs_crl_checks: None,
-        ..samples::capability_information_full()
-    }
+    samples::capability_information_full().with(|made| made.performs_crl_checks = None)
 }
 
 /// The object of *Create Credential*.
 pub(crate) fn password() -> ManagedObject {
-    ManagedObject::PasswordCredential(PasswordCredential {
-        password: Some("hunter2".into()),
-        password_salt: None,
-        password_salt_algorithm: None,
-        salted_password: None,
-        iteration_count: None,
-    })
+    ManagedObject::PasswordCredential(
+        PasswordCredential::default().with(|made| made.password = Some("hunter2".into())),
+    )
 }
 
 /// A field with a vendor's tag, which every response has.
@@ -252,13 +272,7 @@ where
             }
         }
         let sent = |payload| {
-            let item = RequestBatchItem {
-                operation: operation.into(),
-                ephemeral: None,
-                unique_batch_item_id: None,
-                payload,
-                message_extensions: Vec::new(),
-            };
+            let item = RequestBatchItem::new(operation, payload);
             RequestMessage::new(version, vec![item]).encode()
         };
         let why = whole.encode(version).and_then(sent).unwrap_err();

@@ -290,12 +290,7 @@ use kmipkit::spec::{ProfileName, QueryFunction};
 fn with_profiles(query: &QueryRequest, version: Version) -> QueryResponse {
     let mut answer = default_query(query, version);
     if query.query_functions.contains(&QueryFunction::QueryProfiles.into()) {
-        answer.profile_information = vec![ProfileInformation {
-            profile_name: ProfileName::BaselineClient.into(),
-            profile_version: None,
-            server_uri: None,
-            server_port: None,
-        }];
+        answer.profile_information = vec![ProfileInformation::new(ProfileName::BaselineClient)];
     }
     answer
 }

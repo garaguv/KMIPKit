@@ -74,7 +74,7 @@ public class Application {
         return args -> {
             try (Client client = pool.acquire()) {
                 System.out.println(ProtocolVersion.all(
-                    client.discoverVersions(new DiscoverVersionsRequest()).protocolVersions()));
+                    client.send(new DiscoverVersionsRequest()).protocolVersions()));
             }
         };
     }

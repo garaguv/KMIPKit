@@ -159,10 +159,7 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
 
 /// The credential of a user.
 pub fn user(username: &str, password: &str) -> Credential {
-    Credential::UsernameAndPassword {
-        username: username.into(),
-        password: Some(Secret::from(password)),
-    }
+    Credential::username_and_password(username, Some(Secret::from(password)))
 }
 
 #[cfg(test)]

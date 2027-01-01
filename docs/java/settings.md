@@ -329,7 +329,7 @@ connection itself (TLS, the transport, the encoding, the version and
 ```java
 static void numbersFromNowOn(Client client, CreateRequest request) {
     client.setSettings(new Settings().maskNames(MaskNames.NUMBER));
-    client.create(request);                                   // masks as numbers
+    client.send(request);                                   // masks as numbers
     client.send(request, new Call().maskNames(MaskNames.BY_NAME));   // a call still comes first
 }
 ```

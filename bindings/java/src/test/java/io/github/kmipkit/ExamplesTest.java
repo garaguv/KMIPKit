@@ -350,8 +350,8 @@ class ExamplesTest {
                     Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES),
                     Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)));
             try (Client server = Client.connect(test.options().port(port).version(KmipVersion.V2_1))) {
-                server.put(new PutRequest().uniqueIdentifier("key-1").putFunction(PutFunction.NEW).object(key));
-                server.notify(new NotifyRequest().uniqueIdentifier("key-1")
+                server.send(new PutRequest().uniqueIdentifier("key-1").putFunction(PutFunction.NEW).object(key));
+                server.send(new NotifyRequest().uniqueIdentifier("key-1")
                     .attributes(new Attributes().addEnumeration(Tag.STATE, State.ACTIVE)));
             }
             // What it prints for one server that came and went: four lines more.

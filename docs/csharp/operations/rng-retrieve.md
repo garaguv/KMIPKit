@@ -21,7 +21,7 @@ it does not leave the server.
 32 random bytes from the generator of the server, for example for a salt.
 
 ```csharp
-byte[] random = client.RngRetrieve(new RngRetrieveRequest().WithDataLength(32)).Data!;
+byte[] random = client.Send(new RngRetrieveRequest().WithDataLength(32)).Data!;
 Console.WriteLine($"{random.Length} random bytes");
 ```
 
@@ -38,7 +38,7 @@ static byte[] RandomBytes(Client client, int wanted)
     int have = 0;
     while (have < wanted)
     {
-        byte[]? some = client.RngRetrieve(new RngRetrieveRequest()
+        byte[]? some = client.Send(new RngRetrieveRequest()
             .WithDataLength(Math.Min(block, wanted - have))).Data;
         if (some is null || some.Length == 0)
         {

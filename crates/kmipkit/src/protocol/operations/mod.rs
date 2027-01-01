@@ -10,7 +10,7 @@
 //! use kmipkit::Version;
 //! use kmipkit::protocol::operations::{DestroyRequest, Operation, Payload};
 //!
-//! let request = DestroyRequest { unique_identifier: Some("key-1".into()) };
+//! let request = DestroyRequest::default().with(|made| made.unique_identifier = Some("key-1".into()));
 //! let fields = request.encode(Version::V2_1)?;
 //! assert_eq!(DestroyRequest::decode(&fields, Version::V2_1)?, request);
 //! assert_eq!(DestroyRequest::OPERATION, kmipkit::spec::Operation::Destroy);

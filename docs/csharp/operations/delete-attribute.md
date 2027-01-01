@@ -38,7 +38,7 @@ that goes as the *Current Attribute*.
 ```csharp
 static int RemoveName(Client client, string key, string name)
 {
-    client.DeleteAttribute(new DeleteAttributeRequest()
+    client.Send(new DeleteAttributeRequest()
         .WithUniqueIdentifier(key)
         .WithCurrentAttribute(Structures.Name(name)));
 

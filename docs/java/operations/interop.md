@@ -25,11 +25,11 @@ it had when the tests began. A server in production must not have it.
 Tells the server under test that a test case begins, and that it ends.
 
 ```java
-client.interop(new InteropRequest()
+client.send(new InteropRequest()
     .interopFunction(InteropFunction.BEGIN).interopIdentifier("TC-CREATE-1"));
 Id created = client.createAesKey(256, KeyPurpose.ENCRYPT).send().uniqueIdentifier();
 System.out.println("the case made " + created.text());
-client.interop(new InteropRequest()
+client.send(new InteropRequest()
     .interopFunction(InteropFunction.END).interopIdentifier("TC-CREATE-1"));
 ```
 
@@ -59,7 +59,7 @@ static int runCases(Client client, java.util.Map<String, java.util.function.Cons
 }
 
 static void interop(Client client, int function, String name) {
-    client.interop(new InteropRequest().interopFunction(function).interopIdentifier(name));
+    client.send(new InteropRequest().interopFunction(function).interopIdentifier(name));
 }
 ```
 

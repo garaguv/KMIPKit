@@ -191,7 +191,7 @@ multiple KMIP versions:
 ```csharp
 if (client.Version >= KmipVersion.V3_0)
 {
-    client.Deactivate(new DeactivateRequest().WithUniqueIdentifier(key));
+    client.Send(new DeactivateRequest().WithUniqueIdentifier(key));
 }
 ```
 

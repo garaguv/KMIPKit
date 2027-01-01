@@ -58,7 +58,7 @@ static Sealed encryptFile(Client client, String key, Path from, Path to) throws 
         while (true) {
             byte[] next = in.readNBytes(1 << 20);
             boolean last = next.length == 0;
-            EncryptResponse answer = client.encrypt(new EncryptRequest()
+            EncryptResponse answer = client.send(new EncryptRequest()
                 .uniqueIdentifier(key)
                 .cryptographicParameters(gcm)
                 .data(part)

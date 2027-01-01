@@ -24,7 +24,7 @@ as a new object.
 
 ```csharp
 static Id Join(Client client, IReadOnlyList<Id> parts) =>
-    client.JoinSplitKey(new JoinSplitKeyRequest()
+    client.Send(new JoinSplitKeyRequest()
         .WithObjectType(ObjectType.SymmetricKey)
         .WithUniqueIdentifiers(parts)
         .WithAttributes(new Attributes()
@@ -42,7 +42,7 @@ because the secret is whole again.
 ```csharp
 static Id RecoverSecret(Client client, IReadOnlyList<Id> parts)
 {
-    Id secret = client.JoinSplitKey(new JoinSplitKeyRequest()
+    Id secret = client.Send(new JoinSplitKeyRequest()
         .WithObjectType(ObjectType.SecretData)
         .WithSecretDataType(SecretDataType.Password)
         .WithUniqueIdentifiers(parts)

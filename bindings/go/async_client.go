@@ -29,6 +29,8 @@ import (
 // called by any function the library calls, but for the request hook that its own
 // ValidateRequest or PreviewRequest asks. Closing the pool closes it.
 type AsyncClient struct {
+	_ struct{}
+
 	AsyncPool
 }
 

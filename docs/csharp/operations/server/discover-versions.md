@@ -46,7 +46,7 @@ static List<ProtocolVersion> Answered(Handler handler, IReadOnlyList<ProtocolVer
         Item.Integer(Tag.ProtocolVersionMajor, v.Major),
         Item.Integer(Tag.ProtocolVersionMinor, v.Minor))).ToList();
     using var server = Client.Over(new HandlerTransport(handler), KmipVersion.V2_1);
-    DiscoverVersionsResponse answer = server.DiscoverVersions(
+    DiscoverVersionsResponse answer = server.Send(
         new DiscoverVersionsRequest().WithProtocolVersions(items));
     return (answer.ProtocolVersions ?? [])
         .Select(item => item.ProtocolVersionValue())

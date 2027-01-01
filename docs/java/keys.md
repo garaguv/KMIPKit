@@ -37,7 +37,7 @@ sends the one that is due in the version of the connection.
 Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key
 after every Re-key: *Permission Denied*, `DENIED`. It is the server's
 policy, not the client's identity, and the error's hint says both;
-`client.export(new ExportRequest().uniqueIdentifier(id))` gives the key
+`client.send(new ExportRequest().uniqueIdentifier(id))` gives the key
 ([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
 ```java
@@ -135,7 +135,7 @@ Item derivation = Item.structure(Tag.DERIVATION_PARAMETERS,
     new CryptographicParameters().hashingAlgorithm(HashingAlgorithm.SHA_256).item(),
     Item.bytes(Tag.SALT, salt),
     Item.integer(Tag.ITERATION_COUNT, 600_000));
-Id derived = client.deriveKey(new DeriveKeyRequest()
+Id derived = client.send(new DeriveKeyRequest()
     .objectType(ObjectType.SYMMETRIC_KEY)
     .uniqueIdentifiers(List.of(Id.of(key)))
     .derivationMethod(DerivationMethod.PBKDF2)
@@ -235,7 +235,7 @@ for (Item attribute : read) {
 
 // Which attributes the object has, without their values (in
 // the request form).
-List<Item> has = client.getAttributeList(new GetAttributeListRequest()
+List<Item> has = client.send(new GetAttributeListRequest()
     .uniqueIdentifier(key)).attributeReferences();
 System.out.println(has.size() + " attributes");
 ```
@@ -405,8 +405,8 @@ attributes, and *Import* stores it elsewhere under the identifier it had
 
 ```java
 static void copy(Client from, Client to, String key) {
-    ExportResponse exported = from.export(new ExportRequest().uniqueIdentifier(key));
-    to.import_(new ImportRequest()
+    ExportResponse exported = from.send(new ExportRequest().uniqueIdentifier(key));
+    to.send(new ImportRequest()
         .uniqueIdentifier(exported.uniqueIdentifier())
         .objectType(exported.objectType())
         .object(exported.object())

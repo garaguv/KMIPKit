@@ -14,6 +14,7 @@ use crate::spec::Tag;
 
 payload! {
     /// The request payload of *Revoke*.
+    #[derive(Default)]
     pub struct RevokeRequest in RequestPayload {
         /// *Unique Identifier* of the object to revoke. `None`, only in KMIP
         /// 2.x, means the ID Placeholder.

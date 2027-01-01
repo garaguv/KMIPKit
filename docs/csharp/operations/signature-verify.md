@@ -59,7 +59,7 @@ static string VerifyDigest(Client client, string publicKey, byte[] sha256, byte[
     uint validity;
     try
     {
-        validity = client.SignatureVerify(new SignatureVerifyRequest()
+        validity = client.Send(new SignatureVerifyRequest()
             .WithUniqueIdentifier(publicKey)
             .WithCryptographicParameters(pss)
             .WithDigestedData(sha256)

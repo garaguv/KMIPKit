@@ -21,7 +21,7 @@ it does not leave the server.
 32 random bytes from the generator of the server, for example for a salt.
 
 ```java
-byte[] random = client.rngRetrieve(new RngRetrieveRequest().dataLength(32)).data();
+byte[] random = client.send(new RngRetrieveRequest().dataLength(32)).data();
 System.out.println(random.length + " random bytes");
 ```
 
@@ -36,7 +36,7 @@ static byte[] randomBytes(Client client, int wanted) {
     byte[] all = new byte[wanted];
     int have = 0;
     while (have < wanted) {
-        byte[] some = client.rngRetrieve(new RngRetrieveRequest()
+        byte[] some = client.send(new RngRetrieveRequest()
             .dataLength(Math.min(block, wanted - have))).data();
         if (some == null || some.length == 0) {
             throw new IllegalStateException("the server gave no random bytes");

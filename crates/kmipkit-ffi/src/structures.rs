@@ -87,7 +87,8 @@ pub unsafe extern "C" fn kmip_item_revocation_reason(
         let code = optional(code)?;
         // SAFETY: the caller's promise.
         let message = unsafe { memory::text(message) }.ok()?;
-        RevocationReason { code, message }
+        RevocationReason::new(code)
+            .with(|made| made.message = message)
             .encode(Tag::RevocationReason, Version::LATEST)
             .ok()
             .map(give)
@@ -289,13 +290,14 @@ pub unsafe extern "C" fn kmip_item_cryptographic_domain_parameters(
     qlength: i32,
 ) -> *mut kmip_item {
     guard_pointer(|| {
-        CryptographicDomainParameters {
-            qlength: (qlength != 0).then_some(qlength),
-            recommended_curve: optional(recommended_curve),
-        }
-        .encode(Tag::CryptographicDomainParameters, Version::LATEST)
-        .ok()
-        .map(give)
+        CryptographicDomainParameters::default()
+            .with(|made| {
+                made.qlength = (qlength != 0).then_some(qlength);
+                made.recommended_curve = optional(recommended_curve);
+            })
+            .encode(Tag::CryptographicDomainParameters, Version::LATEST)
+            .ok()
+            .map(give)
     })
 }
 
@@ -418,20 +420,19 @@ pub unsafe extern "C" fn kmip_item_key_block(
                 len,
             })
         }?;
-        KeyBlock {
-            key_format_type,
-            key_compression_type: None,
-            key_value: Some(KeyValue::Plain {
-                key_material: KeyMaterial::Bytes(material.into()),
-                attributes: Vec::new(),
-            }),
-            cryptographic_algorithm: optional(cryptographic_algorithm),
-            cryptographic_length: (cryptographic_length != 0).then_some(cryptographic_length),
-            key_wrapping_data: None,
-        }
-        .encode(Tag::KeyBlock, Version::LATEST)
-        .ok()
-        .map(give)
+        KeyBlock::new(key_format_type, Vec::new())
+            .with(|made| {
+                made.key_value = Some(KeyValue::Plain {
+                    key_material: KeyMaterial::Bytes(material.into()),
+                    attributes: Vec::new(),
+                });
+                made.cryptographic_algorithm = optional(cryptographic_algorithm);
+                made.cryptographic_length =
+                    (cryptographic_length != 0).then_some(cryptographic_length);
+            })
+            .encode(Tag::KeyBlock, Version::LATEST)
+            .ok()
+            .map(give)
     })
 }
 
@@ -539,10 +540,8 @@ pub unsafe extern "C" fn kmip_item_certificate(
     guard_pointer(|| {
         // SAFETY: the caller's promise.
         let value = unsafe { read(kmip_bytes { data: value, len }) }?;
-        let object = ManagedObject::Certificate(Certificate {
-            certificate_type: optional(certificate_type)?,
-            certificate_value: value,
-        });
+        let object =
+            ManagedObject::Certificate(Certificate::new(optional(certificate_type)?, value));
         object.encode(Version::LATEST).ok().map(give)
     })
 }
@@ -690,32 +689,31 @@ pub unsafe extern "C" fn kmip_item_cosmian_certificate_attributes(
         // SAFETY: the caller's promise: each text is null or C text.
         let text =
             |field: *const c_char| unsafe { memory::text(field) }.map(Option::unwrap_or_default);
-        let typed = cosmian::CertificateAttributes {
-            subject_cn: text(c.subject_cn).ok()?,
-            subject_o: text(c.subject_o).ok()?,
-            subject_ou: text(c.subject_ou).ok()?,
-            subject_email: text(c.subject_email).ok()?,
-            subject_c: text(c.subject_c).ok()?,
-            subject_st: text(c.subject_st).ok()?,
-            subject_l: text(c.subject_l).ok()?,
-            subject_uid: text(c.subject_uid).ok()?,
-            subject_serial_number: text(c.subject_serial_number).ok()?,
-            subject_title: text(c.subject_title).ok()?,
-            subject_dc: text(c.subject_dc).ok()?,
-            subject_dn_qualifier: text(c.subject_dn_qualifier).ok()?,
-            issuer_cn: text(c.issuer_cn).ok()?,
-            issuer_o: text(c.issuer_o).ok()?,
-            issuer_ou: text(c.issuer_ou).ok()?,
-            issuer_email: text(c.issuer_email).ok()?,
-            issuer_c: text(c.issuer_c).ok()?,
-            issuer_st: text(c.issuer_st).ok()?,
-            issuer_l: text(c.issuer_l).ok()?,
-            issuer_uid: text(c.issuer_uid).ok()?,
-            issuer_serial_number: text(c.issuer_serial_number).ok()?,
-            issuer_title: text(c.issuer_title).ok()?,
-            issuer_dc: text(c.issuer_dc).ok()?,
-            issuer_dn_qualifier: text(c.issuer_dn_qualifier).ok()?,
-        };
+        let mut typed = cosmian::CertificateAttributes::default();
+        typed.subject_cn = text(c.subject_cn).ok()?;
+        typed.subject_o = text(c.subject_o).ok()?;
+        typed.subject_ou = text(c.subject_ou).ok()?;
+        typed.subject_email = text(c.subject_email).ok()?;
+        typed.subject_c = text(c.subject_c).ok()?;
+        typed.subject_st = text(c.subject_st).ok()?;
+        typed.subject_l = text(c.subject_l).ok()?;
+        typed.subject_uid = text(c.subject_uid).ok()?;
+        typed.subject_serial_number = text(c.subject_serial_number).ok()?;
+        typed.subject_title = text(c.subject_title).ok()?;
+        typed.subject_dc = text(c.subject_dc).ok()?;
+        typed.subject_dn_qualifier = text(c.subject_dn_qualifier).ok()?;
+        typed.issuer_cn = text(c.issuer_cn).ok()?;
+        typed.issuer_o = text(c.issuer_o).ok()?;
+        typed.issuer_ou = text(c.issuer_ou).ok()?;
+        typed.issuer_email = text(c.issuer_email).ok()?;
+        typed.issuer_c = text(c.issuer_c).ok()?;
+        typed.issuer_st = text(c.issuer_st).ok()?;
+        typed.issuer_l = text(c.issuer_l).ok()?;
+        typed.issuer_uid = text(c.issuer_uid).ok()?;
+        typed.issuer_serial_number = text(c.issuer_serial_number).ok()?;
+        typed.issuer_title = text(c.issuer_title).ok()?;
+        typed.issuer_dc = text(c.issuer_dc).ok()?;
+        typed.issuer_dn_qualifier = text(c.issuer_dn_qualifier).ok()?;
         Some(give(typed.to_ttlv()))
     })
 }
@@ -831,7 +829,7 @@ mod tests {
 
     #[test]
     fn versions_are_written_as_people_write_them() {
-        let item = ProtocolVersion { major: 1, minor: 4 }
+        let item = ProtocolVersion::new(1, 4)
             .encode(Tag::ProtocolVersion, Version::V2_1)
             .unwrap();
         let mut version = 0;

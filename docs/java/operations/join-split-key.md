@@ -24,7 +24,7 @@ as a new object.
 
 ```java
 static Id join(Client client, List<Id> parts) {
-    return client.joinSplitKey(new JoinSplitKeyRequest()
+    return client.send(new JoinSplitKeyRequest()
         .objectType(ObjectType.SYMMETRIC_KEY)
         .uniqueIdentifiers(parts)
         .attributes(new Attributes()
@@ -42,7 +42,7 @@ because the secret is whole again.
 
 ```java
 static Id recoverSecret(Client client, List<Id> parts) {
-    Id secret = client.joinSplitKey(new JoinSplitKeyRequest()
+    Id secret = client.send(new JoinSplitKeyRequest()
         .objectType(ObjectType.SECRET_DATA)
         .secretDataType(SecretDataType.PASSWORD)
         .uniqueIdentifiers(parts)

@@ -76,12 +76,12 @@ internal static class Connect
             Console.WriteLine($"TLS: {tls.Version}, {tls.CipherSuite ?? "none"}, group {tls.Group ?? "none"}");
         }
 
-        DiscoverVersionsResponse versions = client.DiscoverVersions(new DiscoverVersionsRequest());
+        DiscoverVersionsResponse versions = client.Send(new DiscoverVersionsRequest());
         // One the library does not speak, 1.4, is in the list too.
         Console.WriteLine("the server speaks KMIP "
             + string.Join(", ", (versions.ProtocolVersions ?? []).Select(version => version.ProtocolVersionValue())));
 
-        QueryResponse answer = client.Query(new QueryRequest().WithQueryFunctions([
+        QueryResponse answer = client.Send(new QueryRequest().WithQueryFunctions([
             QueryFunction.QueryServerInformation,
             QueryFunction.QueryOperations,
             QueryFunction.QueryObjects,

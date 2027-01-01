@@ -396,10 +396,10 @@ impl Settings {
     pub fn connect(&self, args: &Args) -> Result<(Client, Option<Guard>), Failure> {
         let mut builder = self.builder(args)?;
         if let Some(username) = self.get("username") {
-            builder = builder.credential_first(Credential::UsernameAndPassword {
-                username: username.to_string(),
-                password: self.password(username)?,
-            });
+            builder = builder.credential_first(Credential::username_and_password(
+                username.to_string(),
+                self.password(username)?,
+            ));
         }
         let policies = args.value("policy");
         // It would do nothing, and nobody would know.

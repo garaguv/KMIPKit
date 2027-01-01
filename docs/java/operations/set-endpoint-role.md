@@ -45,7 +45,7 @@ the server sends, and `Kmip.respond` makes each answer.
 ```java
 static void serveByHand(Client client, Handler handler, java.io.InputStream in, java.io.OutputStream out)
         throws java.io.IOException {
-    SetEndpointRoleResponse taken = client.setEndpointRole(
+    SetEndpointRoleResponse taken = client.send(
         new SetEndpointRoleRequest().endpointRole(EndpointRole.SERVER));
     if (taken.endpointRole() != EndpointRole.SERVER) {
         throw new IllegalStateException("the server did not exchange the roles");

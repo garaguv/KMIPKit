@@ -11,7 +11,7 @@ The algorithm fixes the sizes, so the request has no length and
 `client.CreateKeyPair(algorithm, length, purpose)` is not used:
 
 ```csharp
-CreateKeyPairResponse pair = client.CreateKeyPair(new CreateKeyPairRequest()
+CreateKeyPairResponse pair = client.Send(new CreateKeyPairRequest()
     .WithCommonAttributes(new Attributes()
         .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.MlDsa65))
     .WithPrivateKeyAttributes(new Attributes()
@@ -42,11 +42,11 @@ bool valid = client.SignatureVerify(publicKey, data, signed).Send()
 Item kem = new CryptographicParameters().WithKemAlgorithm(KemAlgorithm.Mlkem).ToItem();
 Attributes toDerive = new Attributes()
     .AddMask(Tag.CryptographicUsageMask, CryptographicUsageMask.DeriveKey);
-EncapsulateResponse sent = client.Encapsulate(new EncapsulateRequest()
+EncapsulateResponse sent = client.Send(new EncapsulateRequest()
     .WithUniqueIdentifier(publicKey).WithCryptographicParameters(kem).WithAttributes(toDerive));
 
 // sent.Data goes to the receiver, who has the private key.
-DecapsulateResponse received = client.Decapsulate(new DecapsulateRequest()
+DecapsulateResponse received = client.Send(new DecapsulateRequest()
     .WithUniqueIdentifier(privateKey).WithCryptographicParameters(kem)
     .WithData(sent.Data!).WithAttributes(toDerive));
 

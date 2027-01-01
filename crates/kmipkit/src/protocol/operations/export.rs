@@ -40,6 +40,7 @@ payload! {
 operation!(ExportRequest, Export, ExportResponse);
 
 /// The response payload of *Export*.
+#[non_exhaustive]
 #[derive(Clone, PartialEq, Eq)]
 pub struct ExportResponse {
     /// *Object Type* of the object.
@@ -67,6 +68,8 @@ pub struct ExportResponse {
     /// error.
     pub message_extensions: Vec<MessageExtension>,
 }
+
+made! { ExportResponse { object_type: Enumerated<ObjectType>, unique_identifier: Identifier, object: ManagedObject, } [attributes raw_ttlv raw_json raw_xml extensions unread_attributes message_extensions] [] }
 
 impl fmt::Debug for ExportResponse {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

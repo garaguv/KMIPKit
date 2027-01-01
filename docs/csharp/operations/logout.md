@@ -20,8 +20,8 @@ The server stops accepting the ticket of *Login* or *Delegated Login*.
 Ends a ticket. From then on the server refuses it.
 
 ```csharp
-Item ticket = client.Login(new LoginRequest()).Ticket!;
-client.Logout(new LogoutRequest().WithTicket(ticket));
+Item ticket = client.Send(new LoginRequest()).Ticket!;
+client.Send(new LogoutRequest().WithTicket(ticket));
 Console.WriteLine("the ticket has ended");
 ```
 
@@ -33,7 +33,7 @@ ticket that ended before by itself is not an error here.
 ```csharp
 static void WithSession(Client client, Action<Item> work)
 {
-    Item ticket = client.Login(new LoginRequest()).Ticket!;
+    Item ticket = client.Send(new LoginRequest()).Ticket!;
     try
     {
         work(ticket);
@@ -48,7 +48,7 @@ static void Logout(Client client, Item ticket)
 {
     try
     {
-        client.Logout(new LogoutRequest().WithTicket(ticket));
+        client.Send(new LogoutRequest().WithTicket(ticket));
     }
     catch (KmipServerException refused) when (refused.ResultReason == ResultReason.InvalidTicket)
     {

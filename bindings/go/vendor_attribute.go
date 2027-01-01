@@ -12,6 +12,8 @@ import (
 // of its package (cosmian.AttributeRequestedValidityDays). It is also the
 // AttributeReference to that attribute.
 type VendorAttributeName struct {
+	_ struct{}
+
 	VendorIdentification string
 	AttributeName        string
 }
@@ -94,7 +96,7 @@ func (a *Attributes) VendorAttribute(name VendorAttributeName) *Item {
 		vendor, named := item.Child(TagVendorIdentification).AsText()
 		attribute, has := item.Child(TagAttributeName).AsText()
 		value := item.Child(TagAttributeValue)
-		if named && has && value != nil && (VendorAttributeName{vendor, attribute}) == name {
+		if named && has && value != nil && (VendorAttributeName{VendorIdentification: vendor, AttributeName: attribute}) == name {
 			return value
 		}
 	}

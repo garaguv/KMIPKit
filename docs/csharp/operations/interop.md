@@ -25,11 +25,11 @@ it had when the tests began. A server in production must not have it.
 Tells the server under test that a test case begins, and that it ends.
 
 ```csharp
-client.Interop(new InteropRequest()
+client.Send(new InteropRequest()
     .WithInteropFunction(InteropFunction.Begin).WithInteropIdentifier("TC-CREATE-1"));
 Id created = client.CreateAesKey(256, KeyPurpose.Encrypt).Send().UniqueIdentifier!;
 Console.WriteLine($"the case made {created.Text}");
-client.Interop(new InteropRequest()
+client.Send(new InteropRequest()
     .WithInteropFunction(InteropFunction.End).WithInteropIdentifier("TC-CREATE-1"));
 ```
 
@@ -66,7 +66,7 @@ static int RunCases(Client client, IReadOnlyDictionary<string, Action<Client>> c
 }
 
 static void Interop(Client client, uint function, string name) =>
-    client.Interop(new InteropRequest().WithInteropFunction(function).WithInteropIdentifier(name));
+    client.Send(new InteropRequest().WithInteropFunction(function).WithInteropIdentifier(name));
 ```
 
 *Reset* may delete what the server has. Never send it to a server that is

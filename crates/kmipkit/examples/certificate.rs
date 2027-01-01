@@ -96,12 +96,10 @@ fn example(
 /// Attributes* structure, which `vendors::cosmian` builds with every field,
 /// the empty ones too, and which a call takes as an attribute.
 fn cosmian_subject(common_name: &str) -> cosmian::CertificateAttributes {
-    cosmian::CertificateAttributes {
-        subject_cn: common_name.to_string(),
-        subject_o: "Example".into(),
-        subject_c: "ES".into(),
-        ..cosmian::CertificateAttributes::default()
-    }
+    let mut subject = cosmian::CertificateAttributes::subject(common_name);
+    subject.subject_o = "Example".into();
+    subject.subject_c = "ES".into();
+    subject
 }
 
 /// DER bytes as a PEM certificate.

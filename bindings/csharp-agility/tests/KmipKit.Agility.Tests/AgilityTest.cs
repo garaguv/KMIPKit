@@ -660,11 +660,11 @@ public sealed class AgilityTest
         relay.Trickle(honest ? 1 : 200);
         if (honest)
         {
-            Assert.NotNull(client.DiscoverVersions(new DiscoverVersionsRequest()));
+            Assert.NotNull(client.Send(new DiscoverVersionsRequest()));
             return;
         }
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        var cut = Assert.ThrowsAny<KmipException>(() => client.DiscoverVersions(new DiscoverVersionsRequest()));
+        var cut = Assert.ThrowsAny<KmipException>(() => client.Send(new DiscoverVersionsRequest()));
         Assert.Equal(ErrorKind.Connection, cut.Kind);
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(15));
     }

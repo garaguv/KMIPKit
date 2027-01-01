@@ -37,7 +37,7 @@ that goes as the *Current Attribute*.
 
 ```java
 static int removeName(Client client, String key, String name) {
-    client.deleteAttribute(new DeleteAttributeRequest()
+    client.send(new DeleteAttributeRequest()
         .uniqueIdentifier(key)
         .currentAttribute(Structures.name(name)));
 

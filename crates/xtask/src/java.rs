@@ -210,14 +210,8 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
             response(operation, &classes)?,
         ));
     }
-    files.push((
-        "Operations.java".into(),
-        operations_interface(&operations, false),
-    ));
-    files.push((
-        "AsyncOperations.java".into(),
-        operations_interface(&operations, true),
-    ));
+    files.push(("Operations.java".into(), operations_interface(false)));
+    files.push(("AsyncOperations.java".into(), operations_interface(true)));
     files.push((
         "OperationShortcuts.java".into(),
         operation_shortcuts(&operations, false)?,
@@ -2517,7 +2511,7 @@ fn types_package_docs() -> Vec<String> {
         "takes, and {@code of(Item)} reads the one of a response:",
         "",
         "<pre>{@code",
-        "client.get(new GetRequest()",
+        "client.send(new GetRequest()",
         "    .uniqueIdentifier(key)",
         "    .keyWrappingSpecification(new KeyWrappingSpecification()",
         "        .wrappingMethod(WrappingMethod.ENCRYPT)",
@@ -2695,7 +2689,7 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
     Ok(out)
 }
 
-fn operations_interface(operations: &[Operation], asynchronous: bool) -> String {
+fn operations_interface(asynchronous: bool) -> String {
     let mut out = file_start(
         if asynchronous {
             &["java.util.concurrent.CompletableFuture"]
@@ -2707,9 +2701,8 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
     if asynchronous {
         out.push_str(
             "/**\n \
-             * One method per operation of KMIP, for who sends requests without\n \
-             * waiting: each is {@link #send(Request)} with the request of its\n \
-             * operation, and gives a future of its response.\n \
+             * What sends a request without waiting: an {@link AsyncPool}, or a class of\n \
+             * the program in its tests.\n \
              */\n\
              public interface AsyncOperations {\n    \
              /**\n     * Sends a request without waiting for the answer.\n     *\n     \
@@ -2722,8 +2715,8 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
     } else {
         out.push_str(
             "/**\n \
-             * One method per operation of KMIP: each is {@link #send(Request)} with the\n \
-             * request of its operation.\n \
+             * What sends a request: a {@link Client}, or a class of the program in its\n \
+             * tests.\n \
              */\n\
              public interface Operations {\n    \
              /**\n     * Sends a request and waits for the answer.\n     *\n     \
@@ -2735,33 +2728,7 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
              <R extends Response> R send(Request<R> request);\n\n",
         );
     }
-    for operation in operations {
-        let request = operation.request_class();
-        let response = operation.response_class();
-        let returns = if asynchronous {
-            format!("CompletableFuture<{response}>")
-        } else {
-            response.clone()
-        };
-        let what = if asynchronous {
-            "without waiting"
-        } else {
-            "and waits for the answer"
-        };
-        let _ = writeln!(
-            out,
-            "    /**\n     * Sends <em>{}</em> {what}.\n     *\n     \
-             * @param request the request\n     * @return {}\n     */\n    \
-             default {returns} {}({request} request) {{\n        return send(request);\n    }}\n",
-            operation.title,
-            if asynchronous {
-                "the response, when it arrives"
-            } else {
-                "the response"
-            },
-            operation.method()
-        );
-    }
+    out.pop();
     out.push_str("}\n");
     out
 }

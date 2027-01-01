@@ -634,9 +634,9 @@ class CommonRestTest {
                         test.options().port(listener.port())
                             .version(KmipVersion.V2_1).retry(Retry.of(0, Duration.ZERO)))) {
                     if (limit == 0) {
-                        client.query(new QueryRequest());
+                        client.send(new QueryRequest());
                     } else {
-                        assertThrows(KmipException.class, () -> client.query(new QueryRequest()));
+                        assertThrows(KmipException.class, () -> client.send(new QueryRequest()));
                     }
                 }
                 if (limit == 0) {

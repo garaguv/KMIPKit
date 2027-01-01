@@ -26,7 +26,7 @@ String password = System.getenv("NEW_USER_PASSWORD");
 if (password == null) {
     throw new IllegalStateException("NEW_USER_PASSWORD is not set");
 }
-Id credential = client.createCredential(new CreateCredentialRequest()
+Id credential = client.send(new CreateCredentialRequest()
     .credentialType(CredentialType.PASSWORD)
     .credential(Item.structure(Tag.PASSWORD_CREDENTIAL, Item.text(Tag.PASSWORD, password))))
     .uniqueIdentifier();
@@ -43,7 +43,7 @@ file from its maker, and the server needs it to check the codes.
 
 ```java
 static Id certificateCredential(Client client, Path derFile) throws java.io.IOException {
-    return client.createCredential(new CreateCredentialRequest()
+    return client.send(new CreateCredentialRequest()
         .credentialType(CredentialType.CERTIFICATE)
         .credential(Structures.certificate(CertificateType.X_509, Files.readAllBytes(derFile))))
         .uniqueIdentifier();
@@ -52,7 +52,7 @@ static Id certificateCredential(Client client, Path derFile) throws java.io.IOEx
 static Id oneTimePassword(Client client, String serial, Path seedFile) throws java.io.IOException {
     byte[] seed = Files.readAllBytes(seedFile);
     try {
-        return client.createCredential(new CreateCredentialRequest()
+        return client.send(new CreateCredentialRequest()
             .credentialType(CredentialType.ONE_TIME_PASSWORD)
             .credential(Item.structure(Tag.OTP_CREDENTIAL,
                 Item.enumeration(Tag.OTP_ALGORITHM, OtpAlgorithm.TOTP),

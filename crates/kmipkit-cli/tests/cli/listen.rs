@@ -167,11 +167,7 @@ fn what_a_server_sends_is_said_and_kept() {
 
     // An extension that is not understood: only a critical one is refused.
     for critical in [false, true] {
-        let extension = MessageExtension {
-            vendor_identification: "example".into(),
-            criticality_indicator: critical,
-            vendor_extension: Vec::new(),
-        };
+        let extension = MessageExtension::new("example", critical);
         let sent = client.query([]).message_extension(extension).send();
         assert_eq!(sent.is_err(), critical);
         let shape = json!({"event": "message_extension", "from": from, "operation": "Query",

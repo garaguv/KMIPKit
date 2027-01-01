@@ -124,12 +124,9 @@ all ([interop.md](../interop.md#cosmian-kms-5300)).
 ```rust
 use kmipkit::vendors::cosmian;
 
-let subject = cosmian::CertificateAttributes {
-    subject_cn: "www.example.com".into(),
-    subject_o: "Example".into(),
-    subject_c: "ES".into(),
-    ..Default::default()
-};
+let mut subject = cosmian::CertificateAttributes::subject("www.example.com");
+subject.subject_o = "Example".into();
+subject.subject_c = "ES".into();
 // The structure converts into an attribute; `subject.to_ttlv()` is the
 // same item.
 client.certify(&public_key).attribute(subject).send()?;
@@ -292,11 +289,7 @@ use kmipkit::ttlv::{TagId, Ttlv, Value};
 let field = Ttlv::new(TagId::new(0x54_0001)?, Value::TextString("gold".into()));
 let answer = client
     .get("an-id")
-    .message_extension(MessageExtension {
-        vendor_identification: "example".into(),
-        criticality_indicator: false,
-        vendor_extension: vec![field],
-    })
+    .message_extension(MessageExtension::new("example", false).with(|made| made.vendor_extension = vec![field]))
     .send()?;
 for extension in &answer.message_extensions {
     println!("{}", extension.vendor_identification);

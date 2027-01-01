@@ -22,7 +22,7 @@ same identifier.
 Reads an object with all its attributes and prints some of them.
 
 ```java
-ExportResponse exported = client.export(new ExportRequest().uniqueIdentifier(key));
+ExportResponse exported = client.send(new ExportRequest().uniqueIdentifier(key));
 Attributes attributes = exported.attributes();
 System.out.println("name: " + attributes.name());
 System.out.println("state: " + Kmip.valueName(Tag.STATE, attributes.first(Tag.STATE).enumerationValue()));
@@ -49,7 +49,7 @@ static Id moveWrapped(Client source, Client target, String key, String wrappingK
                 .cryptographicAlgorithm(CryptographicAlgorithm.AES)))
         .encodingOption(EncodingOption.NO_ENCODING);
 
-    ExportResponse exported = source.export(new ExportRequest()
+    ExportResponse exported = source.send(new ExportRequest()
         .uniqueIdentifier(key)
         .keyWrappingSpecification(specification.item()));
     if (exported.object().find(Tag.KEY_WRAPPING_DATA) == null) {
@@ -58,7 +58,7 @@ static Id moveWrapped(Client source, Client target, String key, String wrappingK
 
     // The object says which key wrapped it: the target unwraps it and
     // stores the key.
-    return target.import_(new ImportRequest()
+    return target.send(new ImportRequest()
         .uniqueIdentifier(exported.uniqueIdentifier())
         .objectType(exported.objectType())
         .keyWrapType(KeyWrapType.NOT_WRAPPED)

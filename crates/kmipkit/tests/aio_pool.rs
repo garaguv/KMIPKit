@@ -34,10 +34,7 @@ fn builder(certificates: &Certificates, server: &Server) -> ClientBuilder {
 }
 
 fn user(name: &str) -> Credential {
-    Credential::UsernameAndPassword {
-        username: name.into(),
-        password: Some("hunter2".into()),
-    }
+    Credential::username_and_password(name, Some("hunter2".into()))
 }
 
 /// The credentials of the last request the server read.
@@ -47,9 +44,7 @@ fn last_sent(server: &Server) -> Vec<Credential> {
 }
 
 fn discover() -> DiscoverVersionsRequest {
-    DiscoverVersionsRequest {
-        protocol_versions: Vec::new(),
-    }
+    DiscoverVersionsRequest::default()
 }
 
 /// What TLS agreed on is known from the moment the pool is made, also while

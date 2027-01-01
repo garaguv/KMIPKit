@@ -28,7 +28,7 @@ It is new in KMIP 2.1.
 From now on AES keys have 256 bits.
 
 ```java
-client.setConstraints(new SetConstraintsRequest().constraints(
+client.send(new SetConstraintsRequest().constraints(
     Item.structure(Tag.CONSTRAINTS,
         Item.structure(Tag.CONSTRAINT,
             Item.structure(Tag.OBJECT_TYPES,
@@ -36,7 +36,7 @@ client.setConstraints(new SetConstraintsRequest().constraints(
             Item.structure(Tag.ATTRIBUTES,
                 Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES),
                 Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256))))));
-System.out.print(client.getConstraints(new GetConstraintsRequest()).constraints().describe());
+System.out.print(client.send(new GetConstraintsRequest()).constraints().describe());
 ```
 
 This removes every other constraint the server had.
@@ -49,7 +49,7 @@ writes them all back.
 
 ```java
 static void requireRsa(Client client, int length) {
-    Item now = client.getConstraints(new GetConstraintsRequest()).constraints();
+    Item now = client.send(new GetConstraintsRequest()).constraints();
     List<Item> all = new ArrayList<>();
     if (now != null) {
         for (Item constraint : now.childrenWith(Tag.CONSTRAINT)) {
@@ -66,13 +66,13 @@ static void requireRsa(Client client, int length) {
         Item.structure(Tag.ATTRIBUTES,
             Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.RSA),
             Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, length))));
-    client.setConstraints(new SetConstraintsRequest()
+    client.send(new SetConstraintsRequest()
         .constraints(Item.structure(Tag.CONSTRAINTS, all)));
 }
 
 /** Without any constraint in the request, the server has none. */
 static void removeConstraints(Client client) {
-    client.setConstraints(new SetConstraintsRequest());
+    client.send(new SetConstraintsRequest());
 }
 ```
 

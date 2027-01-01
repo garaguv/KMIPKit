@@ -412,15 +412,14 @@ fn issue(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
         let kind = Attribute::CertificateType(CertificateType::X509.into());
         unless_given(&mut attributes, kind);
     }
-    let made_one = client.send(&CertifyRequest {
-        unique_identifier: id,
-        certificate_request_type: request
+    let made_one = client.send(&CertifyRequest::default().with(|made| {
+        made.unique_identifier = id;
+        made.certificate_request_type = request
             .is_some()
-            .then(|| CertificateRequestType::Pkcs10.into()),
-        certificate_request_value: request,
-        attributes: (!attributes.is_empty()).then_some(attributes),
-        ..CertifyRequest::default()
-    })?;
+            .then(|| CertificateRequestType::Pkcs10.into());
+        made.certificate_request_value = request;
+        made.attributes = (!attributes.is_empty()).then_some(attributes);
+    }))?;
     let id = made_one.unique_identifier;
     let activated = activated(args, client, std::slice::from_ref(&id))?;
     Ok(made(&id, activated, json!({})))
@@ -441,11 +440,11 @@ fn validate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done,
     }
     let at = args.value("at");
     let at = at.map(|text| items::date("--at", text)).transpose()?;
-    let answer = client.send(&ValidateRequest {
-        certificates,
-        unique_identifiers: args.operands.iter().map(|id| id.as_str().into()).collect(),
-        validity_date: at,
-    })?;
+    let answer = client.send(&ValidateRequest::default().with(|made| {
+        made.certificates = certificates;
+        made.unique_identifiers = args.operands.iter().map(|id| id.as_str().into()).collect();
+        made.validity_date = at;
+    }))?;
     let says = answer.validity_indicator;
     let valid = says == ValidityIndicator::Valid;
     let all: Vec<&str> = (args.operands.iter().map(String::as_str))

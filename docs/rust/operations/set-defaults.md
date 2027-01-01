@@ -31,17 +31,15 @@ use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::operations::{DefaultsInformation, ObjectDefaults};
 use kmipkit::spec::{CryptographicAlgorithm, ObjectType};
 
-let symmetric_keys = ObjectDefaults {
-    object_type: Some(ObjectType::SymmetricKey.into()),
-    object_types: None,
-    attributes: vec![
+let symmetric_keys = ObjectDefaults::default().with(|made| {
+    made.object_type = Some(ObjectType::SymmetricKey.into());
+    made.attributes = vec![
         Attribute::CryptographicAlgorithm(CryptographicAlgorithm::Aes.into()),
         Attribute::CryptographicLength(256),
-    ],
-    object_groups: None,
-};
+    ];
+});
 client
-    .set_defaults(Some(DefaultsInformation { object_defaults: vec![symmetric_keys] }))
+    .set_defaults(Some(DefaultsInformation::default().with(|made| made.object_defaults = vec![symmetric_keys])))
     .send()?;
 ```
 
@@ -74,12 +72,10 @@ match private_keys {
         entry.attributes.retain(|attribute| !matches!(attribute, Attribute::Extractable(_)));
         entry.attributes.push(wanted);
     }
-    None => defaults.object_defaults.push(ObjectDefaults {
-        object_type: Some(ObjectType::PrivateKey.into()),
-        object_types: None,
-        attributes: vec![wanted],
-        object_groups: None,
-    }),
+    None => defaults.object_defaults.push(ObjectDefaults::default().with(|made| {
+        made.object_type = Some(ObjectType::PrivateKey.into());
+        made.attributes = vec![wanted];
+    })),
 }
 client.set_defaults(Some(defaults)).send()?;
 ```

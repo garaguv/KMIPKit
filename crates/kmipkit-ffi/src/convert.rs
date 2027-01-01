@@ -951,3 +951,164 @@ pub(crate) mod put {
         Ok(owner.list(all))
     }
 }
+
+/// How a structure of C is read and filled, from its fields in order. Each says the
+/// functions of [`get`] and of [`put`] it crosses with, once if they have one name, with
+/// the tag they take, and before them the type of one that `new` needs.
+macro_rules! structure {
+    (
+        $name:ident = $($rust:ident)::+, $start:ident($($need:ident),*) $(, $response:ident)?;
+        $($field:ident $how:tt,)*
+    ) => {
+        // SAFETY: integers, booleans and pointers: all valid when zero.
+        unsafe impl $crate::operations::Structure for $name {
+            type Rust = $($rust)::+;
+
+            fn read(
+                &self,
+                context: $crate::convert::Context,
+            ) -> Result<Self::Rust, $crate::status::Failure> {
+                $crate::convert::read_fields! {
+                    $start self context [$($rust)::+] [$($need)*] [$($response)?]
+                    $($field $how)*
+                }
+            }
+
+            fn write(
+                &mut self,
+                rust: &Self::Rust,
+                owner: &mut kmip_owner,
+                context: $crate::convert::Context,
+            ) -> Result<(), $crate::status::Failure> {
+                $( $crate::convert::write_field! { self rust owner context $field $how } )*
+                $crate::convert::every_response! { write self rust owner context $($response)? }
+                // A structure the library fills says how much of it there is, whether
+                // the caller's or one the library lends.
+                self.size = size_of::<Self>();
+                Ok(())
+            }
+        }
+    };
+}
+
+/// The body of `read`: one of the library is not a literal outside it, and one of
+/// `mirror.rs` is.
+macro_rules! read_fields {
+    (
+        literal $own:ident $context:ident [$($rust:ident)::+] [] []
+        $($field:ident $how:tt)*
+    ) => {
+        Ok($($rust)::+ {
+            $( $field: $crate::convert::read_field!($own $context $field $how), )*
+        })
+    };
+    (
+        new $own:ident $context:ident [$($rust:ident)::+] [$($need:ident)*] [$($response:ident)?]
+        $($field:ident $how:tt)*
+    ) => {{
+        $( $crate::convert::if_needed! { let $own $context $field $how } )*
+        #[allow(unused_mut)]
+        let mut made = $crate::convert::started!([$($rust)::+] $($need)*);
+        $( $crate::convert::if_needed! { made $own $context $field $how } )*
+        $crate::convert::every_response! { read $own made $context $($response)? }
+        Ok(made)
+    }};
+}
+
+macro_rules! started {
+    ([$($rust:ident)::+]) => { $($rust)::+::default() };
+    ([$($rust:ident)::+] $($need:ident)+) => { $($rust)::+::new($($need),+) };
+}
+
+/// The value of a field that `new` needs, before it; that of another, after.
+macro_rules! if_needed {
+    ($to:ident $own:ident $context:ident $field:ident
+        ($function:ident $([$tag:ident])? $(/ $($written:tt)+)?)) => {
+        $crate::convert::if_needed! { @other $to $own $context $field
+            ($function $([$tag])? $(/ $($written)+)?) }
+    };
+    (let $own:ident $context:ident $field:ident ($of:ty: $($how:tt)+)) => {
+        let $field: $of = $crate::convert::read_field!($own $context $field ($($how)+));
+    };
+    ($made:ident $own:ident $context:ident $field:ident ($of:ty: $($how:tt)+)) => {};
+    (@other let $($field:tt)+) => {};
+    (@other $made:ident $own:ident $context:ident $field:ident $how:tt) => {
+        $made.$field = $crate::convert::read_field!($own $context $field $how);
+    };
+}
+
+macro_rules! read_field {
+    ($own:ident $context:ident $field:ident (of_key)) => {
+        $crate::convert::get::attributes_of_key(&$own.$field, $own.common_attributes, $context)
+            .map_err(|failure| failure.at(stringify!($field)))?
+    };
+    ($own:ident $context:ident $field:ident
+        ($function:ident $([$tag:ident])? / $written:ident $([$other:ident])? as $c:ident)) => {
+        $crate::convert::get::$function(&$own.$c, $(kmipkit::spec::Tag::$tag,)? $context)
+            .map_err(|failure| failure.at(stringify!($field)))?
+    };
+    ($own:ident $context:ident $field:ident
+        ($function:ident $([$tag:ident])? $(/ $written:ident $([$other:ident])?)?)) => {
+        $crate::convert::get::$function(&$own.$field, $(kmipkit::spec::Tag::$tag,)? $context)
+            .map_err(|failure| failure.at(stringify!($field)))?
+    };
+}
+
+macro_rules! write_field {
+    ($own:ident $rust:ident $owner:ident $context:ident $field:ident (of_key)) => {
+        $own.$field = $crate::convert::put::optional_attributes(&$rust.$field, $owner, $context)?;
+    };
+    ($own:ident $rust:ident $owner:ident $context:ident $field:ident
+        ($function:ident $([$tag:ident])?)) => {
+        $own.$field = $crate::convert::put::$function(
+            &$rust.$field, $(kmipkit::spec::Tag::$tag,)? $owner, $context,
+        )?;
+    };
+    ($own:ident $rust:ident $owner:ident $context:ident $field:ident
+        ($read:ident $([$other:ident])? / $function:ident $([$tag:ident])? as $c:ident)) => {
+        $own.$c = $crate::convert::put::$function(
+            &$rust.$field, $(kmipkit::spec::Tag::$tag,)? $owner, $context,
+        )?;
+    };
+    ($own:ident $rust:ident $owner:ident $context:ident $field:ident
+        ($read:ident $([$other:ident])? / $function:ident $([$tag:ident])?)) => {
+        $crate::convert::write_field! {
+            $own $rust $owner $context $field ($function $([$tag])?)
+        }
+    };
+    ($own:ident $rust:ident $owner:ident $context:ident $field:ident ($of:ty: $($how:tt)+)) => {
+        $crate::convert::write_field! { $own $rust $owner $context $field ($($how)+) }
+    };
+}
+
+/// What every response has, besides the fields of its operation.
+macro_rules! every_response {
+    (read $own:ident $made:ident $context:ident response) => {
+        $made.extensions = $crate::convert::get::items(&$own.extensions, $context)?;
+        $made.unread_attributes = $crate::convert::get::items(&$own.unread_attributes, $context)?;
+        $made.message_extensions = $crate::convert::get::structures(
+            &$own.message_extensions,
+            kmipkit::spec::Tag::MessageExtension,
+            $context,
+        )?;
+    };
+    (write $own:ident $rust:ident $owner:ident $context:ident response) => {
+        $own.raw_ttlv = $crate::convert::put::raw(&$rust.raw_ttlv, $owner);
+        $own.raw_json = $crate::convert::put::raw(&$rust.raw_json, $owner);
+        $own.raw_xml = $crate::convert::put::raw(&$rust.raw_xml, $owner);
+        $own.extensions = $crate::convert::put::items(&$rust.extensions, $owner, $context)?;
+        $own.unread_attributes =
+            $crate::convert::put::items(&$rust.unread_attributes, $owner, $context)?;
+        $own.message_extensions = $crate::convert::put::structures(
+            &$rust.message_extensions,
+            kmipkit::spec::Tag::MessageExtension,
+            $owner,
+            $context,
+        )?;
+    };
+    ($($none:tt)*) => {};
+}
+
+pub(crate) use {
+    every_response, if_needed, read_field, read_fields, started, structure, write_field,
+};

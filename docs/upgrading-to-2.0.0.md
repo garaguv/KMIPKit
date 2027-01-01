@@ -50,6 +50,8 @@ The program compiles, and does another thing. Look at these first.
 | C: `kmip_error_unread_encoding` and `kmip_sent.encoding` when there is no encoding to say | `KMIP_ENCODING_UNKNOWN`, `0xFFFFFFFF`; it was 0, which is TTLV | Compare with it before using it as the index of an array, or ask `kmip_error_has_unread_answer` first |
 | C#: Ctrl-C or `SIGTERM` during a probe, if a handler that the program registered before the run cancels it | The probe stops and cleans up, and the program goes on. The probe went on too | Look at `Stopped` of the result |
 | C#: a structure (`RevocationReason`, `SymmetricKey`...) given where the program has a method for `object` and another for `Item` | The second is called, as a structure becomes an `Item` by itself. It was the first | Write `(object)structure` to call the first |
+| Java, C#: a class of the program that implements `Operations`, `AsyncOperations`, `IOperations` or `IAsyncOperations`, and answers an operation in its own method | Compiles, unless it says `@Override`, and nobody calls that method: every request goes to its `send` | Answer in `send`, by the class of the request |
+| Go: a structure of the library printed with `%v` or `%+v` | The text begins with one field more, `{}` or `_:{}` | Do not compare that text |
 | C#: an extension method of the program with the name and the parameters of a shortcut | The shortcut is called, as it is a method now | Call it by its class, or give it another name |
 | A *Create Key Pair* with a *Seed* that is not as long as that of its algorithm (ML-DSA, ML-KEM, SLH-DSA) | An error of the kind `InvalidRequest`, and nothing is sent. It was sent | Give the 32 bytes of ML-DSA, the 64 of ML-KEM, or the 48, 72 or 96 of SLH-DSA |
 | Python: where the C library is looked for, when no package has it and no name is given; that of crypto-agility too | Only in the directories of the system: on Linux where its loader looks, on macOS in `/usr/local/lib`, on Windows beside `python.exe` and in `System32`. Not in `PATH`, `~/lib` or the directory of Homebrew. On Windows, the directory of the library is out of the search path of DLLs once it is loaded | Name the file: `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY`, or `load_library(path)` in the program. Any other DLL of that directory, by its whole path |
@@ -92,6 +94,7 @@ The program compiles, and does another thing. Look at these first.
 | `kmipkit.library.checkAbi` in Java, `load_library(check_abi=)` in Python, `loadLibrary(path, { checkAbi })` in Node.js | Nothing: a library of another binary interface is always refused. Use the one of the same release |
 | C, crypto-agility: `kmip_agility_inventory_with`, `kmip_agility_certificates_with`, and those of `_start` | The names without `_with`, which take the options, or null, in place of the size of the pages; `kmip_agility_inventory_start` takes a guard, or null, before them |
 | Rust: `Error::Byok { step, hint, error }` | `Error::Interrupted(of)`: `of.message`, `of.error`, `of.left`, and `error.hint()` |
+| Java, C#: `client.activate(request)`, `client.Activate(request)`, `pool.ActivateAsync(request)`, and those of every operation | `client.send(request)`, `client.Send(request)`, `pool.SendAsync(request)`; in C#, `client.Send(new ActivateRequest { ... })`, as `new() { ... }` does not say which. `client.activate("id").send()` is as it was |
 
 In Python and Node.js the error of an old name says the new one.
 
@@ -104,7 +107,6 @@ In Python and Node.js the error of an old name says the new one.
 | Rust: `AdjustmentValue` | It is not `Copy`, as it can be a Big Integer | `.clone()`, to use it twice |
 | Rust: `Version::ALL`, `ErrorKind::ALL`, `profiles::ALL` and the other lists of every value | Slices | `for &version in Version::ALL` |
 | TypeScript: a structure in `EncryptFields`, `GetOptions` and the like | An `Item` or its own fields | A function that reads one looks at which it is |
-| C#: `client.Check(new() { ... })`, and the other operations whose shortcut was an extension method | Does not compile: it may be an `Id` | `client.Check(new CheckRequest { ... })` |
 | Java, C#, C++ and Node.js: the options of a transfer | Have to be given | |
 | Go: what `NewRegisterRequest`, `NewRevokeRequest`, `WithAttribute`, `AddCredential` and the like take | An `ItemSource`: an `*Item`, or a structure by its fields | Nothing in a call; the type of a variable or of an interface that keeps one of them |
 | Rust, crypto-agility: `SendAnswer::Failed`, `KeyError::Several`, `Asked::Migrate` | They have other fields | `SendAnswer::Failed(&SendFailure::from(&error))`; `KeyError::Several { message, .. }`; `options: MigrateOptions::default()` |
@@ -114,3 +116,7 @@ In Python and Node.js the error of an old name says the new one.
 | C++: `Handler`; `AnyRequest` of crypto-agility | Has two members more; may be a `QueryRequest` | A structured binding has them too; a visitor has a case for it |
 | Java: a method reference whose type is taken from the method, `var add = wrap(client::addCredential)` | Does not compile: these methods have two forms now, one for a structure | Its type: `Consumer<Item> add = client::addCredential` |
 | C++: a structure given where the program has a function for `const Item&` and another for `const std::any&` | Does not compile: it may be either | `structure.to_item()`, or the type |
+| Rust: `Credential::UsernameAndPassword { .. }` and the other kinds of `Credential` and of `KeyMaterial` with fields, as a literal; and a pattern of one without `..` | Does not compile outside the library | The function of its name: `Credential::username_and_password("ana", Some(password))`, `KeyMaterial::transparent_symmetric_key(key)` |
+| Rust: `cosmian::CertificateAttributes { .. }` as a literal | Does not compile outside the library | `CertificateAttributes::subject(name)`, or `default()`, and its fields |
+| Rust: a request, a response or a structure of KMIP as a literal, `GetRequest { unique_identifier: Some(id), ..Default::default() }`, and a pattern without `..` | Does not compile outside the library | `GetRequest::default().with(\|r\| r.unique_identifier = Some(id))`; `RegisterRequest::new(kind, object)`, where something is always needed; `let GetResponse { object, .. } = answer` |
+| Go: a structure written without the names of its fields, `kmipkit.Handler{put, notify}` | Does not compile | `kmipkit.Handler{OnPut: put, OnNotify: notify}`; in C++ too, where it compiles until one is added |

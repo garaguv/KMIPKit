@@ -175,11 +175,11 @@ class StructuresTest {
         }, KmipVersion.V2_1);
         try (client) {
             // A field KMIP requires is checked before anything is sent.
-            KmipException missing = assertThrows(KmipException.class, () -> client.create(new CreateRequest()));
+            KmipException missing = assertThrows(KmipException.class, () -> client.send(new CreateRequest()));
             assertEquals(ErrorKind.INVALID_ARGUMENT, missing.kind());
             assertTrue(missing.nothingWasSent());
             KmipException noBlock = assertThrows(KmipException.class,
-                () -> client.register(new RegisterRequest().objectType(ObjectType.SYMMETRIC_KEY)));
+                () -> client.send(new RegisterRequest().objectType(ObjectType.SYMMETRIC_KEY)));
             assertTrue(noBlock.nothingWasSent(), noBlock.toString());
             assertEquals(0, sent.get());
 
@@ -187,7 +187,7 @@ class StructuresTest {
             // as it is: the server decides.
             CreateRequest unknown = new CreateRequest().objectType(12345);
             client.validateRequest(unknown);
-            assertThrows(KmipException.class, () -> client.create(unknown));
+            assertThrows(KmipException.class, () -> client.send(unknown));
             assertEquals(1, sent.get());
             String preview = client.previewRequest(unknown);
             assertTrue(preview.contains("12345") || preview.contains("3039"), preview);

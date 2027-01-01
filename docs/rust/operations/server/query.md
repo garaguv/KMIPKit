@@ -70,11 +70,10 @@ impl Handler for Watcher {
         // Only what the server asked for goes in the answer.
         if query.query_functions.contains(&QueryFunction::QueryServerInformation.into()) {
             answer.vendor_identification = Some("Example".into());
-            answer.server_information = Some(ServerInformation {
-                product_name: Some("key watcher".into()),
-                server_version: Some(env!("CARGO_PKG_VERSION").into()),
-                ..ServerInformation::default()
-            });
+            answer.server_information = Some(ServerInformation::default().with(|made| {
+                made.product_name = Some("key watcher".into());
+                made.server_version = Some(env!("CARGO_PKG_VERSION").into());
+            }));
         }
         Ok(answer)
     }

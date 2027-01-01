@@ -73,9 +73,7 @@ fn received(shared: &Shared) -> Vec<RequestMessage> {
 }
 
 fn destroy(id: impl Into<Identifier>) -> DestroyRequest {
-    DestroyRequest {
-        unique_identifier: Some(id.into()),
-    }
+    DestroyRequest::default().with(|made| made.unique_identifier = Some(id.into()))
 }
 
 /// What an error says, and what each of its causes does.
@@ -295,17 +293,16 @@ impl Handler for Answers {
             "other" => answer.vendor_identification = Some("Example".into()),
             "namespaces" => answer.application_namespaces = vec!["ns".into()],
             "defaults" => {
-                answer.defaults_information = Some(DefaultsInformation {
-                    object_defaults: Vec::new(),
-                });
+                answer.defaults_information = Some(DefaultsInformation::default());
             }
             "masks" => {
                 answer.protection_storage_masks = Some(vec![ProtectionStorageMask::SOFTWARE]);
             }
             "credentials" => {
-                answer.credential_information = Some(CredentialInformation {
-                    credential_types: vec![CredentialType::UsernameAndPassword.into()],
-                });
+                answer.credential_information =
+                    Some(CredentialInformation::default().with(|made| {
+                        made.credential_types = vec![CredentialType::UsernameAndPassword.into()]
+                    }));
             }
             _ => {}
         }
@@ -368,22 +365,14 @@ fn sends(send: impl FnOnce(&mut Client)) -> Vec<u8> {
 #[test]
 fn common_structure_where_an_item_is_asked() {
     for row in rows("structure_where_an_item_is_asked") {
-        let reason = RevocationReason {
-            code: RevocationReasonCode::Superseded.into(),
-            message: Some("old".into()),
-        };
+        let reason = RevocationReason::new(RevocationReasonCode::Superseded)
+            .with(|made| made.message = Some("old".into()));
         let sent = sends(|client| match row[0] {
             "get" => {
-                let specification = KeyWrappingSpecification {
-                    wrapping_method: WrappingMethod::Encrypt.into(),
-                    encryption_key_information: Some(KeyInformation {
-                        unique_identifier: "kek".into(),
-                        cryptographic_parameters: None,
-                    }),
-                    mac_signature_key_information: None,
-                    attribute_names: Vec::new(),
-                    encoding_option: None,
-                };
+                let specification =
+                    KeyWrappingSpecification::new(WrappingMethod::Encrypt).with(|made| {
+                        made.encryption_key_information = Some(KeyInformation::new("kek"))
+                    });
                 let call = client.get("a-key").key_format(KeyFormatType::Raw);
                 call.wrapped_with(specification).send().unwrap_err();
             }
@@ -402,18 +391,15 @@ fn common_structure_where_an_item_is_asked() {
                 call.attribute(name).send().unwrap_err();
             }
             "validate" => {
-                let certificate = Certificate {
-                    certificate_type: CertificateType::X509.into(),
-                    certificate_value: vec![1, 2],
-                };
+                let certificate = Certificate::new(CertificateType::X509, vec![1, 2]);
                 let call = client.validate().certificates([certificate]);
                 call.send().unwrap_err();
             }
             _ => {
-                client.add_credential(Credential::UsernameAndPassword {
-                    username: "user".into(),
-                    password: Some("pass".to_string().into()),
-                });
+                client.add_credential(Credential::username_and_password(
+                    "user",
+                    Some("pass".to_string().into()),
+                ));
                 client.get("a-key").send().unwrap_err();
             }
         });
@@ -517,10 +503,8 @@ fn common_payload_as_an_item() {
     };
     assert!(CreateRequest::decode(fields, Version::V2_1).is_err());
     assert!(GetResponse::decode(fields, Version::V2_1).is_err());
-    let by_name = GetRequest {
-        unique_identifier: Some(Identifier::Name("a name".into())),
-        ..GetRequest::default()
-    };
+    let by_name = GetRequest::default()
+        .with(|made| made.unique_identifier = Some(Identifier::Name("a name".into())));
     assert!(matches!(
         by_name.encode(Version::V2_1),
         Err(protocol::Error::NotInVersion { .. })
@@ -598,10 +582,10 @@ fn common_message_with_its_header() {
     header.asynchronous_indicator = Some(AsynchronousIndicator::Optional.into());
     header.attestation_capable_indicator = Some(true);
     header.attestation_types = vec![AttestationType::TpmQuote.into()];
-    header.credentials = vec![Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("a-word".to_string().into()),
-    }];
+    header.credentials = vec![Credential::username_and_password(
+        "ana",
+        Some("a-word".to_string().into()),
+    )];
     header.batch_error_continuation_option = Some(BatchErrorContinuationOption::Continue.into());
     header.batch_order_option = Some(true);
     header.time_stamp = Some(1_700_000_000);
@@ -662,10 +646,9 @@ fn common_vendor_attribute_by_its_name() {
         };
         let list: Vec<Attribute> = vec![
             VendorAttribute::new(("other", "tier"), "x").into(),
-            Attribute::Vendor(VendorAttribute {
-                attribute_value: None,
-                ..VendorAttribute::new(name, "")
-            }),
+            Attribute::Vendor(
+                VendorAttribute::new(name, "").with(|made| made.attribute_value = None),
+            ),
             VendorAttribute::new(name, value.clone()).into(),
         ];
         let item = list[2].encode(Version::V2_1).unwrap();
@@ -709,10 +692,9 @@ impl Transport for Canned {
 fn common_message_extensions() {
     let rows = rows("message_extensions");
     let written = |kind: &str| hex(rows.iter().find(|row| row[0] == kind).unwrap()[1]);
-    let extension = |vendor: &str, critical, tag, value| MessageExtension {
-        vendor_identification: vendor.into(),
-        criticality_indicator: critical,
-        vendor_extension: vec![Ttlv::new(TagId::new(tag).unwrap(), value)],
+    let extension = |vendor: &str, critical, tag, value| {
+        MessageExtension::new(vendor, critical)
+            .with(|made| made.vendor_extension = vec![Ttlv::new(TagId::new(tag).unwrap(), value)])
     };
     // A text of C would end there.
     let cut = || extension("Acme\0Other", false, 0x54_0001, Value::from("gold"));
@@ -900,9 +882,7 @@ fn common_request_with_an_empty_identifier() {
     let (mut client, shared) = in_memory();
     let mut batch = client.batch();
     batch.add(&destroy("")).unwrap();
-    let none = DestroyRequest {
-        unique_identifier: None,
-    };
+    let none = DestroyRequest::default();
     batch.add(&none).unwrap();
     batch.send().unwrap();
     let sent = received(&shared).pop().unwrap();
@@ -950,10 +930,7 @@ fn common_request_with_limits_of_zero() {
 #[test]
 fn common_request_of_re_provision() {
     let (mut client, shared) = in_memory();
-    let certificate = Certificate {
-        certificate_type: CertificateType::X509.into(),
-        certificate_value: b"der".to_vec(),
-    };
+    let certificate = Certificate::new(CertificateType::X509, b"der".to_vec());
     let refused = client
         .re_provision()
         .with(|request| request.certificate = Some(certificate.clone()))
@@ -1061,10 +1038,7 @@ fn common_structure_with_a_zero() {
         let read = KeyBlock::decode(&item, Tag::KeyBlock, Version::V2_1).unwrap();
         assert_eq!(read.cryptographic_length, length);
 
-        let domain = CryptographicDomainParameters {
-            qlength: length,
-            recommended_curve: None,
-        };
+        let domain = CryptographicDomainParameters::default().with(|made| made.qlength = length);
         let tag = Tag::CryptographicDomainParameters;
         let item = domain.encode(tag, Version::V2_1).unwrap();
         assert_eq!(field(&item, Tag::Qlength), length);
@@ -1089,10 +1063,7 @@ fn field(item: &Ttlv, tag: Tag) -> Option<i32> {
 fn common_request_with_a_zero_in_a_text() {
     let (mut client, shared) = in_memory();
     let text = "a\0b";
-    let link = Attribute::Link(Link {
-        link_type: LinkType::ReplacementObjectLink.into(),
-        linked_object: text.into(),
-    });
+    let link = Attribute::Link(Link::new(LinkType::ReplacementObjectLink, text));
     let refused = [
         client.destroy(text).send().unwrap_err(),
         client
@@ -1111,10 +1082,7 @@ fn common_request_with_a_zero_in_a_text() {
 
 #[test]
 fn common_secrets_are_not_shown() {
-    let credential = Credential::UsernameAndPassword {
-        username: "ana".into(),
-        password: Some("hunter2".into()),
-    };
+    let credential = Credential::username_and_password("ana", Some("hunter2".into()));
     let builder = Client::builder("localhost").credential(credential.clone());
     let secret = SecretData::new(
         SecretDataType::Password,
@@ -1677,10 +1645,7 @@ fn common_refusal_says_how_it_was_sent() {
         }
     }
     let mut client = Client::over(Refuses, Version::V2_1);
-    let get = GetRequest {
-        unique_identifier: Some("nothing".into()),
-        ..GetRequest::default()
-    };
+    let get = GetRequest::default().with(|made| made.unique_identifier = Some("nothing".into()));
     let options = CallOptions::new().mask_names(MaskNames::Number);
     let Err(Error::Server { sent, .. }) = client.send_with(&get, &options) else {
         panic!("not refused by the server")
@@ -1742,10 +1707,10 @@ fn common_batch_answer_that_cannot_be_read() {
     let mut client = Client::over(transport, Version::V2_1);
     let mut batch = client.batch();
     let query = batch
-        .add(&QueryRequest {
-            query_functions: vec![QueryFunction::QueryOperations.into()],
-            ..QueryRequest::default()
-        })
+        .add(
+            &QueryRequest::default()
+                .with(|made| made.query_functions = vec![QueryFunction::QueryOperations.into()]),
+        )
         .unwrap();
     let versions = batch.add(&DiscoverVersionsRequest::default()).unwrap();
     let results = batch.send().unwrap();
@@ -1842,28 +1807,20 @@ fn common_shortcut_of_each_operation() {
     for row in &rows {
         let sent = Arc::<Mutex<Vec<Vec<u8>>>>::default();
         let mut client = Client::over(Canned(Vec::new(), Arc::clone(&sent)), Version::V3_0);
-        let certificate = || {
-            ManagedObject::Certificate(Certificate {
-                certificate_type: CertificateType::X509.into(),
-                certificate_value: b"der".to_vec(),
-            })
-        };
+        let certificate =
+            || ManagedObject::Certificate(Certificate::new(CertificateType::X509, b"der".to_vec()));
         // It is not answered: what is sent is what matters.
         let _ = match row[0] {
             "hash" => {
-                let parameters = CryptographicParameters {
-                    hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-                    ..CryptographicParameters::default()
-                };
+                let parameters = CryptographicParameters::default()
+                    .with(|made| made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into()));
                 client.hash(parameters, b"abc").send().err()
             }
             "check" => client.check("k").send().err(),
             "encapsulate" => client.encapsulate("k").send().err(),
             "derive_key" => {
-                let parameters = DerivationParameters {
-                    derivation_data: vec![b"d".to_vec().into()],
-                    ..DerivationParameters::default()
-                };
+                let parameters = DerivationParameters::default()
+                    .with(|made| made.derivation_data = vec![b"d".to_vec().into()]);
                 let (of, method) = (ObjectType::SecretData, DerivationMethod::Hmac);
                 client.derive_key(of, "k", method, parameters).send().err()
             }
@@ -1909,24 +1866,18 @@ fn common_credentials_in_their_order() {
     let pool = Client::builder("127.0.0.1")
         .port(1)
         .version(Version::V2_1)
-        .credential(Credential::UsernameAndPassword {
-            username: "ana".into(),
-            password: None,
-        })
-        .credential(Credential::Device {
-            device_serial_number: Some("serial-1".into()),
-            password: None,
-            device_identifier: None,
-            network_identifier: None,
-            machine_identifier: None,
-            media_identifier: None,
-        })
+        .credential(Credential::username_and_password("ana", None))
+        .credential(Credential::device(
+            Some("serial-1".into()),
+            None,
+            None,
+            None,
+            None,
+            None,
+        ))
         .pool(1)
         .unwrap();
-    let get = GetRequest {
-        unique_identifier: Some("a-key".into()),
-        ..GetRequest::default()
-    };
+    let get = GetRequest::default().with(|made| made.unique_identifier = Some("a-key".into()));
     let shown = pool.preview_request(&get, &CallOptions::default()).unwrap();
     let place = |word: &str| {
         shown
@@ -1943,10 +1894,7 @@ fn common_pool_checks_without_a_connection() {
         .version(Version::V2_1)
         .pool(1)
         .unwrap();
-    let get = GetRequest {
-        unique_identifier: Some("a-key".into()),
-        ..GetRequest::default()
-    };
+    let get = GetRequest::default().with(|made| made.unique_identifier = Some("a-key".into()));
     let options = CallOptions::default();
     pool.validate_request(&get, &options).unwrap();
     let shown = pool.preview_request(&get, &options).unwrap();
@@ -2385,14 +2333,14 @@ fn common_tape_key_attributes() {
     for row in rows("tape_key_attributes") {
         let (format, u, a) = (tape_format(row[0]), hex(row[1]), hex(row[2]));
         let barcode = String::from_utf8(hex(row[3])).unwrap();
-        let name = Attribute::AlternativeName(AlternativeName {
-            value: barcode.clone(),
-            name_type: AlternativeNameType::UninterpretedTextString.into(),
-        });
-        let key = Attribute::ApplicationSpecificInformation(ApplicationSpecificInformation {
-            namespace: row[4].into(),
-            data: Some(row[5].into()),
-        });
+        let name = Attribute::AlternativeName(AlternativeName::new(
+            barcode.clone(),
+            AlternativeNameType::UninterpretedTextString,
+        ));
+        let key = Attribute::ApplicationSpecificInformation(
+            ApplicationSpecificInformation::new(row[4])
+                .with(|made| made.data = Some(row[5].into())),
+        );
         assert_eq!(tape::key_identifier(format, &u, &a).unwrap(), row[5]);
         let located = tape::attributes_to_locate(format, &u, &a).unwrap();
         assert_eq!(located, std::slice::from_ref(&key), "{row:?}");

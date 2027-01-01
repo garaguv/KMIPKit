@@ -457,9 +457,7 @@ fn since_2_1(s: &mut Session) {
         |s| {
             since(s, Version::V2_1, "Query Asynchronous Requests")?;
             let (name, correlation) = pending_create(s)?;
-            let wanted = AsynchronousCorrelationValues {
-                values: vec![correlation.clone()],
-            };
+            let wanted = AsynchronousCorrelationValues::default().with(|made| made.values = vec![correlation.clone()]);
             let listed = s.go("Query Asynchronous Requests", |c| {
                 c.query_asynchronous_requests()
                     .with(|request| request.asynchronous_correlation_values = Some(wanted))
@@ -552,14 +550,10 @@ fn since_2_1(s: &mut Session) {
         "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query Defaults Information); Set Defaults (those of before, or none); Query (Query Defaults Information)",
         OF_THE_SERVER,
         |s| {
-            let defaults = DefaultsInformation {
-                object_defaults: vec![ObjectDefaults {
-                    object_type: Some(ObjectType::SymmetricKey.into()),
-                    object_types: None,
-                    attributes: vec![Attribute::CryptographicLength(256)],
-                    object_groups: None,
-                }],
-            };
+            let defaults = DefaultsInformation::default().with(|made| made.object_defaults = vec![ObjectDefaults::default().with(|made| {
+                    made.object_type = Some(ObjectType::SymmetricKey.into());
+                    made.attributes = vec![Attribute::CryptographicLength(256)];
+                })]);
             let answer = keeping_defaults(s, |s| {
                 s.go("Set Defaults", |c| c.set_defaults(Some(defaults)))?;
                 s.go("Query", |c| {
@@ -687,10 +681,7 @@ fn retirement(s: &mut Session) {
         |s| {
             since(s, Version::V3_0, "Deactivation Reason")?;
             let id = kit::active_aes(s, 256, cipher_usage())?;
-            let reason = DeactivationReason {
-                code: DeactivationReasonCode::UsageLimit.into(),
-                message: Some("kmipkit interoperability test".into()),
-            };
+            let reason = DeactivationReason::new(DeactivationReasonCode::UsageLimit).with(|made| made.message = Some("kmipkit interoperability test".into()));
             s.go("Deactivate", |c| {
                 c.deactivate(&id)
                     .with(|request| request.deactivation_reason = Some(reason))
@@ -751,13 +742,9 @@ fn create_password(s: &mut Session) -> Checked<Identifier> {
     create_credential(
         s,
         CredentialType::Password,
-        ManagedObject::PasswordCredential(PasswordCredential {
-            password: Some(Secret::new(password)),
-            password_salt: None,
-            password_salt_algorithm: None,
-            salted_password: None,
-            iteration_count: None,
-        }),
+        ManagedObject::PasswordCredential(
+            PasswordCredential::default().with(|made| made.password = Some(Secret::new(password))),
+        ),
     )
 }
 
@@ -804,59 +791,57 @@ fn expect_type(s: &mut Session, id: &Identifier, expected: ObjectType) -> Checke
 fn credentials(s: &mut Session) {
     const CREDENTIAL: &str = "Create Credential";
     let text = |value: &str| Some(value.to_string());
-    let kinds: [(&str, &str, CredentialType, ObjectType, ManagedObject); 4] = [
-        (
-            "Password Credential",
-            "a password",
-            CredentialType::Password,
-            ObjectType::PasswordCredential,
-            ManagedObject::PasswordCredential(PasswordCredential {
-                password: Some(Secret::new("kmipkit-interop-password".into())),
-                password_salt: None,
-                password_salt_algorithm: None,
-                salted_password: None,
-                iteration_count: None,
-            }),
-        ),
-        (
-            "Device Credential",
-            "a device",
-            CredentialType::Device,
-            ObjectType::DeviceCredential,
-            ManagedObject::DeviceCredential(DeviceCredential {
-                device_serial_number: text("kmipkit-interop-serial"),
-                device_identifier: text("kmipkit-interop-device"),
-                network_identifier: text("kmipkit-interop-network"),
-                machine_identifier: text("kmipkit-interop-machine"),
-                media_identifier: text("kmipkit-interop-media"),
-            }),
-        ),
-        (
-            "One Time Password Credential",
-            "a one time password (TOTP)",
-            CredentialType::OneTimePassword,
-            ObjectType::OneTimePasswordCredential,
-            ManagedObject::OtpCredential(OtpCredential {
-                otp_algorithm: OtpAlgorithm::Totp.into(),
-                otp_digest: Some(CryptographicAlgorithm::HmacSha1.into()),
-                otp_serial: text("kmipkit-interop-otp"),
-                otp_seed: Some(Secret::new(kit::bytes(40, 20))),
-                otp_interval: Some(30),
-                otp_digits: Some(6),
-            }),
-        ),
-        (
-            "Hashed Password Credential",
-            "a hashed password",
-            CredentialType::HashedPassword,
-            ObjectType::HashedPasswordCredential,
-            ManagedObject::HashedPasswordCredential(HashedPasswordCredential {
-                hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-                hashed_username_password: Secret::new(kit::bytes(41, 32)),
-                hashed_password_username: Secret::new(kit::bytes(42, 32)),
-            }),
-        ),
-    ];
+    let kinds: [(&str, &str, CredentialType, ObjectType, ManagedObject); 4] =
+        [
+            (
+                "Password Credential",
+                "a password",
+                CredentialType::Password,
+                ObjectType::PasswordCredential,
+                ManagedObject::PasswordCredential(PasswordCredential::default().with(|made| {
+                    made.password = Some(Secret::new("kmipkit-interop-password".into()))
+                })),
+            ),
+            (
+                "Device Credential",
+                "a device",
+                CredentialType::Device,
+                ObjectType::DeviceCredential,
+                ManagedObject::DeviceCredential(DeviceCredential::default().with(|made| {
+                    made.device_serial_number = text("kmipkit-interop-serial");
+                    made.device_identifier = text("kmipkit-interop-device");
+                    made.network_identifier = text("kmipkit-interop-network");
+                    made.machine_identifier = text("kmipkit-interop-machine");
+                    made.media_identifier = text("kmipkit-interop-media");
+                })),
+            ),
+            (
+                "One Time Password Credential",
+                "a one time password (TOTP)",
+                CredentialType::OneTimePassword,
+                ObjectType::OneTimePasswordCredential,
+                ManagedObject::OtpCredential(OtpCredential::new(OtpAlgorithm::Totp).with(|made| {
+                    made.otp_digest = Some(CryptographicAlgorithm::HmacSha1.into());
+                    made.otp_serial = text("kmipkit-interop-otp");
+                    made.otp_seed = Some(Secret::new(kit::bytes(40, 20)));
+                    made.otp_interval = Some(30);
+                    made.otp_digits = Some(6);
+                })),
+            ),
+            (
+                "Hashed Password Credential",
+                "a hashed password",
+                CredentialType::HashedPassword,
+                ObjectType::HashedPasswordCredential,
+                ManagedObject::HashedPasswordCredential(
+                    HashedPasswordCredential::new(
+                        Secret::new(kit::bytes(41, 32)),
+                        Secret::new(kit::bytes(42, 32)),
+                    )
+                    .with(|made| made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into())),
+                ),
+            ),
+        ];
     for (row, variant, credential_type, object_type, credential) in kinds {
         // [operations/create-credential/a-value]
         // The server makes the credential, which is an object of that type.
@@ -907,13 +892,10 @@ fn credentials(s: &mut Session) {
         "Create Credential (Certificate: X.509); Get Attributes (Object Type)",
         |s| {
             since(s, Version::V3_0, CREDENTIAL)?;
-            let certificate = ManagedObject::Certificate(Certificate {
-                certificate_type: CertificateType::X509.into(),
-                certificate_value: local::ok(local::certificate(
-                    local::rsa(),
-                    "kmipkit-interop-user",
-                ))?,
-            });
+            let certificate = ManagedObject::Certificate(Certificate::new(
+                CertificateType::X509,
+                local::ok(local::certificate(local::rsa(), "kmipkit-interop-user"))?,
+            ));
             let id = create_credential(s, CredentialType::Certificate, certificate)?;
             expect_type(s, &id, ObjectType::Certificate)
         },
@@ -1244,21 +1226,20 @@ fn attributes(s: &mut Session) {
             // The client says it: KMIP 3.0, 4.39 lets a server that was not
             // told have none.
             let named = |name: String| Attribute::Name(Name::new(name));
-            let request = CreateKeyPairRequest {
-                common_attributes: Some(vec![Attribute::CryptographicAlgorithm(
+            let request = CreateKeyPairRequest::default().with(|made| {
+                made.common_attributes = Some(vec![Attribute::CryptographicAlgorithm(
                     CryptographicAlgorithm::MlDsa65.into(),
-                )]),
-                private_key_attributes: Some(vec![
+                )]);
+                made.private_key_attributes = Some(vec![
                     named(s.name()),
                     Attribute::CryptographicUsageMask(SIGN),
                     Attribute::NistSecurityCategory(3),
-                ]),
-                public_key_attributes: Some(vec![
+                ]);
+                made.public_key_attributes = Some(vec![
                     named(s.name()),
                     Attribute::CryptographicUsageMask(VERIFY),
-                ]),
-                ..CreateKeyPairRequest::default()
-            };
+                ]);
+            });
             let pair = s.send("Create Key Pair", &request)?;
             s.track(&pair.public_key_unique_identifier);
             s.track(&pair.private_key_unique_identifier);
@@ -1400,11 +1381,10 @@ fn encapsulation(s: &mut Session) {
             since(s, Version::V3_0, "Context String")?;
             let (private, public) =
                 kit::key_pair(s, CryptographicAlgorithm::MlDsa65, None, None, SIGN, VERIFY)?;
-            let with = |context: &str| CryptographicParameters {
-                cryptographic_algorithm: Some(CryptographicAlgorithm::MlDsa65.into()),
-                context_string: Some(context.as_bytes().to_vec()),
-                ..CryptographicParameters::default()
-            };
+            let with = |context: &str| CryptographicParameters::default().with(|made| {
+                made.cryptographic_algorithm = Some(CryptographicAlgorithm::MlDsa65.into());
+                made.context_string = Some(context.as_bytes().to_vec());
+            });
             let data = kit::bytes(45, 32);
             let signature = s
                 .go("Sign", |c| {
@@ -1483,10 +1463,10 @@ impl Known {
         let bytes = match (format, private) {
             // KMIP 3.0, 3.4: with both, more servers take it.
             (KeyFormatType::SeedPrivateKey, _) => {
-                let material = KeyMaterial::SeedPrivateKey {
-                    seed: Some(self.seed().to_vec().into()),
-                    key: Some(self.key().to_vec().into()),
-                };
+                let material = KeyMaterial::seed_private_key(
+                    Some(self.seed().to_vec().into()),
+                    Some(self.key().to_vec().into()),
+                );
                 return kit::transparent_block(material, self.algorithm(), self.bits(private));
             }
             (KeyFormatType::Raw, false) => &self.public[PUBLIC_HEADER..],
@@ -1505,7 +1485,7 @@ impl Known {
                 has(der, self.seed()) || has(der, self.key())
             }
             Some(KeyMaterial::Bytes(der)) => **der == *self.public,
-            Some(KeyMaterial::SeedPrivateKey { seed, key }) => {
+            Some(KeyMaterial::SeedPrivateKey { seed, key, .. }) => {
                 seed.as_ref().is_none_or(|seed| **seed == *self.seed())
                     && key.as_ref().is_none_or(|key| **key == *self.key())
             }
@@ -1717,7 +1697,7 @@ fn used(s: &mut Session, known: &Known, private: &Identifier) -> Checked {
 /// *Seed Private Key* (FIPS 203 and 204 say how long the seed is), a
 /// PrivateKeyInfo of the algorithm, or its SubjectPublicKeyInfo.
 fn is_that_key(block: &KeyBlock, kind: Kind, private: bool, seed_length: usize) -> Checked {
-    if let Some(KeyMaterial::SeedPrivateKey { seed, key }) = block.key_material() {
+    if let Some(KeyMaterial::SeedPrivateKey { seed, key, .. }) = block.key_material() {
         let right = match seed {
             Some(seed) => seed.len() == seed_length,
             None => key.as_ref().is_some_and(|key| !key.is_empty()),
@@ -1778,10 +1758,7 @@ fn kem_pair(
 }
 
 fn kem_parameters(kem: KemAlgorithm) -> CryptographicParameters {
-    CryptographicParameters {
-        kem_algorithm: Some(kem.into()),
-        ..CryptographicParameters::default()
-    }
+    CryptographicParameters::default().with(|made| made.kem_algorithm = Some(kem.into()))
 }
 
 /// *Encapsulate*: the new secret and what is sent to the peer.

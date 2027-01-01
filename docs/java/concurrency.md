@@ -197,8 +197,8 @@ Program: [`AsyncPoolExample.java`](../../bindings/java/examples/AsyncPoolExample
 An `AsyncPool` sends a request and returns at once with a
 `CompletableFuture` of its response. All the requests in flight advance on
 one thread the library owns: a thousand requests are one thread, not a
-thousand. It has every operation `Client` has, with the same names (the
-interface `AsyncOperations`), and the same
+thousand. It has the `send` of `Client` (the interface `AsyncOperations`), and
+the same
 [shortcuts](shortcuts.md#without-waiting-an-asyncpool) (the interface
 `AsyncShortcuts`), whose `send()` returns the future; `pool.retire(id,
 reason).send()` too ([retiring](shortcuts.md#retiring-an-object)), and
@@ -210,7 +210,7 @@ static void createMany(ClientOptions options, CreateRequest request) {
     try (AsyncPool pool = AsyncPool.open(options, 4)) {
         List<CompletableFuture<Id>> created = new ArrayList<>();
         for (int i = 0; i < 100; i++) {
-            created.add(pool.create(request)
+            created.add(pool.send(request)
                 .thenCompose(response -> pool.destroy(response.uniqueIdentifier()).send())
                 .thenApply(DestroyResponse::uniqueIdentifier));
         }
@@ -291,8 +291,8 @@ over the same one, such as a session that the server ties to its connection,
 
 ```java
 static CompletableFuture<Void> overOneConnection(AsyncPool pool, QueryRequest first, GetRequest second) {
-    return pool.acquire().thenCompose(client -> client.query(first)
-        .thenCompose(answer -> client.get(second))
+    return pool.acquire().thenCompose(client -> client.send(first)
+        .thenCompose(answer -> client.send(second))
         .thenAccept(answer -> System.out.println(answer.object()))
         .whenComplete((nothing, failure) -> client.close()));
 }
@@ -388,7 +388,7 @@ failure (an `IllegalStateException` of a closed pool, say):
 ```java
 static Id createOrReport(AsyncPool pool, CreateRequest request) {
     try {
-        return pool.create(request).join().uniqueIdentifier();
+        return pool.send(request).join().uniqueIdentifier();
     } catch (CompletionException failure) {
         KmipException error = KmipException.from(failure).orElseThrow(() -> failure);
         System.err.println(error.kind() + ": " + error.getMessage());
@@ -408,7 +408,7 @@ through a stage before them, and unwrapped when it does not:
 
 ```java
 static CompletableFuture<Id> createOrNull(AsyncPool pool, CreateRequest request) {
-    return pool.create(request)
+    return pool.send(request)
         .thenApply(CreateResponse::uniqueIdentifier)
         .exceptionally(failure -> {
             // A refusal of the server gives null; anything else fails the chain.

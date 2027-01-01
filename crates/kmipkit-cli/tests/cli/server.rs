@@ -11,10 +11,10 @@ fn info_says_all_that_query_says() {
     let lab = Lab::new("info-all");
     let mut state = lab.server.state.lock().unwrap();
     state.vendor_identification = Some("example".into());
-    state.server_information = Some(ServerInformation {
-        server_serial_number: Some("serial-1".into()),
-        ..ServerInformation::default()
-    });
+    state.server_information = Some(
+        ServerInformation::default()
+            .with(|made| made.server_serial_number = Some("serial-1".into())),
+    );
     let mut settings = fake::Settings::some();
     settings.refuses = true;
     state.settings = Some(settings);

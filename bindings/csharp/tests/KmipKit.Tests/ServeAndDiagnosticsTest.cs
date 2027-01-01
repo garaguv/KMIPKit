@@ -168,7 +168,7 @@ public sealed class ServeAndDiagnosticsTest
         {
             relay.Trickle(honest ? 1 : 100);
             var serving = Task.Run(() => connection.Serve(handler));
-            var sending = Task.Run(() => client.Notify(new NotifyRequest()
+            var sending = Task.Run(() => client.Send(new NotifyRequest()
                 .WithUniqueIdentifier("changed-key")
                 .WithAttributes(new Attributes().AddEnumeration(Tag.State, State.Active))));
             if (honest)
@@ -203,13 +203,13 @@ public sealed class ServeAndDiagnosticsTest
             var seen = new TaskCompletionSource<(string?, byte[]?)>();
             var handler = new Handler().OnNotify(_ => seen.SetResult((connection.Peer, connection.PeerCertificate())));
             var serving = Task.Run(() => connection.Serve(handler));
-            await Task.Run(() => client.Notify(new NotifyRequest().WithUniqueIdentifier("changed-key")))
+            await Task.Run(() => client.Send(new NotifyRequest().WithUniqueIdentifier("changed-key")))
                 .WaitAsync(TimeSpan.FromSeconds(30));
             var (peer, certificate) = await seen.Task.WaitAsync(TimeSpan.FromSeconds(15));
             Assert.StartsWith("127.0.0.1:", peer);
             Assert.NotEmpty(certificate!);
             // Answered: it serves, and waits for the next one. Closed before, it would say ObjectDisposedException.
-            await Task.Run(() => client.Query(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30));
+            await Task.Run(() => client.Send(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30));
             var disposing = Task.Run(connection.Dispose);
             var closed = await Assert.ThrowsAsync<KmipLibraryException>(
                 () => serving.WaitAsync(TimeSpan.FromSeconds(15)));
@@ -245,8 +245,8 @@ public sealed class ServeAndDiagnosticsTest
             });
             using (client)
             {
-                await Task.Run(() => client.Query(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30));
-                await Task.Run(() => client.Query(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30));
+                await Task.Run(() => client.Send(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30));
+                await Task.Run(() => client.Send(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30));
             }
             Assert.Equal(2, await answering.WaitAsync(TimeSpan.FromSeconds(30)));
         }
@@ -517,7 +517,7 @@ public sealed class ServeAndDiagnosticsTest
             });
             var serving = Task.Run(() => connection.Serve(handler));
             await Assert.ThrowsAnyAsync<KmipException>(
-                () => Task.Run(() => client.Query(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30)));
+                () => Task.Run(() => client.Send(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30)));
             var ended = await Assert.ThrowsAsync<KmipLibraryException>(
                 () => serving.WaitAsync(TimeSpan.FromSeconds(30)));
             Assert.True(ended.ClosedHere);
@@ -606,7 +606,7 @@ public sealed class ServeAndDiagnosticsTest
 
         // Use Client.Over(Kmip.Respond) to send Put, Notify, Query, KmipRefusal, and unexpected exception!
         using var loopback = Client.Over(new RespondTransport(handler), KmipVersion.V2_1);
-        loopback.Notify(new NotifyRequest()
+        loopback.Send(new NotifyRequest()
             .WithUniqueIdentifier("notified-42")
             .WithAttributes(new Attributes().AddEnumeration(Tag.State, State.Active)));
         Assert.Equal("notified-42", seenNotifyId);
@@ -615,7 +615,7 @@ public sealed class ServeAndDiagnosticsTest
         Item symKey = Structures.SymmetricKey(Structures.KeyBlock(
             KeyFormatType.Raw, new byte[16], CryptographicAlgorithm.Aes, 128));
 
-        var refused = Assert.Throws<KmipServerException>(() => loopback.Put(new PutRequest()
+        var refused = Assert.Throws<KmipServerException>(() => loopback.Send(new PutRequest()
             .WithUniqueIdentifier("refuse-me")
             .WithPutFunction(PutFunction.New)
             .WithObject(symKey)));
@@ -628,7 +628,7 @@ public sealed class ServeAndDiagnosticsTest
         KmipServerException boomEx;
         try
         {
-            boomEx = Assert.Throws<KmipServerException>(() => loopback.Put(new PutRequest()
+            boomEx = Assert.Throws<KmipServerException>(() => loopback.Send(new PutRequest()
                 .WithUniqueIdentifier("boom")
                 .WithPutFunction(PutFunction.New)
                 .WithObject(symKey)));
@@ -655,7 +655,7 @@ public sealed class ServeAndDiagnosticsTest
             answer.Operations, null, null, null, null, null, null, null, null, null, null, null, null,
             null, null, extensions: [Item.Text(0x540001, "ours")]));
         using var loopback = Client.Over(new RespondTransport(handler), KmipVersion.V2_1);
-        var extension = Assert.Single(loopback.Query(new QueryRequest()
+        var extension = Assert.Single(loopback.Send(new QueryRequest()
             .WithQueryFunctions(new[] { QueryFunction.QueryOperations })).Extensions);
         Assert.Equal(0x540001u, extension.Tag);
         Assert.Equal("ours", extension.TextValue);
@@ -674,11 +674,11 @@ public sealed class ServeAndDiagnosticsTest
             .WithPutFunction(PutFunction.New)
             .WithObject(Structures.SymmetricKey(Structures.KeyBlock(
                 KeyFormatType.Raw, new byte[16], CryptographicAlgorithm.Aes, 128)));
-        loopback.Put(put);
+        loopback.Send(put);
         Assert.Equal("k", given);
         Assert.Equal(
             ResultReason.OperationNotSupported,
-            Assert.Throws<KmipServerException>(() => loopback.Put(put)).ResultReason);
+            Assert.Throws<KmipServerException>(() => loopback.Send(put)).ResultReason);
     }
 
     /// <summary>The correlation value of a call and of a batch arrive in the header.</summary>
@@ -746,7 +746,7 @@ public sealed class ServeAndDiagnosticsTest
         {
             Assert.Equal(LogLevel.Debug, Kmip.LoggingLevel);
             using var client = Client.Connect(server.Options());
-            client.DiscoverVersions(new DiscoverVersionsRequest());
+            client.Send(new DiscoverVersionsRequest());
         }
         finally
         {
@@ -778,7 +778,7 @@ public sealed class ServeAndDiagnosticsTest
         var said = new ConcurrentQueue<Exception?>();
         Kmip.EnableLogging(LogLevel.Trace, (_, _, _) => said.Enqueue(Record.Exception(pool.Dispose)));
         // If it ran out of time, turning the logs off would wait for that line: the test fails before.
-        await pool.QueryAsync(new QueryRequest()).WaitAsync(TimeSpan.FromSeconds(20));
+        await pool.SendAsync(new QueryRequest()).WaitAsync(TimeSpan.FromSeconds(20));
         Kmip.DisableLogging();
         Assert.NotEmpty(said);
         Assert.All(said, refused => Assert.IsType<InvalidOperationException>(refused));
@@ -895,7 +895,7 @@ public sealed class ServeAndDiagnosticsTest
         // Off by default
         using (var off = Client.Connect(server.UnreadableOptions(Encoding.Json)))
         {
-            var ex = Assert.Throws<KmipLibraryException>(() => off.Ping(new PingRequest()));
+            var ex = Assert.Throws<KmipLibraryException>(() => off.Send(new PingRequest()));
             Assert.Equal(ErrorKind.InvalidResponse, ex.Kind);
             Assert.Null(ex.UnreadAnswer);
         }
@@ -903,7 +903,7 @@ public sealed class ServeAndDiagnosticsTest
         // Enabled via ClientOptions
         using (var on = Client.Connect(server.UnreadableOptions(Encoding.Json).WithKeepUnreadAnswer(4096)))
         {
-            var ex = Assert.Throws<KmipLibraryException>(() => on.Ping(new PingRequest()));
+            var ex = Assert.Throws<KmipLibraryException>(() => on.Send(new PingRequest()));
             Assert.Equal(ErrorKind.InvalidResponse, ex.Kind);
             Assert.NotNull(ex.UnreadAnswer);
             var unread = ex.UnreadAnswer!;

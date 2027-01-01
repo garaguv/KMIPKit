@@ -398,9 +398,8 @@ fn a_key_by_its_name_is_the_same_until_the_end() {
     let mut wire = Wire::new();
     let key = aes(&mut wire.client(Version::V3_0));
     let named = |id: &Identifier| {
-        let request = kmipkit::protocol::operations::ActivateRequest {
-            unique_identifier: Some(id.clone()),
-        };
+        let request = kmipkit::protocol::operations::ActivateRequest::default()
+            .with(|made| made.unique_identifier = Some(id.clone()));
         let fields = kmipkit::protocol::operations::Payload::encode(&request, Version::V3_0);
         fields.unwrap()[0].value.clone()
     };

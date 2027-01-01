@@ -120,6 +120,7 @@ fn read_private(block: &KeyBlock) -> Checked<PKey<Private>> {
             prime_exponent_p: Some(dp),
             prime_exponent_q: Some(dq),
             crt_coefficient: Some(qi),
+            ..
         }) => {
             let rsa = local::ok(Rsa::from_private_components(
                 big(modulus),
@@ -150,6 +151,7 @@ fn read_private(block: &KeyBlock) -> Checked<PKey<Private>> {
         Some(KeyMaterial::TransparentEcPrivateKey {
             recommended_curve,
             d,
+            ..
         }) => {
             let group = local::ok(EcGroup::from_curve_name(nid(*recommended_curve)?))?;
             let d = big(d);
@@ -180,10 +182,12 @@ pub fn public_of(block: &KeyBlock) -> Checked<PKey<Public>> {
         Some(KeyMaterial::TransparentRsaPublicKey {
             modulus,
             public_exponent,
+            ..
         }) => local::ok(local::rsa_public(modulus, public_exponent)),
         Some(KeyMaterial::TransparentEcPublicKey {
             recommended_curve,
             q_string,
+            ..
         }) => local::ok(local::ec_public(nid(*recommended_curve)?, q_string)),
         _ => Err(Fail::wrong(format!(
             "the {format} key block does not hold a public key this suite can read"
@@ -511,14 +515,13 @@ fn object_types(s: &mut Session) {
         "Register (Secret Data, Password, Raw); Get",
         |s| {
             let secret = b"a secret that is not a key".to_vec();
-            let object = ManagedObject::SecretData(SecretData {
-                secret_data_type: SecretDataType::Password.into(),
-                key_block: KeyBlock {
-                    cryptographic_algorithm: None,
-                    cryptographic_length: None,
-                    ..KeyBlock::raw(secret.clone(), CryptographicAlgorithm::Aes, 0)
-                },
-            });
+            let object = ManagedObject::SecretData(SecretData::new(
+                SecretDataType::Password,
+                (KeyBlock::raw(secret.clone(), CryptographicAlgorithm::Aes, 0)).with(|made| {
+                    made.cryptographic_algorithm = None;
+                    made.cryptographic_length = None;
+                }),
+            ));
             let id = kit::register(
                 s,
                 object,
@@ -755,10 +758,7 @@ fn object_types(s: &mut Session) {
             ))?;
             let id = kit::register(
                 s,
-                ManagedObject::Certificate(Certificate {
-                    certificate_type: CertificateType::X509.into(),
-                    certificate_value: der.clone(),
-                }),
+                ManagedObject::Certificate(Certificate::new(CertificateType::X509, der.clone())),
                 Vec::new(),
             )?;
             let got = kit::get(s, &id)?;
@@ -810,10 +810,10 @@ fn object_types(s: &mut Session) {
             ))?;
             let id = kit::register(
                 s,
-                ManagedObject::CertificateRequest(CertificateRequest {
-                    certificate_request_type: CertificateRequestType::Pkcs10.into(),
-                    certificate_request_value: der.clone(),
-                }),
+                ManagedObject::CertificateRequest(CertificateRequest::new(
+                    CertificateRequestType::Pkcs10,
+                    der.clone(),
+                )),
                 Vec::new(),
             )?;
             let got = kit::get(s, &id)?;
@@ -869,10 +869,7 @@ fn object_types(s: &mut Session) {
             let data_type = 0x8000_0001;
             let id = kit::register(
                 s,
-                ManagedObject::OpaqueObject(OpaqueObject {
-                    opaque_data_type: data_type,
-                    opaque_data_value: value.clone().into(),
-                }),
+                ManagedObject::OpaqueObject(OpaqueObject::new(data_type, value.clone())),
                 Vec::new(),
             )?;
             let got = kit::get(s, &id)?;
@@ -931,14 +928,13 @@ fn object_types(s: &mut Session) {
         "Register (Split Key: part 1 of 3, threshold 3, XOR, Raw key block); Get",
         |s| {
             let material = kit::bytes(22, 32);
-            let split = SplitKey {
-                split_key_parts: 3,
-                key_part_identifier: 1,
-                split_key_threshold: 3,
-                split_key_method: SplitKeyMethod::Xor.into(),
-                prime_field_size: None,
-                key_block: KeyBlock::raw(material.clone(), CryptographicAlgorithm::Aes, 256),
-            };
+            let split = SplitKey::new(
+                3,
+                1,
+                3,
+                SplitKeyMethod::Xor,
+                KeyBlock::raw(material.clone(), CryptographicAlgorithm::Aes, 256),
+            );
             let id = kit::register(
                 s,
                 ManagedObject::SplitKey(split.clone()),
@@ -1066,10 +1062,7 @@ fn object_types(s: &mut Session) {
         "Register a key block made here",
         "Register (PGP Key, version 4, an ASCII-armored public key of RFC 4880); Get, which gives the same key",
         |s| {
-            let key = PgpKey {
-                pgp_key_version: 4,
-                key_block: KeyBlock::raw(OPENPGP.as_bytes(), CryptographicAlgorithm::Rsa, 2048),
-            };
+            let key = PgpKey::new(4, KeyBlock::raw(OPENPGP.as_bytes(), CryptographicAlgorithm::Rsa, 2048));
             let attributes = kit::key_attributes(
                 CryptographicAlgorithm::Rsa,
                 2048,
@@ -1122,11 +1115,7 @@ fn base_objects(s: &mut Session) {
         "a vendor attribute, set with Create and read back",
         "Create with an Attribute structure (Vendor Identification, Attribute Name, Attribute Value: Text String); Get Attributes (Attribute Reference: vendor, name)",
         |s| {
-            let vendor = VendorAttribute {
-                vendor_identification: "kmipkit".into(),
-                attribute_name: "interop-note".into(),
-                attribute_value: Some(Value::TextString("set by the client".into())),
-            };
+            let vendor = VendorAttribute::new(("kmipkit", "interop-note"), Value::TextString("set by the client".into()));
             let id = s
                 .go("Create", |c| {
                     c.create_aes_key(256, KeyPurpose::Encrypt).unwrap()
@@ -1183,10 +1172,10 @@ fn base_objects(s: &mut Session) {
         "Username and Password in the request header",
         "Query with a Credential (Username and Password)",
         |s| {
-            s.with_credential(Credential::UsernameAndPassword {
-                username: "kmipkit-interop-user".into(),
-                password: Some("not checked by a server that trusts the certificate".into()),
-            })?;
+            s.with_credential(Credential::username_and_password(
+                "kmipkit-interop-user",
+                Some("not checked by a server that trusts the certificate".into()),
+            ))?;
             let result = s.go("Query", |c| {
                 c.query([QueryFunction::QueryServerInformation])
             });
@@ -1233,14 +1222,7 @@ fn base_objects(s: &mut Session) {
         "Device in the request header",
         "Query with a Credential (Device: serial number, password, device, network, machine and media identifiers)",
         |s| {
-            s.with_credential(Credential::Device {
-                device_serial_number: Some("kmipkit-interop-serial".into()),
-                password: Some("not checked by a server that trusts the certificate".into()),
-                device_identifier: Some("kmipkit-interop-device".into()),
-                network_identifier: Some("kmipkit-interop-network".into()),
-                machine_identifier: Some("kmipkit-interop-machine".into()),
-                media_identifier: Some("kmipkit-interop-media".into()),
-            })?;
+            s.with_credential(Credential::device(Some("kmipkit-interop-serial".into()), Some("not checked by a server that trusts the certificate".into()), Some("kmipkit-interop-device".into()), Some("kmipkit-interop-network".into()), Some("kmipkit-interop-machine".into()), Some("kmipkit-interop-media".into())))?;
             let result = s.go("Query", |c| {
                 c.query([QueryFunction::QueryServerInformation])
             });
@@ -1427,10 +1409,7 @@ fn base_objects(s: &mut Session) {
         "Hash in three parts",
         "Hash (SHA-256, Init Indicator, \"a\"); Hash (Correlation Value, \"b\"); Hash (Correlation Value, Final Indicator, \"c\"); compare with SHA-256 of \"abc\"",
         |s| {
-            let parameters = || CryptographicParameters {
-                hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
-                ..CryptographicParameters::default()
-            };
+            let parameters = || CryptographicParameters::default().with(|made| made.hashing_algorithm = Some(HashingAlgorithm::Sha256.into()));
             let first = s.go("Hash (Init)", |c| c.hash(parameters(), &b"a"[..]).first_part())?;
             let correlation = first
                 .correlation_value
@@ -1648,9 +1627,7 @@ fn transparent_keys(s: &mut Session) {
         |s| {
             let material = kit::bytes(40, 32);
             let block = kit::transparent_block(
-                KeyMaterial::TransparentSymmetricKey {
-                    key: material.clone().into(),
-                },
+                KeyMaterial::transparent_symmetric_key(material.clone()),
                 CryptographicAlgorithm::Aes,
                 256,
             );
@@ -1667,7 +1644,7 @@ fn transparent_keys(s: &mut Session) {
             let transparent = kit::get_block(s, &id, Some(KeyFormatType::TransparentSymmetricKey))?;
             expect_format(&transparent, KeyFormatType::TransparentSymmetricKey)?;
             ensure(
-                matches!(transparent.key_material(), Some(KeyMaterial::TransparentSymmetricKey { key }) if key.to_vec() == material),
+                matches!(transparent.key_material(), Some(KeyMaterial::TransparentSymmetricKey { key, .. }) if key.to_vec() == material),
                 || "the transparent structure holds other key material".into(),
             )
         },
@@ -1719,16 +1696,16 @@ fn transparent_keys(s: &mut Session) {
         |s| {
             let rsa = numbers(local::rsa());
             let secret = |n: Option<&openssl::bn::BigNumRef>| n.map(|n| signed(n).into());
-            let material = KeyMaterial::TransparentRsaPrivateKey {
-                modulus: signed(rsa.n()),
-                private_exponent: Some(signed(rsa.d()).into()),
-                public_exponent: Some(signed(rsa.e())),
-                p: secret(rsa.p()),
-                q: secret(rsa.q()),
-                prime_exponent_p: secret(rsa.dmp1()),
-                prime_exponent_q: secret(rsa.dmq1()),
-                crt_coefficient: secret(rsa.iqmp()),
-            };
+            let material = KeyMaterial::transparent_rsa_private_key(
+                signed(rsa.n()),
+                Some(signed(rsa.d()).into()),
+                Some(signed(rsa.e())),
+                secret(rsa.p()),
+                secret(rsa.q()),
+                secret(rsa.dmp1()),
+                secret(rsa.dmq1()),
+                secret(rsa.iqmp()),
+            );
             let id = kit::register(
                 s,
                 ManagedObject::PrivateKey(kit::transparent_block(material, CryptographicAlgorithm::Rsa, 2048)),
@@ -1811,10 +1788,7 @@ fn transparent_keys(s: &mut Session) {
         "Register (Public Key, Transparent RSA Public Key); Get (X.509); Get (Transparent RSA Public Key)",
         |s| {
             let rsa = numbers(local::rsa());
-            let material = KeyMaterial::TransparentRsaPublicKey {
-                modulus: signed(rsa.n()),
-                public_exponent: signed(rsa.e()),
-            };
+            let material = KeyMaterial::transparent_rsa_public_key(signed(rsa.n()), signed(rsa.e()));
             let id = kit::register(
                 s,
                 ManagedObject::PublicKey(kit::transparent_block(material, CryptographicAlgorithm::Rsa, 2048)),
@@ -1871,10 +1845,7 @@ fn transparent_keys(s: &mut Session) {
         |s| {
             let key = local::ec(Nid::X9_62_PRIME256V1);
             let d = signed(local::ok(key.ec_key())?.private_key());
-            let material = KeyMaterial::TransparentEcPrivateKey {
-                recommended_curve: RecommendedCurve::P256.into(),
-                d: d.into(),
-            };
+            let material = KeyMaterial::transparent_ec_private_key(RecommendedCurve::P256, d);
             let id = kit::register(
                 s,
                 ManagedObject::PrivateKey(kit::transparent_block(material, CryptographicAlgorithm::Ec, 256)),
@@ -1963,10 +1934,7 @@ fn transparent_keys(s: &mut Session) {
         "Register (Public Key, Transparent EC Public Key, P-256, uncompressed point); Get (Transparent EC Public Key)",
         |s| {
             let key = local::ec(Nid::X9_62_PRIME256V1);
-            let material = KeyMaterial::TransparentEcPublicKey {
-                recommended_curve: RecommendedCurve::P256.into(),
-                q_string: local::ok(local::ec_point(key))?,
-            };
+            let material = KeyMaterial::transparent_ec_public_key(RecommendedCurve::P256, local::ok(local::ec_point(key))?);
             let id = kit::register(
                 s,
                 ManagedObject::PublicKey(kit::transparent_block(material, CryptographicAlgorithm::Ec, 256)),
@@ -2019,12 +1987,12 @@ fn transparent_keys(s: &mut Session) {
         "Register (Private Key, Transparent DSA Private Key, 2048 bits); Get",
         |s| {
             let dsa = local::dsa();
-            let material = KeyMaterial::TransparentDsaPrivateKey {
-                p: signed(dsa.p()),
-                q: signed(dsa.q()),
-                g: signed(dsa.g()),
-                x: signed(dsa.priv_key()).into(),
-            };
+            let material = KeyMaterial::transparent_dsa_private_key(
+                signed(dsa.p()),
+                signed(dsa.q()),
+                signed(dsa.g()),
+                signed(dsa.priv_key()),
+            );
             let id = kit::register(
                 s,
                 ManagedObject::PrivateKey(kit::transparent_block(
@@ -2086,12 +2054,12 @@ fn transparent_keys(s: &mut Session) {
         "Register (Public Key, Transparent DSA Public Key, 2048 bits); Get",
         |s| {
             let dsa = local::dsa();
-            let material = KeyMaterial::TransparentDsaPublicKey {
-                p: signed(dsa.p()),
-                q: signed(dsa.q()),
-                g: signed(dsa.g()),
-                y: signed(dsa.pub_key()),
-            };
+            let material = KeyMaterial::transparent_dsa_public_key(
+                signed(dsa.p()),
+                signed(dsa.q()),
+                signed(dsa.g()),
+                signed(dsa.pub_key()),
+            );
             let id = kit::register(
                 s,
                 ManagedObject::PublicKey(kit::transparent_block(
@@ -2156,13 +2124,13 @@ fn transparent_keys(s: &mut Session) {
         "Register (Private Key, Transparent DH Private Key, RFC 5114 2048-bit group); Get",
         |s| {
             let key = dh();
-            let material = KeyMaterial::TransparentDhPrivateKey {
-                p: signed(key.prime_p()),
-                q: key.prime_q().map(signed),
-                g: signed(key.generator()),
-                j: None,
-                x: signed(key.private_key()).into(),
-            };
+            let material = KeyMaterial::transparent_dh_private_key(
+                signed(key.prime_p()),
+                key.prime_q().map(signed),
+                signed(key.generator()),
+                None,
+                signed(key.private_key()),
+            );
             let id = kit::register(
                 s,
                 ManagedObject::PrivateKey(kit::transparent_block(
@@ -2222,13 +2190,13 @@ fn transparent_keys(s: &mut Session) {
         "Register (Public Key, Transparent DH Public Key, RFC 5114 2048-bit group); Get",
         |s| {
             let key = dh();
-            let material = KeyMaterial::TransparentDhPublicKey {
-                p: signed(key.prime_p()),
-                q: key.prime_q().map(signed),
-                g: signed(key.generator()),
-                j: None,
-                y: signed(key.public_key()),
-            };
+            let material = KeyMaterial::transparent_dh_public_key(
+                signed(key.prime_p()),
+                key.prime_q().map(signed),
+                signed(key.generator()),
+                None,
+                signed(key.public_key()),
+            );
             let id = kit::register(
                 s,
                 ManagedObject::PublicKey(kit::transparent_block(
@@ -2256,10 +2224,10 @@ fn transparent_keys(s: &mut Session) {
 fn same_numbers(found: Option<&KeyMaterial>, expected: &KeyMaterial) -> bool {
     let all = |material: &KeyMaterial| -> Option<Vec<BigNum>> {
         match material {
-            KeyMaterial::TransparentDsaPrivateKey { p, q, g, x } => {
+            KeyMaterial::TransparentDsaPrivateKey { p, q, g, x, .. } => {
                 Some(vec![big(p), big(q), big(g), big(x)])
             }
-            KeyMaterial::TransparentDsaPublicKey { p, q, g, y } => {
+            KeyMaterial::TransparentDsaPublicKey { p, q, g, y, .. } => {
                 Some(vec![big(p), big(q), big(g), big(y)])
             }
             KeyMaterial::TransparentDhPrivateKey { p, g, x, .. } => {
@@ -2436,19 +2404,19 @@ fn symmetric_formats(s: &mut Session) {
         "Register (Secret Data, Opaque key block); Get",
         |s| {
             let secret = kit::bytes(42, 24);
-            let object = ManagedObject::SecretData(SecretData {
-                secret_data_type: SecretDataType::Password.into(),
-                key_block: KeyBlock {
-                    cryptographic_algorithm: None,
-                    cryptographic_length: None,
-                    ..kit::key_block(
-                        KeyFormatType::Opaque,
-                        &secret,
-                        CryptographicAlgorithm::Aes,
-                        0,
-                    )
-                },
-            });
+            let object = ManagedObject::SecretData(SecretData::new(
+                SecretDataType::Password,
+                (kit::key_block(
+                    KeyFormatType::Opaque,
+                    &secret,
+                    CryptographicAlgorithm::Aes,
+                    0,
+                ))
+                .with(|made| {
+                    made.cryptographic_algorithm = None;
+                    made.cryptographic_length = None;
+                }),
+            ));
             let id = kit::register(s, object, Vec::new())?;
             let got = kit::get(s, &id)?;
             let ManagedObject::SecretData(got) = &got else {
@@ -3433,10 +3401,7 @@ fn other_formats(s: &mut Session) {
             ));
             let new_id = s.name();
             let imported = s.go("Import", |c| {
-                c.import(new_id.as_str(), object).attribute(Attribute::Link(Link {
-                    link_type: LinkType::Pkcs12PasswordLink.into(),
-                    linked_object: PASSWORD.into(),
-                }))
+                c.import(new_id.as_str(), object).attribute(Attribute::Link(Link::new(LinkType::Pkcs12PasswordLink, PASSWORD)))
             })?;
             s.track(&imported.unique_identifier);
             track_linked(s, &format!("{new_id}_pk").as_str().into(), &archive)?;
@@ -3480,10 +3445,7 @@ fn other_formats(s: &mut Session) {
             let der = local::ok(local::certificate(key, "kmipkit-interop-verify"))?;
             let id = kit::register(
                 s,
-                ManagedObject::Certificate(Certificate {
-                    certificate_type: CertificateType::X509.into(),
-                    certificate_value: der,
-                }),
+                ManagedObject::Certificate(Certificate::new(CertificateType::X509, der)),
                 vec![Attribute::CryptographicUsageMask(VERIFY)],
             )?;
             let _ = kit::activate(s, &id);
@@ -3527,16 +3489,16 @@ mod tests {
         wrong.sub_word(2).unwrap();
         let block = |d: &openssl::bn::BigNumRef, p: Option<&openssl::bn::BigNumRef>| {
             let number = |n: Option<&openssl::bn::BigNumRef>| p.and(n).map(|n| signed(n).into());
-            let material = KeyMaterial::TransparentRsaPrivateKey {
-                modulus: signed(rsa.n()),
-                private_exponent: Some(signed(d).into()),
-                public_exponent: Some(signed(rsa.e())),
-                p: number(rsa.p()),
-                q: number(rsa.q()),
-                prime_exponent_p: number(rsa.dmp1()),
-                prime_exponent_q: number(rsa.dmq1()),
-                crt_coefficient: number(rsa.iqmp()),
-            };
+            let material = KeyMaterial::transparent_rsa_private_key(
+                signed(rsa.n()),
+                Some(signed(d).into()),
+                Some(signed(rsa.e())),
+                number(rsa.p()),
+                number(rsa.q()),
+                number(rsa.dmp1()),
+                number(rsa.dmq1()),
+                number(rsa.iqmp()),
+            );
             kit::transparent_block(material, CryptographicAlgorithm::Rsa, 2048)
         };
         for primes in [rsa.p(), None] {

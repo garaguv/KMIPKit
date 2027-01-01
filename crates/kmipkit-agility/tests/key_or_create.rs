@@ -51,10 +51,7 @@ fn made(line: &Line, guard: &Guard, recipe: &str, name: &str, active: bool) -> I
 fn deactivate(line: &Line, key: &Identifier) {
     let mut client = direct(line);
     if version(line) < Version::V3_0 {
-        let reason = RevocationReason {
-            code: RevocationReasonCode::CessationOfOperation.into(),
-            message: None,
-        };
+        let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
         client.revoke(key, reason).send().unwrap();
     } else {
         client.deactivate(key).send().unwrap();

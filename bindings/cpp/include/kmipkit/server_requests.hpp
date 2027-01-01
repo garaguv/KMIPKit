@@ -46,7 +46,8 @@ private:
 };
 
 /// Callbacks handling server-to-client KMIP operations (`Put`, `Notify`, `Query`). Serving uses
-/// those it has when it starts: a change of the handler is for the next time.
+/// those it has when it starts: a change of the handler is for the next time. Written, as every
+/// structure, with the names of its members: `Handler{.on_put = store}`; a MINOR may add one.
 struct Handler {
     /// Called when the server pushes an object with `Put`. Throw `Refusal` to reject.
     std::function<void(const PutRequest&)> on_put{};

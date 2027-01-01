@@ -26,7 +26,7 @@ Item onlyEncrypt = Item.structure(Tag.RIGHTS,
     Item.structure(Tag.RIGHT,
         Item.structure(Tag.OPERATIONS, Item.enumeration(Tag.OPERATION, Operation.ENCRYPT)),
         Item.structure(Tag.OBJECTS, client.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, key))));
-Item ticket = client.delegatedLogin(new DelegatedLoginRequest().rights(onlyEncrypt)).ticket();
+Item ticket = client.send(new DelegatedLoginRequest().rights(onlyEncrypt)).ticket();
 byte[] toSend = ticket.encode(Encoding.TTLV);     // for the other program
 ```
 
@@ -50,7 +50,7 @@ static Item ticketForPartner(Client client, String encryptingKey, String verifyi
     Item mayVerify = Item.structure(Tag.RIGHT,
         Item.structure(Tag.OPERATIONS, Item.enumeration(Tag.OPERATION, Operation.SIGNATURE_VERIFY)),
         Item.structure(Tag.OBJECTS, client.uniqueIdentifier(Tag.UNIQUE_IDENTIFIER, verifyingKey)));
-    return client.delegatedLogin(new DelegatedLoginRequest()
+    return client.send(new DelegatedLoginRequest()
         .leaseTime(Item.interval(Tag.LEASE_TIME, (int) Duration.ofHours(1).toSeconds()))
         .rights(Item.structure(Tag.RIGHTS, mayEncrypt, mayVerify))).ticket();
 }

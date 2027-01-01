@@ -58,6 +58,7 @@ use crate::{Secret, Version};
 
 /// A request: what a client sends to a server (or, for server-to-client
 /// operations, a server to a client).
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RequestMessage {
     /// *Request Header*.
@@ -66,7 +67,10 @@ pub struct RequestMessage {
     pub batch_items: Vec<RequestBatchItem>,
 }
 
+made! { RequestMessage }
+
 /// The header of a request.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RequestHeader {
     /// *Protocol Version*: the version the whole message is written in.
@@ -94,7 +98,10 @@ pub struct RequestHeader {
     pub time_stamp: Option<i64>,
 }
 
+made! { RequestHeader }
+
 /// One operation of a request.
+#[non_exhaustive]
 #[derive(Clone, PartialEq, Eq)]
 pub struct RequestBatchItem {
     /// *Operation*.
@@ -110,6 +117,8 @@ pub struct RequestBatchItem {
     pub message_extensions: Vec<MessageExtension>,
 }
 
+made! { RequestBatchItem }
+
 /// The *Ephemeral* field of a request batch item, which changes type between
 /// versions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -123,6 +132,7 @@ pub enum EphemeralSetting {
 }
 
 /// A response: the results of the batch items of a request.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResponseMessage {
     /// *Response Header*.
@@ -131,7 +141,10 @@ pub struct ResponseMessage {
     pub batch_items: Vec<ResponseBatchItem>,
 }
 
+made! { ResponseMessage { header: ResponseHeader, } [batch_items] [] }
+
 /// The header of a response.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResponseHeader {
     /// *Protocol Version*: the version the whole message is written in.
@@ -151,7 +164,10 @@ pub struct ResponseHeader {
     pub server_correlation_value: Option<String>,
 }
 
+made! { ResponseHeader }
+
 /// The result of one operation.
+#[non_exhaustive]
 #[derive(Clone, PartialEq, Eq)]
 pub struct ResponseBatchItem {
     /// *Operation*: present if the request batch item had one.
@@ -173,7 +189,10 @@ pub struct ResponseBatchItem {
     pub message_extensions: Vec<MessageExtension>,
 }
 
+made! { ResponseBatchItem { result_status: Enumerated<ResultStatus>, } [operation unique_batch_item_id result_reason result_message asynchronous_correlation_value payload message_extensions] [] }
+
 /// A *Message Extension*: vendor-specific data attached to a batch item.
+#[non_exhaustive]
 #[derive(Clone, PartialEq, Eq)]
 pub struct MessageExtension {
     /// *Vendor Identification*.
@@ -184,6 +203,8 @@ pub struct MessageExtension {
     /// The fields of the *Vendor Extension* structure.
     pub vendor_extension: Vec<Ttlv>,
 }
+
+made! { MessageExtension { vendor_identification: String, criticality_indicator: bool, } [vendor_extension] [] }
 
 // The payloads are raw trees, which `{:?}` would show whole: a key of a
 // *Register* in the log of a request hook.
