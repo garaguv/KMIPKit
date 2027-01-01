@@ -16,7 +16,7 @@ use kmipkit_agility::{
     Capability, Guard, Inventory, InventoryKey, KeyError, KeySignature, MIGRATING_SUFFIX,
     MadeUnder, MigrateOptions, Mode, POLICY_DATA_TYPE, PUBLIC_SUFFIX, Policy, PolicyError, Recipe,
     RotateOptions, RotationProblemKind, RulesToday, SignWith, SignatureCheck, SigningKey,
-    TrustedKey, VerifyOptions, certificates,
+    TrustedKey, VerifyOptions, certificates, recipe_of,
 };
 use serde_json::{Value, json};
 
@@ -898,9 +898,11 @@ fn to_migrate(
     let mut there = false;
     for key in keys {
         let marked = key.recipe.as_deref();
-        let Some(recipe) = only.map(|(_, recipe)| recipe).or(marked).and_then(of) else {
-            continue;
+        let recipe = match only {
+            Some((_, recipe)) => of(recipe),
+            None => marked.and_then(|recipe| recipe_of(&policies, &key.policies, recipe)),
         };
+        let Some(recipe) = recipe else { continue };
         let aside = format!("-replaced-{}", key.unique_identifier);
         for name in key.names.iter().filter(|name| !name.ends_with(&aside)) {
             // A pair has the name of its private key.

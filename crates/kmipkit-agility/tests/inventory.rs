@@ -362,6 +362,34 @@ fn without_a_policy_in_force_nothing_is_allowed_nor_refused() {
     assert_eq!((key.made_under, key.due), (MadeUnder::Other, None));
 }
 
+/// A recipe is looked for in the policies that the mark names, in any version of them, and
+/// not in another that has one of the same name.
+#[test]
+fn a_key_is_due_by_the_recipe_of_a_policy_that_its_mark_names() {
+    let (mut client, _shared, _) = connected(Version::V2_1);
+    let folder = common::folder("inventory-own");
+    common::write(&folder, "payments", RECIPES);
+    common::write(&folder, "ledger", &common::policy("ledger", "DES", "AES"));
+    let store = Store::builder(Source::folder(&folder)).build();
+    let both = store.guard(Mode::Enforce).unwrap();
+    let id = active(&mut client, &both, "dek", "k", LONG_AGO);
+    let mut due = |text: &str| {
+        let guard = Guard::new(Policy::from_yaml(text).unwrap(), Mode::Enforce);
+        let inventory = inventory_of(&guard, &mut client).unwrap();
+        let key = one(&inventory, &id);
+        assert_eq!(
+            (key.policies.len(), key.recipe.as_deref()),
+            (2, Some("dek"))
+        );
+        key.due
+    };
+    assert_eq!(due(&format!("{RECIPES}# a newer version\n")), Some(true));
+    let other = RECIPES.replacen("name: payments", "name: other", 1);
+    assert_eq!(due(&other), None);
+    // One that the mark names, without that recipe.
+    assert_eq!(due(&common::policy("ledger", "DES", "AES")), None);
+}
+
 /// The rules of a store's floor are in force with no policy of its source.
 #[test]
 fn the_floor_alone_judges_every_key() {
