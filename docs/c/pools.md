@@ -327,11 +327,14 @@ stopped waiting for it.
 - **If its connection is lost**, or a call of it is cancelled half way, its next
   call opens another, as in a pool. What the server kept of the first is gone.
 - `kmip_async_client_free` never waits, and may be called in a completion
-  function: the calls in flight end first.
+  function: the calls in flight end first. But not in the `tls_details` of a
+  transport for the client that is asking, nor in its `close` for the client that
+  is being freed: what called that function still uses the client.
 - `kmip_async_pool_free` closes the clients too: from then on their calls fail
   with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. It does not wait for
-  them to be freed, and the connection of each, and the thread of the pool, end
-  when the last of them is. Free them before, for nothing to be left.
+  them to be freed: their connections are closed before it returns, and the
+  thread of the pool ends when the last of them is freed. Free them before, for
+  nothing to be left.
 
 ### Changing the pool
 

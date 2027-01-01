@@ -1131,6 +1131,10 @@ pub unsafe extern "C" fn kmip_async_client_pool(
 /// flight end as they would, and the connection is the pool's again when the last
 /// one has. If the pool was freed, the connection was closed with it. Null is
 /// accepted. From 1.5.0 on.
+///
+/// Not to be called from the `tls_details` of a `kmip_async_transport` for the client
+/// whose pool is being asked, nor from its `close` for the client being freed: what called
+/// that function still uses the client.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_client_free(client: *mut kmip_async_client) {
     guard_void(|| {

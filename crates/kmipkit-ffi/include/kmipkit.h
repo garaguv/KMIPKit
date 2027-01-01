@@ -6237,6 +6237,10 @@ const kmip_async_pool *kmip_async_client_pool(const kmip_async_client *client);
  * flight end as they would, and the connection is the pool's again when the last
  * one has. If the pool was freed, the connection was closed with it. Null is
  * accepted. From 1.5.0 on.
+ *
+ * Not to be called from the `tls_details` of a `kmip_async_transport` for the client
+ * whose pool is being asked, nor from its `close` for the client being freed: what called
+ * that function still uses the client.
  */
 void kmip_async_client_free(kmip_async_client *client);
 

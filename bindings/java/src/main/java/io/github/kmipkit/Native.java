@@ -5303,6 +5303,10 @@ final class Native {
      * one has. If the pool was freed, the connection was closed with it. Null is
      * accepted. From 1.5.0 on.
      *
+     * Not to be called from the {@code tls_details} of a {@code kmip_async_transport} for the client
+     * whose pool is being asked, nor from its {@code close} for the client being freed: what called
+     * that function still uses the client.
+     *
      * Only in a library built with its feature {@code async} (the default).
      */
     static void kmip_async_client_free(MemorySegment client) {
