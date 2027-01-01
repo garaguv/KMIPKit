@@ -13,9 +13,9 @@ from typing import Any
 import pytest
 
 from kmipkit import (
+    AnswerKept,
     AsyncPool,
     Call,
-    CancelledWithAnswer,
     Client,
     Done,
     KmipError,
@@ -268,11 +268,14 @@ def test_a_cancellation_has_the_answer_that_had_come(
 
     async def within_a_time(pool: AsyncPool, value: bytes) -> None:
         asyncio.get_running_loop().call_soon(time.sleep, 0.5)
-        with pytest.raises(TimeoutError) as late:
+        try:
             async with asyncio.timeout(0.2):
                 await pool.wait_for(value, seconds=None, every=0.005)
-        assert late.value.__cause__ is not None
-        raise late.value.__cause__
+        except TimeoutError as late:
+            assert late.__cause__ is not None
+            raise late.__cause__ from late.__cause__.__cause__
+        except asyncio.CancelledError:
+            pytest.fail("a time that ended is a cancellation that nobody asked for")
 
     for cancelled in (before_the_loop, before_the_task, straight, within_a_time):
         given = to(servers, "Create:Defers:0")
@@ -287,9 +290,13 @@ def test_a_cancellation_has_the_answer_that_had_come(
             how: Callable[[AsyncPool, bytes], Awaitable[None]], given: Options, value: bytes
         ) -> None:
             async with AsyncPool(given, 1) as pool:
-                with pytest.raises(CancelledWithAnswer) as raised:
+                with pytest.raises(asyncio.CancelledError) as raised:
                     await how(pool, value)
-                polled = raised.value.answer
+                # `asyncio.timeout` of Python 3.11 knows a cancellation by its exact type.
+                assert type(raised.value) is asyncio.CancelledError
+                kept = raised.value.__cause__
+                assert isinstance(kept, AnswerKept)
+                polled = kept.answer
                 assert isinstance(polled, PollResponse)
                 assert CreateResponse.from_poll(polled, Version.V2_1).unique_identifier
                 if how is not within_a_time:

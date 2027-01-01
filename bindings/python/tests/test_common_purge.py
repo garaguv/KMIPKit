@@ -10,8 +10,8 @@ from collections.abc import Callable, Iterator
 import pytest
 
 from kmipkit import (
+    AnswerKept,
     AsyncPool,
-    CancelledWithAnswer,
     Client,
     Done,
     Id,
@@ -178,9 +178,11 @@ def test_a_purge_that_had_ended_is_told(servers: Servers) -> None:
             await asyncio.sleep(0)
             time.sleep(0.5)
             purging.cancel()
-            with pytest.raises(CancelledWithAnswer) as raised:
+            with pytest.raises(asyncio.CancelledError) as raised:
                 await purging
-            return raised.value.answer
+            kept = raised.value.__cause__
+            assert isinstance(kept, AnswerKept)
+            return kept.answer
 
         purged = way.run(main(pool, plan))
         assert isinstance(purged, Purged) and purged.confirmed

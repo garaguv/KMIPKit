@@ -106,16 +106,15 @@ _pending_lock = threading.Lock()
 _numbers = itertools.count(1)
 
 
-class CancelledWithAnswer(asyncio.CancelledError):
-    """The cancellation of an `AsyncPool.wait_for` or an `AsyncPool.purge` whose
-    answer had come: `answer` has it, since it cannot be asked for again. It is an
-    `asyncio.CancelledError` like any other, and is to go up like any other. Of a
-    task, the first that awaits it gets this one. From 2.0.0 on."""
+class AnswerKept(Exception):
+    """The `__cause__` of the `CancelledError` of an `AsyncPool.wait_for` or an
+    `AsyncPool.purge` whose answer had come: `answer` has it, since it cannot be asked
+    for again. It is not an error, and is never raised by itself. From 2.0.0 on."""
 
     answer: PollResponse | Purged
 
-    def __init__(self, answer: PollResponse | Purged, *args: object) -> None:
-        super().__init__(*args)
+    def __init__(self, answer: PollResponse | Purged) -> None:
+        super().__init__("the answer had come when its task was cancelled: `answer` has it")
         self.answer = answer
 
 
@@ -131,8 +130,9 @@ class _Answer(asyncio.Future[Any]):
 async def _waited(answer: _Answer, *, keeps: bool = False) -> Any:
     """The answer. The `CancelledError` of a task that is cancelled has the
     error of the library, which says whether the request had been sent, as its
-    `__cause__`. With `keeps`, one whose good answer had come has it
-    (`CancelledWithAnswer`)."""
+    `__cause__`. With `keeps`, that of one whose good answer had come is an
+    `AnswerKept` with it. Its own type is never another: `asyncio.timeout`
+    knows it by that."""
     try:
         return await answer
     except asyncio.CancelledError as cancelled:
@@ -147,7 +147,7 @@ async def _waited(answer: _Answer, *, keeps: bool = False) -> Any:
             if isinstance(outcome, KmipError):
                 raise cancelled from outcome
             if keeps and not isinstance(outcome, BaseException):
-                raise CancelledWithAnswer(outcome, *cancelled.args) from None
+                raise cancelled from AnswerKept(outcome)
         raise
 
 
@@ -1359,8 +1359,8 @@ class AsyncPool(_Changeable, AsyncOperations):
         the other on one connection of the pool. Read there what it cannot
         guarantee. To cancel the task sends no other step, and what was done
         stays done: the `__cause__` of the `CancelledError` is the `KmipError`
-        that says it, in `values.done`. If the purge had just ended well it is a
-        `CancelledWithAnswer`, which has what it did. With neither, make another
+        that says it, in `values.done`. If the purge had just ended well it is an
+        `AnswerKept`, which has what it did. With neither, make another
         plan, which says how the object is. From 2.0.0 on."""
         keep = _convert.Keep()
         try:
@@ -1437,7 +1437,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         the pool, and gives it back before the pause. To cancel the task stops
         the wait, and the `__cause__` of the `CancelledError` has what was
         done: a *Poll* there may have lost the answer. If the answer had just
-        come it is a `CancelledWithAnswer`, which has it: the server gives it
+        come it is an `AnswerKept`, which has it: the server gives it
         once. From 2.0.0 on."""
         from .operations import PollResponse
 
@@ -1618,4 +1618,4 @@ class AsyncClient(AsyncPool, AsyncInParts):
         return self
 
 
-__all__ = ["AsyncClient", "AsyncPool", "AsyncTransport", "CancelledWithAnswer"]
+__all__ = ["AnswerKept", "AsyncClient", "AsyncPool", "AsyncTransport"]

@@ -255,16 +255,24 @@ impl Purging {
             ErrorKind::Refused,
             "the purge was cancelled half way".into(),
         );
-        Some(plan.stopped(during, "it was cancelled", self, error))
+        Some(plan.stopped(during, "it was cancelled", self, true, error))
     }
 }
 
 impl PurgePlan {
-    /// The error of a purge that stopped at a step.
-    fn stopped(&self, during: Operation, what: &str, purging: &Purging, error: Error) -> Error {
+    /// The error of a purge that stopped at a step, which may have been done (`may_be`)
+    /// or not.
+    fn stopped(
+        &self,
+        during: Operation,
+        what: &str,
+        purging: &Purging,
+        may_be: bool,
+        error: Error,
+    ) -> Error {
         let done = purging.done();
         // It was seen destroyed just before.
-        let stays = during == Operation::Obliterate && !may_have_been_done(&error);
+        let stays = during == Operation::Obliterate && !may_be;
         let mut message = match stays {
             true => "the object is destroyed; its record stays: ".to_string(),
             false => String::new(),
@@ -799,7 +807,9 @@ impl<C: Sends> Purge<'_, C> {
     }
 
     fn stopped(&self, during: Operation, what: &str, error: Error) -> Error {
-        self.plan.stopped(during, what, self.purging, error)
+        let may_be = may_have_been_done(&error);
+        let error = self.lost(error);
+        self.plan.stopped(during, what, self.purging, may_be, error)
     }
 
     async fn run(mut self) -> Result<Purged, Error> {
@@ -857,7 +867,7 @@ impl<C: Sends> Purge<'_, C> {
                 true => format!("{} was refused", step.name()),
                 false => format!("{} could not be sent", step.name()),
             };
-            return Err(self.stopped(step, &what, self.lost(error)));
+            return Err(self.stopped(step, &what, error));
         }
     }
 

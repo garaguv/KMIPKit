@@ -984,6 +984,30 @@ fn a_connection_that_is_always_lost_after_the_look() {
     }
 }
 
+/// Lost for the last time just before *Obliterate*, which does not leave: it still says
+/// first that the object is destroyed.
+#[test]
+fn a_connection_lost_before_obliterate_says_that_it_is_destroyed() {
+    let certificates = Certificates::new();
+    for who in EACH {
+        let line = line(State::Active);
+        let mut client = client(*who, &certificates, &line, Version::V3_0);
+        let plan = client.plan("k", None).unwrap();
+        sent(&line);
+        for look in [1, 3, 8] {
+            line.fail(look, How::Closes);
+        }
+        let Err(Error::Interrupted(of)) = client.purge(&plan) else {
+            panic!("it is interrupted");
+        };
+        assert!(!sent(&line).contains(&Operation::Obliterate));
+        assert_eq!(said(&of.done), "64:yes,20:yes");
+        let begins = "the object is destroyed; its record stays";
+        assert!(of.message.starts_with(begins), "{of:?}");
+        assert_eq!(state_of(&line, "k"), Some(State::Destroyed));
+    }
+}
+
 /// With a connection for each request what destroys cannot go where it was looked at: it
 /// is refused before anything is sent, and so is the plan.
 #[test]
