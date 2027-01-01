@@ -314,7 +314,14 @@ fn main() {
     }
     fs::create_dir_all(&directory).unwrap();
     let certificates = certificates::Certificates::new();
-    let write = |name: &str, contents: Vec<u8>| fs::write(directory.join(name), contents).unwrap();
+    // What is there already stays as it is: another test may be reading it.
+    let write = |name: &str, contents: Vec<u8>| {
+        let path = directory.join(name);
+        if fs::read(&path).is_ok_and(|there| there == contents) {
+            return;
+        }
+        fs::write(path, contents).unwrap();
+    };
     write("ca.pem", certificates.authority.certificate_pem());
     write("client.pem", certificates.client.certificate_pem());
     write("client.key", certificates.client.key_pem());
