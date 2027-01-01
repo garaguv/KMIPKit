@@ -3,8 +3,9 @@
 
 use std::ffi::c_char;
 
-use kmipkit::client::{KeyProblemKind, RotatedKey};
-use kmipkit::spec::{Enumeration as _, State};
+use kmipkit::client::{Done, Interrupted, KeyProblemKind, Left, RotatedKey};
+use kmipkit::protocol::{self, Identifier};
+use kmipkit::spec::{Enumeration as _, ObjectType, Operation, State, Tag};
 
 use crate::client::kmip_client;
 use crate::convert::{Context, get, kmip_id, put};
@@ -122,6 +123,63 @@ unsafe impl Structure for kmip_rotated_key {
     }
 }
 
+/// What a rotation did, if C can hold each of its identifiers. If not, an error that says it:
+/// the key was replaced, and who is not told may replace it again.
+pub(crate) fn held(rotated: RotatedKey) -> Result<RotatedKey, Failure> {
+    let ids = [
+        Some(&rotated.unique_identifier),
+        rotated.public_key.as_ref(),
+        Some(&rotated.replaced),
+        rotated.replaced_public_key.as_ref(),
+    ];
+    let not_held = |id: &&Identifier| id.to_string().contains('\0');
+    let Some(wrong) = ids.into_iter().flatten().find(not_held) else {
+        return Ok(rotated);
+    };
+    let error = kmipkit::Error::InvalidResponse(protocol::Error::Invalid {
+        tag: Tag::UniqueIdentifier.into(),
+        reason: format!(
+            "{:?} has a zero byte, which C text cannot hold",
+            wrong.to_string()
+        ),
+    });
+    let said = |id: &Identifier, state: Option<State>| {
+        let state = state.map_or("not known", State::name);
+        format!("{:?} (its state: {state})", id.to_string())
+    };
+    let mut message = format!(
+        "{:?} was replaced by {}",
+        rotated.replaced.to_string(),
+        said(&rotated.unique_identifier, rotated.state)
+    );
+    let (operation, object_type) = match &rotated.public_key {
+        Some(public) => {
+            let public = said(public, rotated.public_state);
+            message.push_str(&format!(", with its public key {public}"));
+            (Operation::ReKeyKeyPair, ObjectType::PrivateKey)
+        }
+        None => (Operation::ReKey, ObjectType::SymmetricKey),
+    };
+    message.push_str(": do not rotate again");
+    for problem in &rotated.problems {
+        message.push_str(&format!("; {problem}"));
+    }
+    let left = |object_type, id: &Identifier| {
+        let mut left = Left::new(object_type, "it is the new key");
+        left.object = Some(id.clone());
+        left
+    };
+    let mut done = Done::new(operation);
+    done.object = Some(rotated.replaced.clone());
+    let mut of = Interrupted::new(operation, message, error);
+    of.may_repeat = false;
+    of.done = vec![done];
+    of.left = vec![left(object_type, &rotated.unique_identifier)];
+    let public = rotated.public_key.as_ref();
+    (of.left).extend(public.map(|id| left(ObjectType::PublicKey, id)));
+    Err(Failure::Library(of.into()))
+}
+
 /// Replaces `key` with a new key of the same kind, which takes its name: a symmetric key with
 /// *Re-key*, and a pair, by its private key, with *Re-key Key Pair*. It fills `rotated`, from
 /// `KMIP_ROTATED_KEY_INIT` and freed with `kmip_response_free`. A convenience of this library
@@ -161,8 +219,9 @@ unsafe impl Structure for kmip_rotated_key {
 ///
 /// The *Re-key* is sent once, on the connection on which the key was read. If it has no clear
 /// answer, the error has `interrupted` in `kmip_error_get_values`, and its text says how to know
-/// whether there is a new key. Rotate a key from one place: two programs that do it at once may
-/// replace it twice. This looks at no policy. From 2.0.0 on.
+/// whether there is a new key. So it is too, with what was done, if an identifier of the answer
+/// has a zero byte, which C text cannot hold. Rotate a key from one place: two programs that do it
+/// at once may replace it twice. This looks at no policy. From 2.0.0 on.
 ///
 /// # Safety
 /// `client` is null or a client of the caller; `key` null or an identifier; `call` and
@@ -184,7 +243,7 @@ pub unsafe extern "C" fn kmip_rotate_key(
         let context = Context { version };
         let key = get::given_id(key, "key")?;
         let options = unsafe { kmip_call::read(call, context) }?;
-        let done = client.rotate_key(key).options(options).send()?;
+        let done = held(client.rotate_key(key).options(options).send()?)?;
         // SAFETY: what it did (above).
         unsafe { give::<kmip_rotated_key>(rotated.cast(), &done, context) }
     })

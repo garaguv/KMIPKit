@@ -434,6 +434,28 @@ static void common_rotate_key_cancelled_says_what_was_done(void)
     rows("rotate_key_cancelled_says_what_was_done", cancelled);
 }
 
+/* The rotation was done, and C cannot hold an identifier of its answer: what was done is
+ * said all the same, with the identifier that it can. */
+static void what_c_cannot_hold_is_told(void)
+{
+    for (int asynchronous = 0; asynchronous < 2; asynchronous++) {
+        struct way way = open_way("rotates,ZeroByte", asynchronous);
+        char private_id[ID], public_id[ID];
+        make_pair(&way, private_id, public_id);
+        const struct ended ended = rotate(&way, &(kmip_id){.text = private_id});
+        CHECK(ended.status == KMIP_STATUS_INVALID_RESPONSE);
+        CHECK(ended.interrupted && !ended.may_repeat);
+        CHECK(strcmp(ended.steps, "29:yes") == 0 && strcmp(ended.of, private_id) == 0);
+        CHECK(ended.left == 2);
+        CHECK(ended.each[0].sure && ended.each[0].known);
+        CHECK(ended.each[1].sure && !ended.each[1].known);
+        CHECK(ended.each[1].type == KMIP_OBJECT_TYPE_PUBLIC_KEY);
+        CHECK(strstr(ended.text, "public\\0key") != NULL);
+        CHECK(strstr(ended.text, "do not rotate again") != NULL);
+        close_way(&way);
+    }
+}
+
 static void what_is_wrong_is_refused(void)
 {
     struct way way = open_way("rotates", true);
@@ -459,6 +481,7 @@ int main(void)
     common_rotate_key_refused_before();
     common_rotate_key_without_an_answer();
     common_rotate_key_cancelled_says_what_was_done();
+    what_c_cannot_hold_is_told();
     what_is_wrong_is_refused();
     if (failures != 0) {
         fprintf(stderr, "%d checks failed\n", failures);

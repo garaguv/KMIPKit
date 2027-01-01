@@ -164,6 +164,11 @@ jobs:
           rustup default stable
       - name: Build the library and the test server
         run: cargo build -p kmipkit-ffi -p kmipkit-test-server --locked
+      # A program that uses each call of AsyncPool has to link with it too.
+      - name: Build the library without the asynchronous pool
+        run: |
+          cmake -S bindings/cpp -B build-no-async -DCMAKE_CXX_FLAGS=-DKMIP_NO_ASYNC
+          cmake --build build-no-async --parallel 4 --target test_common_rotate test_common_purge test_common_kem test_common_waiting
       - name: Build opentelemetry-cpp
         run: |
           "$VCPKG_INSTALLATION_ROOT/vcpkg" install --triplet=x64-linux-release --host-triplet=x64-linux-release \

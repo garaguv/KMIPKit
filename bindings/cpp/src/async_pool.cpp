@@ -209,6 +209,9 @@ std::future<PurgePlan> AsyncPool::plan_purge(
 std::future<Purged> AsyncPool::purge(const PurgePlan&, const CallOptions&, std::stop_token) const {
     throw_no_async();
 }
+std::future<RotatedKey> AsyncPool::rotate_key(const Id&, const CallOptions&, std::stop_token) const {
+    throw_no_async();
+}
 std::future<SharedKey> AsyncPool::encapsulate_aes_key(const Id&,
     std::int32_t,
     const std::vector<std::uint8_t>&,

@@ -1167,7 +1167,8 @@ fn the_common_tests_of_a_purge_pass_from_c() {
 #[test]
 fn the_common_tests_of_a_rotation_pass_from_c() {
     // One more for each of what is refused, and of what is wrong.
-    scripts_from_c("common_rotate", &["rotates"; 7], |script| {
+    let more = [&["rotates"; 7][..], &["rotates,ZeroByte"]].concat();
+    scripts_from_c("common_rotate", &more, |script| {
         script.starts_with("rotates")
     });
 }

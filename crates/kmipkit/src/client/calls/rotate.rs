@@ -270,8 +270,22 @@ struct Asking<'c, C> {
     client: &'c mut C,
     reads: CallOptions,
     changes: CallOptions,
-    /// Whether what it reads goes on the connection that there is, or is lost with it.
-    stays: bool,
+    on: On,
+    /// The key that the new one that is looked at took the place of.
+    replaced: Option<String>,
+}
+
+/// Where what is asked for goes.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum On {
+    /// A connection that may be new. What changes a key goes on the one that there is.
+    Any,
+    /// The same, until the first answer: what follows goes where that one came from.
+    First,
+    /// The connection that there is, or nowhere.
+    This,
+    /// That of the *Re-key*; and once it is lost, as `Any`.
+    ReKey,
 }
 
 impl<C: Sends> Asks for Asking<'_, C> {
@@ -285,11 +299,10 @@ impl<C: Sends> Asks for Asking<'_, C> {
         &mut self,
         request: &O,
     ) -> Result<O::Response, Error> {
-        // What replaces a key goes only where the key was read. *Activate* names a new one,
-        // and goes anywhere.
-        let stays =
-            self.stays || matches!(O::OPERATION, Operation::ReKey | Operation::ReKeyKeyPair);
-        let mut options = match rotation::only_once(O::OPERATION) {
+        // What changes a key goes only where the key was read.
+        let changes = rotation::only_once(O::OPERATION);
+        let stays = changes || matches!(self.on, On::This | On::ReKey);
+        let mut options = match changes {
             true => self.changes.clone(),
             false => self.reads.clone(),
         };
@@ -297,7 +310,30 @@ impl<C: Sends> Asks for Asking<'_, C> {
             // However many times it was lost.
             options.opens = after_a_look(self.client, 0);
         }
-        self.client.ask(request, &options).await
+        let answer = self.client.ask(request, &options).await;
+        match (self.on, &answer) {
+            (On::First, Ok(_)) => self.on = On::This,
+            (On::ReKey, Err(error)) if error.is_connection_failure() => {
+                self.on = On::Any;
+                if !changes {
+                    return self.client.ask(request, &self.reads).await;
+                }
+            }
+            _ => {}
+        }
+        answer
+    }
+
+    fn to_prove(&self) -> &'static [Tag] {
+        &[Tag::Link, Tag::ReplacedObjectLink]
+    }
+
+    fn is_made(&self, read: &GetAttributesResponse, named: bool) -> bool {
+        self.on == On::ReKey || named || replaced(read) == self.replaced
+    }
+
+    fn is_read_again(failed: &Error) -> bool {
+        failed.is_connection_failure() && failed.nothing_was_sent()
     }
 
     fn is_lost(failed: &Error) -> bool {
@@ -351,6 +387,21 @@ fn replacement<'a>(id: &Identifier, read: &'a GetAttributesResponse) -> Option<&
         .find(|to| to.to_string() != itself)
 }
 
+/// The object whose place this one took.
+fn replaced(read: &GetAttributesResponse) -> Option<String> {
+    let mut links = read
+        .attributes
+        .iter()
+        .filter_map(|attribute| match attribute {
+            Attribute::Link(link) if link.link_type == LinkType::ReplacedObjectLink => {
+                Some(&link.linked_object)
+            }
+            Attribute::ReplacedObjectLink(to) => Some(to),
+            _ => None,
+        });
+    links.next().map(Identifier::to_string)
+}
+
 fn type_of(read: &GetAttributesResponse) -> Option<Enumerated<ObjectType>> {
     read.attributes
         .iter()
@@ -374,6 +425,12 @@ impl Old {
                 "{who} was already replaced by {new}: rotate that one, by its identifier (of a \
                  pair, by that of its private key). To replace this one once more all the same, \
                  send a Re-key: what it makes may have no name"
+            )));
+        }
+        if let Some(tag) = rotation::unread_replacement(read) {
+            return Err(Error::UnexpectedResponse(format!(
+                "a {} of {who} cannot be read: whether it was already replaced is not known",
+                tag.name()
             )));
         }
         if let Some(tag) = rotation::unread(read, &[Tag::State, Tag::Name]) {
@@ -421,23 +478,31 @@ async fn in_use<C: Sends>(
     looked: &mut usize,
 ) -> Result<(Old, Option<Old>), Error> {
     loop {
-        let (old, public, who) = the_key(asking, key).await?;
-        let Some(id) = public else {
-            return Ok((old, None));
-        };
-        asking.stays = true;
-        let read = rotation::attributes(asking, &id, read_of_it()).await;
-        asking.stays = false;
+        asking.on = On::First;
+        let read = both_keys(asking, key).await;
+        let answered = asking.on == On::This;
+        asking.on = On::Any;
         match read {
-            Ok(read) => {
-                let who = format!("{id}, the public key of {who},");
-                let public = Old::of(id, &read, true, &who, asking.client.version())?;
-                return Ok((old, Some(public)));
+            Err(error) if answered && error.is_connection_failure() && *looked < LOOKS => {
+                *looked += 1;
             }
-            Err(error) if error.is_connection_failure() && *looked < LOOKS => *looked += 1,
-            Err(error) => return Err(error),
+            read => return read,
         }
     }
+}
+
+async fn both_keys<C: Sends>(
+    asking: &mut Asking<'_, C>,
+    key: &Identifier,
+) -> Result<(Old, Option<Old>), Error> {
+    let (old, public, who) = the_key(asking, key).await?;
+    let Some(id) = public else {
+        return Ok((old, None));
+    };
+    let read = rotation::attributes(asking, &id, read_of_it()).await?;
+    let who = format!("{id}, the public key of {who},");
+    let public = Old::of(id, &read, true, &who, asking.client.version())?;
+    Ok((old, Some(public)))
 }
 
 /// The key that is asked for; its public key, if it is of a pair; and what it is called.
@@ -510,7 +575,8 @@ async fn rotated<C: Sends>(
         client,
         reads: reading(options),
         changes: once(options),
-        stays: false,
+        on: On::Any,
+        replaced: None,
     };
     // How many times the connection was lost between the look and the request.
     let mut looked = 0;
@@ -602,6 +668,7 @@ async fn finished<C: Sends>(
     if let Some(problem) = rotation::none_new(new.into_iter().flatten(), old_ids) {
         problems.push(problem);
     } else {
+        asking.on = On::ReKey;
         for (at, (id, old)) in new.into_iter().zip(of_old).enumerate() {
             let (Some(id), Some(old)) = (id, old) else {
                 continue;
@@ -610,6 +677,7 @@ async fn finished<C: Sends>(
                 names: &old.names,
                 ..Wanted::default()
             };
+            asking.replaced = Some(old.id.to_string());
             let who = format!("the new key {id}");
             let of = ("the key it replaces", "has");
             let is_same = |read: &_| rotation::same(read, &old.is, of, version, &who);
