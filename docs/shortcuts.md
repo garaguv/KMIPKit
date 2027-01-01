@@ -476,7 +476,7 @@ key is in use does not show in KMIP, and one that was not when it was planned ma
 A step goes only on the connection on which the server and the object were looked at. If that one is lost before the
 step leaves, both are looked at again on another; the third time that it is lost nothing else is sent. So a purge needs
 a connection that is kept: with one for each request (`Connection::PerRequest`) the plan and the purge are refused
-before anything is sent, and a server that closes after each answer is not purged. There a program does it by itself:
+before anything is sent, and a server that closes after each answer is neither planned nor purged. There a program does it by itself:
 it [retires](#retiring-an-object) the object, looks with *Get Attributes* that its *State* is *Destroyed*, and asks for
 *Obliterate*, whose request every language has. Nothing tells it then that each request went to the same server, so
 it has to know which ones answer at that address.
@@ -488,7 +488,7 @@ it has to know which ones answer at that address.
 | `the server is another: its Server Serial Number...` | Another server answers at that address, or another node of a cluster whose nodes have a number each. Make the plan and purge on one node. |
 | `... is not found, which is not that it is destroyed` | The server says so too of an object that this client may not see. Nothing was touched. |
 | `a purge needs a connection that is kept...` | The client opens one for each request. Nothing was sent. Use the default, `Connection::Persistent`. |
-| `the connection was closed each time...` | The server closes after each answer, or something on the way does. A step goes only where the server was asked who it is. |
+| `the connection was closed each time...` | The server closes after each answer, or something on the way does. What is read of the object, and each step, go only where the server was asked who it is. |
 | `Deactivate was refused` | The server takes no reason there (keytend 0.10.0-rc.1): make the plan without one. Nothing was touched. |
 | `the object is destroyed; its record stays` | The server refused *Obliterate* after *Destroy*. Utimaco ESKM 8.54.9 refuses it, and *Deactivate* too, so that there an *Active* object is not touched. |
 

@@ -7,7 +7,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use super::of_several;
 use crate::Version;
 use crate::client::flow::{
-    Ending, Sends, is_not_found, looks_again, names_one, now, once, reading, state_of, to_destroy,
+    Ending, LOOKS, Sends, is_not_found, looks_again, names_one, now, once, reading, state_of,
+    to_destroy,
 };
 use crate::client::interrupted::{Done, Interrupted, may_have_been_done};
 use crate::client::{CallOptions, Client, Error, ErrorKind, Opens, Quoted, core};
@@ -561,13 +562,26 @@ async fn planned<C: Sends>(
         ],
         ..QueryRequest::default()
     };
-    let server = client.ask(&query, options).await?;
-    let does = server.operations.clone();
     let request = GetAttributesRequest {
         unique_identifier: Some(id.clone()),
         attribute_references: shown(),
     };
-    let read = client.ask(&request, options).await?;
+    // Both on one connection: who says who it is is who has the object. They only read,
+    // so both are asked again if it is lost.
+    let here = CallOptions {
+        opens: Opens::Never,
+        ..options.clone()
+    };
+    let mut looked = 0;
+    let (server, read) = loop {
+        let server = client.ask(&query, options).await?;
+        match client.ask(&request, &here).await {
+            Ok(read) => break (server, read),
+            Err(error) if looked < LOOKS && error.is_connection_failure() => looked += 1,
+            Err(error) => return Err(lost(error, looked)),
+        }
+    };
+    let does = server.operations.clone();
     let wrong = |what: String| Error::UnexpectedResponse(format!("of the object {id}, {what}"));
     let its = &read.unique_identifier;
     if !names_one(its) || names_one(&id) && its.to_string() != id.to_string() {
@@ -588,6 +602,20 @@ async fn planned<C: Sends>(
             ),
         })),
     }
+}
+
+/// `error`, or why nothing else is sent if it is that there was no connection to send on
+/// for the last time, once it was `looked` so many times.
+fn lost(error: Error, looked: usize) -> Error {
+    let closed = matches!(&error, Error::Transport(transport::Error::Io(why))
+        if core::is_connection_lost(why));
+    if !closed || looked == 0 || looks_again(&error, looked) {
+        return error;
+    }
+    let why = "the connection was closed each time after the server was asked who it is, by the \
+               server or on the way, and a purge and its plan go only on that one";
+    let why = std::io::Error::new(std::io::ErrorKind::NotConnected, why);
+    Error::Transport(transport::Error::Io(why))
 }
 
 /// What there is now where the object of the plan was.
@@ -767,20 +795,6 @@ impl<C: Sends> Purge<'_, C> {
         self.look_anew().await
     }
 
-    /// `error`, or why nothing else is sent if it is that there was no connection to
-    /// send on for the last time.
-    fn lost(&self, error: Error) -> Error {
-        let closed = matches!(&error, Error::Transport(transport::Error::Io(why))
-            if core::is_connection_lost(why));
-        if !closed || self.looked == 0 || looks_again(&error, self.looked) {
-            return error;
-        }
-        let why = "the connection was closed each time after the server was asked who it is, by \
-                   the server or on the way, and what destroys goes only on that one";
-        let why = std::io::Error::new(std::io::ErrorKind::NotConnected, why);
-        Error::Transport(transport::Error::Io(why))
-    }
-
     /// Fails if what there is, `now`, is not `wanted`: with nothing touched, or half
     /// way, where nothing else is sent.
     fn check(&self, wanted: Wanted, now: Result<Now, Error>) -> Result<(), Error> {
@@ -788,7 +802,7 @@ impl<C: Sends> Purge<'_, C> {
         let Err(error) = now.and_then(|now| wanted.check(self.plan, now)) else {
             return Ok(());
         };
-        let error = self.lost(error);
+        let error = lost(error, self.looked);
         if self.purging.done().is_empty() {
             return Err(error);
         }
@@ -808,7 +822,7 @@ impl<C: Sends> Purge<'_, C> {
 
     fn stopped(&self, during: Operation, what: &str, error: Error) -> Error {
         let may_be = may_have_been_done(&error);
-        let error = self.lost(error);
+        let error = lost(error, self.looked);
         self.plan.stopped(during, what, self.purging, may_be, error)
     }
 

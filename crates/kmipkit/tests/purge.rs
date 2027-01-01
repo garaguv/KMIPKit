@@ -984,6 +984,50 @@ fn a_connection_that_is_always_lost_after_the_look() {
     }
 }
 
+/// The connection is lost while it is planned, after the server said who it is, and
+/// another server takes the address: the plan is of the one whose object it read.
+#[test]
+fn a_plan_is_of_one_server() {
+    use Operation::{GetAttributes, Query};
+    let certificates = Certificates::new();
+    for who in EACH {
+        let line = line(State::Active);
+        let mut client = client(*who, &certificates, &line, Version::V3_0);
+        sent(&line);
+        line.fail(0, How::Closes);
+        line.between(1, |server| {
+            let mut server = server.0.lock().unwrap();
+            let information = server.server_information.as_mut().unwrap();
+            information.server_serial_number = Some("8".into());
+        });
+        let plan = client.plan("k", None).unwrap();
+        assert_eq!(plan.server_serial_number.as_deref(), Some("8"));
+        assert_eq!(sent(&line), [Query, Query, GetAttributes]);
+
+        // The answer about the object is lost: both are asked again too.
+        line.fail(1, How::LostAfter);
+        client.plan("k", None).unwrap();
+        assert_eq!(sent(&line), [Query, GetAttributes, Query, GetAttributes]);
+
+        for query in 0..3 {
+            line.fail(query, How::Closes);
+        }
+        let error = client.plan("k", None).unwrap_err();
+        assert!(error.is_connection_failure(), "{error:?}");
+        assert_eq!(sent(&line), [Query; 3]);
+
+        // Nor does a purge go on.
+        let plan = client.plan("k", None).unwrap();
+        sent(&line);
+        for query in 0..3 {
+            line.fail(query, How::Closes);
+        }
+        let error = client.purge(&plan).unwrap_err();
+        assert!(error.to_string().contains("go only on that one"), "{error}");
+        assert_eq!(sent(&line), [Query; 3]);
+    }
+}
+
 /// Lost for the last time just before *Obliterate*, which does not leave: it still says
 /// first that the object is destroyed.
 #[test]
@@ -1033,7 +1077,7 @@ fn a_connection_for_each_request_is_refused() {
 }
 
 /// Over HTTPS, a server that keeps the connection, and one that closes it after each
-/// answer: there nothing is touched.
+/// answer: that one cannot be planned, nor so purged.
 #[test]
 fn over_https() {
     let certificates = Certificates::new();
@@ -1050,19 +1094,15 @@ fn over_https() {
                 .tls(certificates.config())
                 .version(Version::V3_0);
             let mut client = made(*who, builder);
-            let plan = client.plan("k", None).unwrap();
             if keeps {
+                let plan = client.plan("k", None).unwrap();
                 assert!(client.purge(&plan).unwrap().confirmed);
                 assert!(client.plan("k", None).is_err());
                 continue;
             }
-            let error = client.purge(&plan).unwrap_err();
+            let error = client.plan("k", None).unwrap_err();
             assert!(error.is_connection_failure(), "{error:?}");
-            assert!(
-                error.to_string().contains("goes only on that one"),
-                "{error}"
-            );
-            assert_eq!(client.plan("k", None).unwrap().state, State::Active);
+            assert!(error.to_string().contains("go only on that one"), "{error}");
         }
     }
 }
