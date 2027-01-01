@@ -2152,7 +2152,7 @@ impl Client {
             .round_trip(&mut message, &options)
             .and_then(|(response, _)| {
                 // Whoever wrote the request reads the refusal; the trace is told.
-                let whole = response.encode().map_err(Error::InvalidResponse)?;
+                let whole = response.encode_received().map_err(Error::InvalidResponse)?;
                 answer = Some(Secret::new(ttlv::encode(&whole)?));
                 self.core.payload(&message, &response, &options.settings)
             });

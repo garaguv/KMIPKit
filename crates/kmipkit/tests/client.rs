@@ -7,7 +7,9 @@ mod fake;
 use fake::Shared;
 use kmipkit::protocol::attributes::{Attribute, Name};
 use kmipkit::protocol::credential::Credential;
-use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
+use kmipkit::protocol::message::{
+    RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
+};
 use kmipkit::protocol::operations::{CreateRequest, DestroyRequest, KeyPurpose, ProtocolVersion};
 use kmipkit::protocol::{self, Identifier};
 use kmipkit::spec::{
@@ -73,6 +75,31 @@ fn in_1_4(answer: &[u8]) -> Vec<u8> {
     let mut answer = ttlv::decode(answer).unwrap();
     claim(&mut answer);
     ttlv::encode(&answer).unwrap()
+}
+
+/// A server may leave out the *Result Reason* that KMIP requires: the refusal is read,
+/// and whoever asked through the client ([`Client::relay`]) has it as it came.
+#[test]
+fn a_refusal_without_its_reason_is_read_and_relayed() {
+    let mut answer = ttlv::decode(&failure(Version::V2_1, ResultReason::ItemNotFound)).unwrap();
+    let Value::Structure(message) = &mut answer.value else {
+        panic!("{answer:?}")
+    };
+    let Value::Structure(result) = &mut message[1].value else {
+        panic!("{message:?}")
+    };
+    result.retain(|field| field.tag != Tag::ResultReason);
+    let answer = ttlv::encode(&answer).unwrap();
+    let mut client = Client::over(Canned(answer.clone()), Version::V2_1);
+    let discover = RequestBatchItem::new(Operation::DiscoverVersions, vec![]);
+    let refused = client.discover_versions().send().unwrap_err();
+    assert!(
+        matches!(refused, Error::Server { reason: None, .. }),
+        "{refused:?}"
+    );
+    let request = RequestMessage::new(Version::V2_1, vec![discover]).encode();
+    let request = ttlv::encode(&request.unwrap()).unwrap();
+    assert_eq!(*client.relay(&request).unwrap(), answer);
 }
 
 /// A server of KMIP 1.x refuses the version of each question, in its own. What it says

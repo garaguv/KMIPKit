@@ -627,7 +627,18 @@ fn common_message_as_its_type() {
             "request_header" => again::<RequestHeader>(item, Tag::RequestHeader),
             _ => again::<ResponseHeader>(item, Tag::ResponseHeader),
         };
-        let made = again(&ttlv::decode(&hex(row[1])).unwrap());
+        let item = ttlv::decode(&hex(row[1])).unwrap();
+        if row[2] == "read_only" {
+            let read = ResponseMessage::decode(&item).unwrap();
+            let result = &read.batch_items[0];
+            assert_eq!(result.result_status, ResultStatus::OperationFailed);
+            assert_eq!(result.result_reason, None);
+            let why = read.encode().unwrap_err().to_string();
+            assert!(why.contains("Result Reason"), "{why}");
+            assert!(result.encode(Tag::BatchItem, Version::V2_1).is_err());
+            continue;
+        }
+        let made = again(&item);
         if row[2] == "refused" {
             assert!(made.is_err(), "{row:?}");
             continue;

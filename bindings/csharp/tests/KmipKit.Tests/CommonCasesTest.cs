@@ -393,6 +393,14 @@ public sealed class CommonCasesTest
                 _ => ResponseHeader.Of(item).ToItem(),
             };
             Item item = Item.Decode(Encoding.Ttlv, Unhex(row[1]));
+            if (row[2] == "read_only")
+            {
+                ResponseMessage read = ResponseMessage.Of(item);
+                Assert.Equal(ResultStatus.OperationFailed, read.BatchItems![0].ResultStatus);
+                Assert.Equal(0u, read.BatchItems[0].ResultReason);
+                Assert.Contains("Result Reason", Assert.ThrowsAny<KmipException>(() => read.ToItem()).Message);
+                continue;
+            }
             if (row[2] == "refused")
             {
                 Assert.ThrowsAny<KmipException>(() => Again(item));

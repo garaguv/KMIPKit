@@ -378,6 +378,13 @@ def test_common_message_as_its_type() -> None:
     for name, data, result in rows("message_as_its_type"):
         kind = types[name]
         item = Item.decode(unhex(data))
+        if result == "read_only":
+            read = ResponseMessage.from_item(item)
+            assert read.batch_items[0].result_status == ResultStatus.OPERATION_FAILED
+            assert read.batch_items[0].result_reason == 0
+            with pytest.raises((KmipError, ValueError), match="Result Reason"):
+                read.to_item()
+            continue
         if result == "refused":
             with pytest.raises((KmipError, ValueError)):
                 kind.from_item(item).to_item()

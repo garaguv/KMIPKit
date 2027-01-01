@@ -561,14 +561,25 @@ impl EphemeralSetting {
 // --- Responses ------------------------------------------------------------------
 
 impl ResponseMessage {
-    /// Writes the *Response Message* structure, in the header's version.
+    /// Writes the *Response Message* structure, in the header's version. A result
+    /// that is *Operation Failed* needs its *Result Reason*.
     pub fn encode(&self) -> Result<Ttlv> {
+        self.encode_with(ResponseBatchItem::encode)
+    }
+
+    /// Writes one that a server sent, as it is read: with no check of what a
+    /// server has to say.
+    pub(crate) fn encode_received(&self) -> Result<Ttlv> {
+        self.encode_with(ResponseBatchItem::encode_received)
+    }
+
+    fn encode_with(&self, encode: fn(&ResponseBatchItem, Version) -> Result<Ttlv>) -> Result<Ttlv> {
         let version = self.header.version;
         check_batch(Tag::ResponseMessage, self.batch_items.len())?;
         let mut message = Writer::new(Tag::ResponseMessage, version)?;
         message.put_item(self.header.encode(Some(self.batch_items.len()))?);
         for item in &self.batch_items {
-            message.put_item(item.encode(version)?);
+            message.put_item(encode(item, version)?);
         }
         Ok(message.finish())
     }
@@ -743,6 +754,18 @@ impl ResponseBatchItem {
     }
 
     pub(crate) fn encode(&self, version: Version) -> Result<Ttlv> {
+        // "SHALL be present in responses that return a Result Status of Failure"
+        // (*Result Reason*). One that a server sent without it is read.
+        if self.result_status == ResultStatus::OperationFailed && self.result_reason.is_none() {
+            return Err(Error::Missing {
+                parent: Tag::BatchItem.into(),
+                tag: Tag::ResultReason,
+            });
+        }
+        self.encode_received(version)
+    }
+
+    fn encode_received(&self, version: Version) -> Result<Ttlv> {
         let mut item = Writer::new(Tag::BatchItem, version)?;
         item.put_optional_enumeration(Tag::Operation, self.operation)?;
         put_optional_bytes(

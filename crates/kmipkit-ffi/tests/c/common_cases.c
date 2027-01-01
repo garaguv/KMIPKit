@@ -928,6 +928,19 @@ static void message_type(const row *row)
     const size_t len = unhex(row->field[1], data);
     kmip_item *item = NULL, *made = NULL;
     OK(kmip_item_decode(KMIP_ENCODING_TTLV, data, len, NULL, &item, &error));
+    if (strcmp(result, "read_only") == 0) {
+        kmip_response_message read = KMIP_RESPONSE_MESSAGE_INIT;
+        OK(kmip_response_message_from_item(item, &read, &error));
+        CHECK(read.batch_items.items[0]->result_status == KMIP_RESULT_STATUS_OPERATION_FAILED);
+        CHECK(read.batch_items.items[0]->result_reason == 0);
+        kmip_error *failure = NULL;
+        CHECK(kmip_response_message_to_item(&read, &made, &failure) == KMIP_STATUS_INVALID_REQUEST);
+        CHECK(made == NULL && strstr(kmip_error_message(failure), "Result Reason") != NULL);
+        kmip_error_free(failure);
+        kmip_response_message_free(&read);
+        kmip_item_free(item);
+        return;
+    }
     if (strcmp(result, "refused") == 0) {
         kmip_error *failure = NULL;
         CHECK(type_again(type, item, &made, &failure) != KMIP_STATUS_OK && made == NULL);
