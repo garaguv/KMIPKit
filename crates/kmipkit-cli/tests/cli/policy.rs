@@ -495,6 +495,27 @@ fn a_key_that_is_not_what_its_recipe_says_is_migrated() {
     assert_eq!(lab.run(&gone).code, 1);
 }
 
+/// Two policies with a recipe of one name: each migrates the keys that its own recipe made,
+/// also in a new version of it.
+#[test]
+fn a_policy_migrates_only_the_keys_that_it_marked() {
+    let lab = Lab::new("policy-migrate-own");
+    let named = |policy: &str| policy.replacen("name: test", "name: other", 1);
+    let old = write(&lab, "old.yaml", &before());
+    let other = write(&lab, "other.yaml", &named(POLICY));
+    due_key(&lab, &old);
+    let found = |policy: &str, more: &[&str]| {
+        let args = ["policy", "migrate", policy, "--dry-run", "--json"];
+        let listed = lab.ok(&[&args[..], more].concat())["to_migrate"].clone();
+        listed.as_array().unwrap().len()
+    };
+    assert_eq!(found(&other, &[]), 0);
+    // With its name and its recipe, it is the person who says it.
+    assert_eq!(found(&other, &["--name", "data", "--recipe", "dek"]), 1);
+    let new = write(&lab, "new.yaml", POLICY);
+    assert_eq!(found(&new, &[]), 1);
+}
+
 /// What it would do with a pair that signs, with the trial and without, and with one that
 /// the policies would refuse.
 #[test]
@@ -980,6 +1001,24 @@ fn due_key(lab: &Lab, policy: &str) -> String {
     .with(|made| made.unique_identifier = Some(id.as_str().into()));
     lab.client().send(&long_ago).unwrap();
     id
+}
+
+/// Two policies with a recipe of one name: each rotates the keys that its own recipe made,
+/// also in a new version of it.
+#[test]
+fn a_policy_rotates_only_the_keys_that_it_marked() {
+    let lab = Lab::new("policy-rotate-own");
+    let plain = write(&lab, "plain.yaml", &due_policy(""));
+    let id = due_key(&lab, &plain);
+    let named = due_policy("").replacen("name: test", "name: other", 1);
+    let other = write(&lab, "other.yaml", &named);
+    let before = lab.server.state.lock().unwrap().stored();
+    let ran = lab.ok(&["policy", "rotate", &other, "--yes", "--json"]);
+    assert_eq!(ran["due"], serde_json::json!([]));
+    assert_eq!(lab.server.state.lock().unwrap().stored(), before);
+    let newer = write(&lab, "newer.yaml", &due_policy("# a newer version\n"));
+    let ran = lab.ok(&["policy", "rotate", &newer, "--yes", "--json"]);
+    assert_eq!(ran["rotated"][0]["replaced"], id.as_str());
 }
 
 /// What a command of the policies sends follows the policies it was given.

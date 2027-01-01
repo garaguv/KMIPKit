@@ -191,8 +191,9 @@ pub struct InventoryKey {
     /// Whether the rules in force would let it be made today.
     pub today: RulesToday,
     /// Whether [`Guard::rotate_if_due`] would rotate it now. `None` if that
-    /// cannot be known: its mark names no recipe in force, or its state or
-    /// its dates could not be read. `false` also for a key it would refuse,
+    /// cannot be known: its mark names no recipe of a policy in force that it
+    /// names too, in any version, or its state or its dates could not be
+    /// read. `false` also for a key it would refuse,
     /// however old: one that is not what its recipe says now, or whose
     /// dates would leave the new key unable to protect data; of a pair only
     /// the private key is looked at, and a rotation looks at both. Only an
@@ -972,7 +973,7 @@ impl Against {
             .any(|item| item.tag == Tag::Name);
         let recipe = key.recipe.as_deref();
         key.due = recipe
-            .and_then(|recipe| self.policy.recipe(recipe))
+            .and_then(|recipe| tag::recipe_of(&self.members, &key.policies, recipe))
             .and_then(|recipe| match recipe.rotate_every() {
                 Some(every) if key.object_type != ObjectType::PublicKey => match key.state? {
                     State::Active if name_unread => None,

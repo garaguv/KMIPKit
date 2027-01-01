@@ -12,7 +12,7 @@ use kmipkit::protocol::operations::AttributeReference;
 use kmipkit::spec::{Operation, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
 
-use crate::Policy;
+use crate::{Policy, Recipe};
 
 /// The *Application Namespace* of the mark.
 pub const TAG_NAMESPACE: &str = "kmipkit-agility";
@@ -156,6 +156,21 @@ pub(crate) fn parse(text: &str) -> Option<(Vec<MarkedPolicy>, Option<String>)> {
     };
     (!policies.is_empty() && mark.len() == 1 + usize::from(recipe.is_some()))
         .then_some((policies, recipe))
+}
+
+/// For the program `kmipkit` too: the recipe of a key whose mark names the policies `marked` and
+/// `recipe`, as it is now: that of one of `policies` that the mark names, in any version, since
+/// a new one is the reason to replace a key. Another policy may have a recipe of that name.
+#[doc(hidden)]
+pub fn recipe_of<'a>(
+    policies: &'a [Arc<Policy>],
+    marked: &[MarkedPolicy],
+    recipe: &str,
+) -> Option<&'a Recipe> {
+    policies
+        .iter()
+        .filter(|policy| marked.iter().any(|marked| marked.name == policy.name()))
+        .find_map(|policy| policy.recipe(recipe))
 }
 
 /// The text of the mark in `attribute`, if it is one.

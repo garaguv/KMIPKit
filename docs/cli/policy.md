@@ -180,7 +180,7 @@ is [`kmipkit inventory`](#kmipkit-inventory).
 ## `kmipkit policy rotate PATH`
 
 Rotates, by its recipe, every key that is due (its recipe's `rotate_every`
-has passed). It says which first and asks; `--dry-run` only says. `--time-limit` is for
+has passed) and whose mark names one of these policies, in any version. It says which first and asks; `--dry-run` only says. `--time-limit` is for
 finding them, as [`inventory`](#kmipkit-inventory), and not for rotating them. If the server does not give all its
 keys, those it gives are rotated, it says so, and the exit status is 1 (from 1.6.0 on). It is 1 too if a new key cannot be
 used as it is, which its `problem:` lines say ([when](#json)): from 2.0.0 on. A key whose name passed to another one
@@ -199,14 +199,15 @@ due: payments (3f6c...), recipe payments-dek
 
 A rotation gives a key new material, and not another algorithm or length. When the recipe of a key changes,
 this makes a new key by the recipe as it is now, links it to the old one and gives it the name
-([replacing a key](../agility.md#replacing-a-key)). It does it for every *Active* key that a policy marked and
+([replacing a key](../agility.md#replacing-a-key)). It does it for every *Active* key whose mark names one of these policies, in any version, and
 whose algorithm, length, usage, *Sensitive* or *Extractable* is not that of its recipe, and it goes on with a migration that stopped. It
 says which first, with the reason, and asks. A key whose name passed to another one after it was listed is not
-replaced, nor is that other one: it says so, and the exit status is 1.
+replaced, nor is that other one: it says so, and the exit status is 1. A policy that changes its name no longer
+finds the keys it marked before: `policy rotate` does not either, and here `--name` and `--recipe` say which key.
 
 | Option | |
 |---|---|
-| `--name NAME`, `--recipe NAME` | Only the key with this name, with this recipe: also one that was made without policies. The key is compared by its attributes, and not by the recipe that its mark names: one whose recipe only changed its name is not replaced |
+| `--name NAME`, `--recipe NAME` | Only the key with this name, with this recipe: also one that was made without policies, or under a policy of another name. The key is compared by its attributes, and not by the recipe that its mark names: one whose recipe only changed its name is not replaced |
 | `--dry-run` | Only says which, and what it would do with each ([the plan](../agility.md#what-it-would-do)) |
 | `--no-trial` | Does not try a new pair before it gets the name, for who may not sign ([the trial](../agility.md#the-trial-of-a-new-pair)). From 2.0.0 on |
 | `--yes` | Does not ask |

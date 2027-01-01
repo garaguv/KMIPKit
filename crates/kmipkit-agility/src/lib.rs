@@ -154,7 +154,7 @@ pub use store::{
 pub use tag::{MarkedPolicy, PolicyTag, TAG_NAMESPACE, TAG_VENDOR};
 pub use yaml::Problem;
 #[doc(hidden)]
-pub use {admin::mark, folder::read_file};
+pub use {admin::mark, folder::read_file, tag::recipe_of};
 
 /// The target of the layer's log lines (the `log` facade): refusals and
 /// warnings at `warn`, fields filled in at `info`. It starts with
