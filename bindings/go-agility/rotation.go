@@ -127,7 +127,7 @@ func (k RotatedKey) MarshalJSON() ([]byte, error) {
 }
 
 // identifiers are those in the library's JSON, each a text with its kind
-// (KMIP_ID_*) next to it, which a library before 1.5.0 does not say.
+// (KMIP_ID_*) next to it; none is 0, and is not written.
 type identifiers struct {
 	UniqueIdentifier     string `json:"unique_identifier"`
 	UniqueIdentifierKind uint32 `json:"unique_identifier_kind,omitempty"`

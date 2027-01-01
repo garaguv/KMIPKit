@@ -14,6 +14,7 @@ import io.github.kmipkit.spec.HashingAlgorithm;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.ResultReason;
+import io.github.kmipkit.spec.RecommendedCurve;
 import io.github.kmipkit.spec.SecretDataType;
 import io.github.kmipkit.spec.Tag;
 import java.nio.charset.StandardCharsets;
@@ -206,6 +207,46 @@ class CommonShortcutsTest {
     }
 
     @Test
+    void commonShortcutDataWithSomethingElseSaid() {
+        try (On on = On.server("plain")) {
+            EncryptedData given = new EncryptedData("a-key", new byte[12], text("abc"), new byte[16]);
+            for (String[] row : rows("shortcut_data_with_something_else_said")) {
+                if (row[0].equals("decrypt")) {
+                    DecryptCall<byte[]> call = somethingElse(on.client.decryptAesGcm(given), row[1]);
+                    refused(ErrorKind.INVALID_REQUEST, row[2], call::validate);
+                    refused(ErrorKind.INVALID_REQUEST, row[2], call::send);
+                    refused(ErrorKind.INVALID_REQUEST, row[2],
+                        () -> joined(somethingElse(on.pool.decryptAesGcm(given), row[1]).send()));
+                } else {
+                    EncryptCall<EncryptedData> call =
+                        somethingElse(on.client.encryptAesGcm(Id.of("a-key"), text("a text")), row[1]);
+                    refused(ErrorKind.INVALID_REQUEST, row[2], call::validate);
+                    refused(ErrorKind.INVALID_REQUEST, row[2], call::send);
+                    refused(ErrorKind.INVALID_REQUEST, row[2], () -> joined(
+                        somethingElse(on.pool.encryptAesGcm(Id.of("a-key"), text("a text")), row[1]).send()));
+                }
+            }
+        }
+    }
+
+    private static <T> DecryptCall<T> somethingElse(DecryptCall<T> call, String what) {
+        return switch (what) {
+            case "tag" -> call.tag(new byte[1]);
+            case "nonce" -> call.iv(new byte[11]);
+            case "parameters" -> call.parameters(Parameters.aesCbcPkcs5(false));
+            default -> call.firstPart();
+        };
+    }
+
+    private static <T> EncryptCall<T> somethingElse(EncryptCall<T> call, String what) {
+        return switch (what) {
+            case "nonce" -> call.iv(new byte[12]);
+            case "parameters" -> call.parameters(Parameters.aesCbcPkcs5(false));
+            default -> call.firstPart();
+        };
+    }
+
+    @Test
     void commonShortcutObjectByItsName() {
         for (String[] row : rows("shortcut_object_by_its_name")) {
             try (On on = On.server(row[0])) {
@@ -266,6 +307,42 @@ class CommonShortcutsTest {
                 assertArrayEquals(unhex(row[6]), Kmip.objectKeyBytes(derived, KmipVersion.V2_1));
                 EncryptedData encrypted = on.client.encryptAesGcm(made, text("a text")).send();
                 assertArrayEquals(text("a text"), on.client.decryptAesGcm(encrypted).send());
+            }
+        }
+    }
+
+    @Test
+    void commonShortcutAttributesSaidTwice() {
+        try (On on = On.server("plain")) {
+            Id[] keys = twoKeys(on.client, WrapMode.PADDED);
+            byte[] wrapped = on.client.getWrappedKey(keys[1], keys[0], WrapMode.PADDED).send();
+            Id from = on.client.createAesKey(256, KeyPurpose.ENCRYPT).usage(CryptographicUsageMask.DERIVE_KEY).active()
+                .send().uniqueIdentifier();
+            Item mask = Item.mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, DECRYPT);
+            Id derived = on.client.deriveAesKeyHkdf(from, 256, KeyPurpose.ENCRYPT, null, text("a"), 0).attribute(mask)
+                .active().send().uniqueIdentifier();
+            Id imported = on.client.importWrappedKey(Id.of("an"), CryptographicAlgorithm.AES, 128, wrapped, keys[0],
+                ENCRYPT | DECRYPT, WrapMode.PADDED).attribute(mask).active().send().uniqueIdentifier();
+            CreateKeyPairResponse pair = on.client.createEcKeyPair(RecommendedCurve.P_256, KeyPurpose.SIGN)
+                .attribute(Item.dateTime(Tag.ACTIVATION_DATE, 1)).active().send();
+            List<Id> all = List.of(derived, imported, pair.privateKeyUniqueIdentifier(),
+                pair.publicKeyUniqueIdentifier());
+            for (Id id : all) {
+                List<Item> masks = new ArrayList<>();
+                int dates = 0;
+                for (Item item : on.client.getAttributes(id).attribute(Tag.CRYPTOGRAPHIC_USAGE_MASK)
+                        .attribute(Tag.ACTIVATION_DATE).send().attributes()) {
+                    if (item.tag() == Tag.CRYPTOGRAPHIC_USAGE_MASK) {
+                        masks.add(item);
+                    } else if (item.tag() == Tag.ACTIVATION_DATE) {
+                        dates++;
+                    }
+                }
+                assertEquals(1, masks.size());
+                assertEquals(1, dates);
+                if (all.indexOf(id) < 2) {
+                    assertEquals(mask, masks.get(0));
+                }
             }
         }
     }
@@ -347,7 +424,8 @@ class CommonShortcutsTest {
     @Test
     void commonShortcutKeyThatIsNotWrapped() {
         for (String[] each : new String[][] {{"in-clear", "without wrapping it"}, {"another-key", "and not with"},
-                {"another-way", "and not with AESKeyWrapPadding"}}) {
+                {"another-way", "and not with AESKeyWrapPadding"},
+                {"another-algorithm", "and not with AES"}}) {
             try (On on = On.server(each[0])) {
                 Id[] keys = twoKeys(on.client, WrapMode.PADDED);
                 refused(ErrorKind.INVALID_RESPONSE, each[1], 

@@ -4524,8 +4524,7 @@ typedef struct kmip_transport {
      * JSON or XML, `exchange` and `reply` are given the message as that
      * text, and what `exchange` and `receive` give is read as it: the
      * library translates, with the names and settings of the client. From
-     * 1.4.0 on, as every field that follows: an earlier library does not
-     * look at them, and gives TTLV.
+     * 1.4.0 on, as every field that follows.
      */
     uint32_t encoding;
     /**
@@ -4573,7 +4572,7 @@ typedef struct kmip_transport {
      * `kmip_tls_details_set`: called each time `kmip_client_copy_tls_detail`
      * asks, on its thread. The three texts above are then not looked at.
      * Null: they are what is said. From 1.5.0 on, as every field that
-     * follows: an earlier library does not look at them.
+     * follows.
      */
     void (*tls_details)(void *, kmip_tls_details *);
     /**
@@ -4589,8 +4588,7 @@ typedef struct kmip_transport {
     /**
      * The most items of such a message, counting each structure and each
      * field. 0: the default, 262,144, or one for each 64 bytes of
-     * `max_message_size` if that is more. From 1.6.0 on: an earlier library
-     * does not look at it.
+     * `max_message_size` if that is more. From 1.6.0 on.
      */
     size_t max_message_items;
 } kmip_transport;
@@ -6239,6 +6237,10 @@ const kmip_async_pool *kmip_async_client_pool(const kmip_async_client *client);
  * flight end as they would, and the connection is the pool's again when the last
  * one has. If the pool was freed, the connection was closed with it. Null is
  * accepted. From 1.5.0 on.
+ *
+ * Not to be called from the `tls_details` of a `kmip_async_transport` for the client
+ * whose pool is being asked, nor from its `close` for the client being freed: what called
+ * that function still uses the client.
  */
 void kmip_async_client_free(kmip_async_client *client);
 
@@ -6327,8 +6329,7 @@ typedef struct kmip_async_transport {
     /**
      * As the `encoding` of `kmip_transport`: 0 is TTLV; with JSON or XML
      * the library translates each message. From 1.4.0 on, as every field
-     * that follows: an earlier library does not look at them, and gives
-     * TTLV.
+     * that follows.
      */
     uint32_t encoding;
     /**
@@ -6349,7 +6350,7 @@ typedef struct kmip_async_transport {
      * `kmip_async_pool_copy_tls_details` asks while no request is under way, on
      * its thread, and once when the pool is made. As `close`, it must not wait for a
      * lock that the thread in `kmip_async_pool_free` holds. From 1.5.0 on, as the field
-     * that follows: an earlier library does not look at them.
+     * that follows.
      */
     void (*tls_details)(void *, kmip_tls_details *);
     /**
@@ -6363,8 +6364,7 @@ typedef struct kmip_async_transport {
     /**
      * How long an exchange may take if its call does not say
      * (`kmip_call.exchange_timeout_ms`), in milliseconds. 0: the default, 120
-     * seconds. Negative: no limit. From 1.6.0 on: an earlier library does not
-     * look at it, and gives the default.
+     * seconds. Negative: no limit. From 1.6.0 on.
      */
     int64_t exchange_timeout_ms;
     /**
@@ -6913,9 +6913,7 @@ typedef struct kmip_handler {
 /**
  * The bytes of the `kmip_handler` that this library knows: less than those of
  * the header, and it does not know the last functions. For a program that may
- * run with a library older than its header, before it sets `on_discover_versions`
- * or `on_set_endpoint_role`: kmipkit_c 1.6.1 and before do not have this function,
- * and leave those two without a word. From 2.0.0 on the library refuses a
+ * run with a library older than its header: one refuses a `kmip_handler` that sets a
  * function that it does not know. From 2.0.0 on.
  */
 size_t kmip_handler_size(void);
@@ -7917,6 +7915,25 @@ kmip_status kmip_decrypt_request_set_aead(
 kmip_status kmip_decrypt_check(size_t iv_len, size_t tag_len, kmip_error **error);
 
 /**
+ * Whether a request of `kmip_encrypt_request_set_aead` (`encrypts`) or of
+ * `kmip_decrypt_request_set_aead`, with the same `algorithm`, still says what they
+ * filled, after the program changed it: the same *Cryptographic Parameters*
+ * (`parameters`), all the data in one part (`in_parts`: whether it has an *Init
+ * Indicator*, a *Final Indicator* or a *Correlation Value*), and a nonce of `iv_len`
+ * bytes and a tag of `tag_len`. To encrypt the server makes the nonce, so `iv_len` is 0,
+ * and `tag_len` is not looked at. If not, it fails with `KMIP_STATUS_INVALID_REQUEST`.
+ * From 2.0.0 on.
+ */
+kmip_status kmip_aead_check(
+    uint32_t algorithm,
+    bool encrypts,
+    const kmip_item *parameters,
+    bool in_parts,
+    size_t iv_len,
+    size_t tag_len,
+    kmip_error **error);
+
+/**
  * Whether an answer of `data_len` bytes to a request of
  * `kmip_decrypt_request_set_aead` has all of the `encrypted_len` that were encrypted.
  * If not, it fails with `KMIP_STATUS_INVALID_RESPONSE`. From 2.0.0 on.
@@ -8852,8 +8869,7 @@ void kmip_sealed_info_free(kmip_sealed_info *info);
 /* ---- blind_index ---- */
 
 /**
- * A new random key for the fingerprints that opens for any column, as those
- * of 1.5, sealed by `envelope`, with one *Encrypt* of `client` (none if a data
+ * A new random key for the fingerprints that opens for any column, sealed by `envelope`, with one *Encrypt* of `client` (none if a data
  * key is reused): `sealed_key`
  * receives it. For one that several columns share, or that a program older
  * than 1.6.0 reads; for any other, `kmip_blind_index_new_key`. The program

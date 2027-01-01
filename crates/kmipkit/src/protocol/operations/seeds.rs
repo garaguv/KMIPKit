@@ -165,10 +165,22 @@ impl GetRequest {
 impl ManagedObject {
     /// The seed of a private key that came as [`GetRequest::private_key_seed`] asks, or
     /// `None` if the server gave the key without it, which KMIP lets it do: it was not
-    /// made from one, for example. Fails if the object came in another format.
+    /// made from one, for example. Fails if the object came in another format, or if the
+    /// seed is not as long as that of its algorithm.
     pub fn private_key_seed(&self) -> Result<Option<Secret<Vec<u8>>>, Error> {
         match self.key_block().and_then(KeyBlock::key_material) {
-            Some(KeyMaterial::SeedPrivateKey { seed, .. }) => Ok(seed.clone()),
+            Some(KeyMaterial::SeedPrivateKey { seed, .. }) => {
+                let own = self
+                    .key_block()
+                    .and_then(|block| block.cryptographic_algorithm);
+                let own = own.and_then(|own| own.known());
+                if let (Some(own), Some(seed)) = (own, seed)
+                    && let Some((size, _)) = sizes(own)
+                {
+                    check(own, size, seed)?;
+                }
+                Ok(seed.clone())
+            }
             _ => Err(invalid(
                 Tag::KeyFormatType,
                 "the server did not give the key in the format that has its seed, Seed Private Key",

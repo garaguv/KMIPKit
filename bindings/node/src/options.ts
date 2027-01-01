@@ -308,11 +308,6 @@ const NUMBERS = {
   negotiation: 'uint32_t',
   connection: 'uint32_t',
 } as const;
-const GONE = {
-  requireSubjectAltName:
-    'it is what is always done, so take it out; for a certificate with only a Common Name, ' +
-    'write allowCommonName: true',
-};
 const OPTIONS: ReadonlySet<string> = new Set([
   ...TEXTS,
   ...BYTES,
@@ -509,7 +504,7 @@ export function optionsToC(
   keep: Arena,
   life?: { current?: Life },
 ): { address: Pointer; callbacks: Callback[] } {
-  const given = fields(options, OPTIONS, 'Options', GONE);
+  const given = fields(options, OPTIONS, 'Options');
   if (typeof options !== 'object' || options === null) {
     throw new TypeError(`the options are an object with a host, not ${kindOf(options)}`);
   }

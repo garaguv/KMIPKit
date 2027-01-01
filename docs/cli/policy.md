@@ -198,12 +198,12 @@ due: payments (3f6c...), recipe payments-dek
 A rotation gives a key new material, and not another algorithm or length. When the recipe of a key changes,
 this makes a new key by the recipe as it is now, links it to the old one and gives it the name
 ([replacing a key](../agility.md#replacing-a-key)). It does it for every *Active* key that a policy marked and
-whose algorithm, length or usage is not that of its recipe, and it goes on with a migration that stopped. It
+whose algorithm, length, usage, *Sensitive* or *Extractable* is not that of its recipe, and it goes on with a migration that stopped. It
 says which first, with the reason, and asks.
 
 | Option | |
 |---|---|
-| `--name NAME`, `--recipe NAME` | Only the key with this name, with this recipe: also one that was made without policies |
+| `--name NAME`, `--recipe NAME` | Only the key with this name, with this recipe: also one that was made without policies. The key is compared by its attributes, and not by the recipe that its mark names: one whose recipe only changed its name is not replaced |
 | `--dry-run` | Only says which, and what it would do with each ([the plan](../agility.md#what-it-would-do)) |
 | `--no-trial` | Does not try a new pair before it gets the name, for who may not sign ([the trial](../agility.md#the-trial-of-a-new-pair)). From 2.0.0 on |
 | `--yes` | Does not ask |
@@ -211,13 +211,13 @@ says which first, with the reason, and asks.
 
 ```text
 $ kmipkit policy migrate payments.yaml --dry-run
-to migrate: payments (3f6c...), recipe payments-dek: its Cryptographic Length is 128, and the recipe says 256
+to migrate: payments (3f6c...), recipe payments-dek: the Cryptographic Length of 3f6c... is 128, and the recipe "payments-dek" says 256
   the key named "payments" would be replaced, by the recipe "payments-dek"
   replaced: 3f6c...: algorithm AES, 128 bits, usage [Encrypt, Decrypt], state Active
   replacement: to be made: algorithm AES, 256 bits, usage [Encrypt, Decrypt]
   the replaced key stays as it is, without the name: what it protected needs it
 $ kmipkit policy migrate payments.yaml --yes
-to migrate: payments (3f6c...), recipe payments-dek: its Cryptographic Length is 128, and the recipe says 256
+to migrate: payments (3f6c...), recipe payments-dek: the Cryptographic Length of 3f6c... is 128, and the recipe "payments-dek" says 256
 migrated payments: 3f6c... -> 8b02...
 ```
 

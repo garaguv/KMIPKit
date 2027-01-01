@@ -196,10 +196,13 @@ in its memory; and the envelope for the rest.
   an invalid response, since the data could never be decrypted; and so is one of another size, which
   `encrypt` and `decrypt` take. The additional data is not kept in
   the result: it is given again to decrypt. Nor is the algorithm: the program knows which of the two
-  calls it was. A nonce or a tag of another size is refused before
-  anything is sent. If the server refuses to decrypt, the hint of the error says that the key, the
-  data, the nonce, the tag and the additional data have to be the same; the server does not say
-  which was not.
+  calls it was. In the languages where more can be said after the call, what is sent is looked at
+  last: other *Cryptographic Parameters*, data in parts, a nonce to encrypt with, and a nonce or a tag
+  of another size are refused before anything is sent. A request taken out of the
+  call with `request()` (Java, C#, C++), to put it in a batch, goes as the program left it: nothing
+  looks at it again, nor at what the server answers. If the server refuses to decrypt, the hint of
+  the error says that the key, the data, the nonce, the tag and the additional data have to be the
+  same; the server does not say which was not.
 - **Find by name.** A *Locate* of every type of object, on-line or archived. A certificate, or a
   key of a pair, may have the name of a key. The answer has *one* only if exactly one was found; if
   it has not, *all* says whether there is none or there are several. A server may have more than it
@@ -284,9 +287,19 @@ It starts from the client, or the asynchronous pool, that sends it.
 | C# | `client.Batch()` | `batch.Add(call.Request)` | `batch.Send()` | `results.Get(receipt)` |
 | C++ | `client.batch()` | `batch.add(request)`, or `batch.add_<operation>(request)` | `batch.send()` | `results.get(receipt)` |
 | Python | `client.batch()` | `batch.create_aes_key(...)`, one method per operation | `batch.send()` | `results.get(receipt)` |
-| Go | `client.NewBatch()` | `batch.Add(kmipkit.New...Request(...), &response)` | `batch.Send(ctx)` | `results.Err(receipt)`, the response already filled |
+| Go | `client.NewBatch()` | `batch.Add(request, &response)`, with the request of a function such as `kmipkit.NewGetRequest(id)` | `batch.Send(ctx)` | `results.Err(receipt)`, the response already filled |
 | Node.js | `client.batch()` | `batch.createAesKey(...)`, one method per operation | `await batch.send()` | `results.get(receipt)` |
 | C | `kmip_batch_new(client)` | `kmip_batch_add_<operation>(batch, &request, &receipt, &error)` | `kmip_batch_send(batch, &results, &error)` | `kmip_batch_get_<operation>(results, receipt, &response, &error)` |
+
+In Go the functions that make a key, or read one, give an error too, and it is looked at before:
+
+```go
+request, err := kmipkit.NewAESKeyRequest(256, kmipkit.KeyPurposeEncrypt)
+if err != nil {
+	return err
+}
+receipt, err := batch.Add(request, &response)
+```
 
 Each guide's batches page has the whole of it:
 [Rust](rust/batches.md), [Java](java/batches.md), [C#](csharp/batches.md), [C++](cpp/batches.md),
@@ -403,7 +416,7 @@ takes the same three forms:
 
 *Destroy* leaves a record of the object: its names, its dates, its links. In KMIP 3.0 *Obliterate* erases it too.
 From 2.0.0 on two calls do both, on purpose: a **plan**, which only reads and says what would be done, for a
-person or a program to look at; and a **purge**, which does what the plan says if everything is still so.
+person or a program to look at; and a **purge**, which does what the plan says if the server and the object are still those of the plan.
 
 > [!WARNING]
 > **A purge destroys the object for ever.** What only that key opens is lost: data, and every key that was
@@ -417,14 +430,14 @@ person or a program to look at; and a **purge**, which does what the plan says i
 > nobody else should change the object; and where keys are imported with their identifiers, stop that first. The
 > library cannot check either.
 >
+> **Not all that the plan shows is compared.** The purge looks at the server and its version of KMIP, and of the object at
+> its type, its *Initial Date*, its state and its names. The algorithm, the length and the **links** of the plan are only for you to
+> read: a link that is new since then, such as that of a key derived from it, stops nothing. Look at the plan just
+> before.
+>
 > **A server restored from a copy passes the check.** It says that it is the same server, and has the same
 > objects with the same dates. So does another server of the same product that has neither a name nor a serial
 > number, if it has the object: the plan says when that is so. Look at which address the program goes to.
->
-> **With a connection for each request the moment is as long as it takes to connect**, by default up to 30 seconds
-> for each address of the server. So it is with `Connection::PerRequest`, with an HTTPS server that closes after each
-> answer, and with any connection that is lost twice during the purge. Use a connection that is kept, or a short
-> `connect_timeout`.
 >
 > **What changes the connection underneath is not seen**: a transport of your own, or a proxy, that goes to another
 > server without closing the connection. The step then goes where nobody looked. A transport of your own has to fail
@@ -452,17 +465,21 @@ time limit and fields of the header.
 the steps. An *Active* object is deactivated first, or revoked if the reason is a compromise; one that is destroyed
 already is only erased. No link is followed: the other key of a pair needs a plan of its own.
 
-**The purge** asks again who the server is and what the object is. If anything is not as in the plan (another
-server or version, another state, a name that it did not have, no such object), the error is of the kind
-`PlanChanged` and nothing was touched. A name less is no change. Then it sends each step once, and if one is
+**The purge** asks again who the server is and what the object is. If one of these is not as in the plan (another
+server or version, another type, *Initial Date* or state, a name that it did not have, no such object), the error is of the kind
+`PlanChanged` and nothing was touched. A name less is no change, and the algorithm, the length and the links are not
+looked at again. Then it sends each step once, and if one is
 refused or has no answer it sends no other: the error says what was done, each with whether it is sure. After
 either, make another plan. **A plan is for now**: purge with it at once, and do not keep it for another day. That a
 key is in use does not show in KMIP, and one that was not when it was planned may be now.
 
 A step goes only on the connection on which the server and the object were looked at. If that one is lost before the
-step leaves, both are looked at again. Where each request has a connection of its own (`Connection::PerRequest`, or an
-HTTPS server that closes after each answer), and once it was lost twice, they are looked at before each step, which
-then opens its own, once.
+step leaves, both are looked at again on another; the third time that it is lost nothing else is sent. So a purge needs
+a connection that is kept: with one for each request (`Connection::PerRequest`) the plan and the purge are refused
+before anything is sent, and a server that closes after each answer is not purged. There a program does it by itself:
+it [retires](#retiring-an-object) the object, looks with *Get Attributes* that its *State* is *Destroyed*, and asks for
+*Obliterate*, whose request every language has. Nothing tells it then that each request went to the same server, so
+it has to know which ones answer at that address.
 
 | What it says | What it means |
 |---|---|
@@ -470,6 +487,8 @@ then opens its own, once.
 | `the server does not list Obliterate...` | The server does not do all the steps, and nothing was touched. |
 | `the server is another: its Server Serial Number...` | Another server answers at that address, or another node of a cluster whose nodes have a number each. Make the plan and purge on one node. |
 | `... is not found, which is not that it is destroyed` | The server says so too of an object that this client may not see. Nothing was touched. |
+| `a purge needs a connection that is kept...` | The client opens one for each request. Nothing was sent. Use the default, `Connection::Persistent`. |
+| `the connection was closed each time...` | The server closes after each answer, or something on the way does. A step goes only where the server was asked who it is. |
 | `Deactivate was refused` | The server takes no reason there (keytend 0.10.0-rc.1): make the plan without one. Nothing was touched. |
 | `the object is destroyed; its record stays` | The server refused *Obliterate* after *Destroy*. Utimaco ESKM 8.54.9 refuses it, and *Deactivate* too, so that there an *Active* object is not touched. |
 

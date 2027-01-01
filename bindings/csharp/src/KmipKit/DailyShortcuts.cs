@@ -161,8 +161,7 @@ public partial class Client
     /// decrypted. Rust: <c>client.encrypt_aes_gcm</c>. From 2.0.0 on.
     /// </summary>
     public EncryptCall<EncryptedData> EncryptAesGcm(Id key, byte[] data) =>
-        new(Daily.Encrypt(Parameters.AesGcm(true), key, data), new(
-            (request, call, _) => Daily.Encrypted(key, data)(Send(request, call)), ValidateRequest, PreviewRequest));
+        Encrypts(CryptographicAlgorithm.Aes, Parameters.AesGcm(true), key, data);
 
     /// <summary>
     /// Decrypts what <see cref="EncryptAesGcm"/> gave. If the key, the data, its nonce, its tag or the additional data
@@ -171,22 +170,31 @@ public partial class Client
     /// is sent. Rust: <c>client.decrypt_aes_gcm</c>. From 2.0.0 on.
     /// </summary>
     public DecryptCall<byte[]> DecryptAesGcm(EncryptedData encrypted) =>
-        new(Daily.Decrypt(Parameters.AesGcm(false), encrypted), new(
-            (request, call, _) => Daily.Decrypted(encrypted)(Send(request, call)), ValidateRequest, PreviewRequest));
+        Decrypts(CryptographicAlgorithm.Aes, Parameters.AesGcm(false), encrypted);
 
     /// <summary>
     /// <see cref="EncryptAesGcm"/> with a ChaCha20-Poly1305 key (RFC 8439), for less than 2^32 messages too. Rust: <c>client.encrypt_chacha20_poly1305</c>. From 2.0.0 on.
     /// </summary>
     public EncryptCall<EncryptedData> EncryptChaCha20Poly1305(Id key, byte[] data) =>
-        new(Daily.Encrypt(Parameters.Chacha20Poly1305(true), key, data), new(
-            (request, call, _) => Daily.Encrypted(key, data)(Send(request, call)), ValidateRequest, PreviewRequest));
+        Encrypts(CryptographicAlgorithm.ChaCha20Poly1305, Parameters.Chacha20Poly1305(true), key, data);
 
     /// <summary>
     /// Decrypts what <see cref="EncryptChaCha20Poly1305"/> gave, as <see cref="DecryptAesGcm"/> does. Rust: <c>client.decrypt_chacha20_poly1305</c>. From 2.0.0 on.
     /// </summary>
     public DecryptCall<byte[]> DecryptChaCha20Poly1305(EncryptedData encrypted) =>
-        new(Daily.Decrypt(Parameters.Chacha20Poly1305(false), encrypted), new(
-            (request, call, _) => Daily.Decrypted(encrypted)(Send(request, call)), ValidateRequest, PreviewRequest));
+        Decrypts(CryptographicAlgorithm.ChaCha20Poly1305, Parameters.Chacha20Poly1305(false), encrypted);
+
+    private EncryptCall<EncryptedData> Encrypts(uint algorithm, CryptographicParameters parameters, Id key, byte[] data) =>
+        new(Daily.Encrypt(parameters, key, data), new(
+            (request, call, _) => Daily.Encrypted(key, data)(Send(Daily.Look(request, algorithm), call)),
+            (request, call) => ValidateRequest(Daily.Look(request, algorithm), call),
+            (request, call) => PreviewRequest(Daily.Look(request, algorithm), call)));
+
+    private DecryptCall<byte[]> Decrypts(uint algorithm, CryptographicParameters parameters, EncryptedData encrypted) =>
+        new(Daily.Decrypt(parameters, encrypted), new(
+            (request, call, _) => Daily.Decrypted(encrypted)(Send(Daily.Look(request, algorithm), call)),
+            (request, call) => ValidateRequest(Daily.Look(request, algorithm), call),
+            (request, call) => PreviewRequest(Daily.Look(request, algorithm), call)));
 
     /// <summary>
     /// Finds the object with a name: none, one or several, told apart. It looks at every type of object, on-line and
@@ -326,9 +334,7 @@ public partial class AsyncPool
     /// decrypted. Rust: <c>client.encrypt_aes_gcm</c>. From 2.0.0 on.
     /// </summary>
     public EncryptCall<Task<EncryptedData>> EncryptAesGcm(Id key, byte[] data) =>
-        new(Daily.Encrypt(Parameters.AesGcm(true), key, data), new(
-            async (request, call, token) => Daily.Encrypted(key, data)(await SendAsync(request, call, token).ConfigureAwait(false)),
-            ValidateRequest, PreviewRequest));
+        Encrypts(CryptographicAlgorithm.Aes, Parameters.AesGcm(true), key, data);
 
     /// <summary>
     /// Decrypts what <see cref="EncryptAesGcm"/> gave. If the key, the data, its nonce, its tag or the additional data
@@ -337,25 +343,33 @@ public partial class AsyncPool
     /// is sent. Rust: <c>client.decrypt_aes_gcm</c>. From 2.0.0 on.
     /// </summary>
     public DecryptCall<Task<byte[]>> DecryptAesGcm(EncryptedData encrypted) =>
-        new(Daily.Decrypt(Parameters.AesGcm(false), encrypted), new(
-            async (request, call, token) => Daily.Decrypted(encrypted)(await SendAsync(request, call, token).ConfigureAwait(false)),
-            ValidateRequest, PreviewRequest));
+        Decrypts(CryptographicAlgorithm.Aes, Parameters.AesGcm(false), encrypted);
 
     /// <summary>
     /// <see cref="EncryptAesGcm"/> with a ChaCha20-Poly1305 key (RFC 8439), for less than 2^32 messages too. Rust: <c>client.encrypt_chacha20_poly1305</c>. From 2.0.0 on.
     /// </summary>
     public EncryptCall<Task<EncryptedData>> EncryptChaCha20Poly1305(Id key, byte[] data) =>
-        new(Daily.Encrypt(Parameters.Chacha20Poly1305(true), key, data), new(
-            async (request, call, token) => Daily.Encrypted(key, data)(await SendAsync(request, call, token).ConfigureAwait(false)),
-            ValidateRequest, PreviewRequest));
+        Encrypts(CryptographicAlgorithm.ChaCha20Poly1305, Parameters.Chacha20Poly1305(true), key, data);
 
     /// <summary>
     /// Decrypts what <see cref="EncryptChaCha20Poly1305"/> gave, as <see cref="DecryptAesGcm"/> does. Rust: <c>client.decrypt_chacha20_poly1305</c>. From 2.0.0 on.
     /// </summary>
     public DecryptCall<Task<byte[]>> DecryptChaCha20Poly1305(EncryptedData encrypted) =>
-        new(Daily.Decrypt(Parameters.Chacha20Poly1305(false), encrypted), new(
-            async (request, call, token) => Daily.Decrypted(encrypted)(await SendAsync(request, call, token).ConfigureAwait(false)),
-            ValidateRequest, PreviewRequest));
+        Decrypts(CryptographicAlgorithm.ChaCha20Poly1305, Parameters.Chacha20Poly1305(false), encrypted);
+
+    private EncryptCall<Task<EncryptedData>> Encrypts(uint algorithm, CryptographicParameters parameters, Id key, byte[] data) =>
+        new(Daily.Encrypt(parameters, key, data), new(
+            async (request, call, token) => Daily.Encrypted(key, data)(
+                await SendAsync(Daily.Look(request, algorithm), call, token).ConfigureAwait(false)),
+            (request, call) => ValidateRequest(Daily.Look(request, algorithm), call),
+            (request, call) => PreviewRequest(Daily.Look(request, algorithm), call)));
+
+    private DecryptCall<Task<byte[]>> Decrypts(uint algorithm, CryptographicParameters parameters, EncryptedData encrypted) =>
+        new(Daily.Decrypt(parameters, encrypted), new(
+            async (request, call, token) => Daily.Decrypted(encrypted)(
+                await SendAsync(Daily.Look(request, algorithm), call, token).ConfigureAwait(false)),
+            (request, call) => ValidateRequest(Daily.Look(request, algorithm), call),
+            (request, call) => PreviewRequest(Daily.Look(request, algorithm), call)));
 
     /// <summary>
     /// Finds the object with a name: none, one or several, told apart. It looks at every type of object, on-line and
@@ -502,6 +516,31 @@ internal static unsafe class Daily
         request.IvCounterNonce = encrypted.Iv;
         request.AuthenticatedEncryptionTag = encrypted.Tag;
         return request;
+    }
+
+    // What is sent is looked at last: what was said after the call too.
+    internal static EncryptRequest Look(EncryptRequest sent, uint algorithm)
+    {
+        Look(algorithm, true, sent.CryptographicParameters,
+            (sent.InitIndicator ?? sent.FinalIndicator) is not null || sent.CorrelationValue is not null,
+            sent.IvCounterNonce, null);
+        return sent;
+    }
+
+    internal static DecryptRequest Look(DecryptRequest sent, uint algorithm)
+    {
+        Look(algorithm, false, sent.CryptographicParameters,
+            (sent.InitIndicator ?? sent.FinalIndicator) is not null || sent.CorrelationValue is not null,
+            sent.IvCounterNonce, sent.AuthenticatedEncryptionTag);
+        return sent;
+    }
+
+    private static void Look(uint algorithm, bool encrypts, Item? parameters, bool inParts, byte[]? iv, byte[]? tag)
+    {
+        using var arena = new MarshalArena();
+        nint given = arena.WriteItem(parameters);
+        Check(error => Native.kmip_aead_check(
+            algorithm, encrypts, given, inParts, (nuint)(iv?.Length ?? 0), (nuint)(tag?.Length ?? 0), error));
     }
 
     internal static Func<DecryptResponse, byte[]> Decrypted(EncryptedData encrypted)

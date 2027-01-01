@@ -129,9 +129,9 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A post-quantum private key by its seed: a pair made from it, registered, imported, and taken out (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A post-quantum key, registered from a file and written to one (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A key that says for how many years it has to protect, and what the server keeps of it (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) [(35)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Data in several requests, one part after another, with a client and without blocking: checked, and never sent twice (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if nothing changed (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if the server and the object are still those of the plan (from 2.0.0 on) [(34)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An AES key that two sides have from a KEM (*Encapsulate*, *Decapsulate* and *Derive Key* in one call), with a client and without blocking; only tried on test servers (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The answer of *Poll* as the response of the operation polled | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, read in the version of the connection, which the program gives | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -331,7 +331,7 @@ language have a type as objects.
 | Encrypting again only what the program, or the links of the server, say: the old keys, and the parameters of their data | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A new key is asked for once, whatever is said of what is sent again: the mark of a request, and of a batch | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The key in use, or a new one if there is none: also when two programs, a migration or a lost answer are in the way | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| What a migration would do, and the trial of the new pair before it gets the name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| What a migration would do, and the trial of the new pair before it gets the name, for [those that are tried](agility.md#the-trial-of-a-new-pair) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The CSV and the CBOM of an inventory that the program filtered or changed [(20)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The certificates that end soon, and renewing them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -406,7 +406,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A request sent by the blocking pool itself: `pool_sends_by_itself`.
 - Each common request from the few values it needs: `shortcut_of_each_operation`.
 - *Cryptographic Parameters* ready to use: `parameters_ready_to_use`, `parameters_in_a_request`.
-- A key, or a pair, of one kind made in one call: `keys_made_for_one_thing`, `usage_and_date_said_again`.
+- A key, or a pair, of one kind made in one call: `keys_made_for_one_thing`, `usage_and_date_said_again`, `shortcut_attributes_said_twice`.
 - A structure by its fields where an item is asked for: `structure_where_an_item_is_asked`, `structure_that_is_registered`.
 - A key or a certificate that a file has in PEM or DER: `keys_and_certificates_registered`, `objects_as_files`.
 - Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_names_by_index`, `batch_that_is_empty`.
@@ -420,7 +420,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`.
 - A time limit of zero for one call never sends a request that has no time for its answer: `request_with_limits_of_zero`.
 - Waiting for the answer of a request that the server performs asynchronously: `wait_gives_the_answer`, `wait_ends_with_the_value`, `wait_says_a_lost_answer`, `wait_of_zero`, `wait_stopped_keeps_the_value`.
-- Data encrypted and decrypted in one call: `shortcut_data_in_one_call`, `shortcut_data_of_a_vector`, `shortcut_data_that_is_not_whole`.
+- Data encrypted and decrypted in one call: `shortcut_data_in_one_call`, `shortcut_data_of_a_vector`, `shortcut_data_that_is_not_whole`, `shortcut_data_with_something_else_said`.
 - An object by its name: `shortcut_object_by_its_name`.
 - An AES key derived from another or from a password: `shortcut_key_derived`, `shortcut_key_derived_refused`.
 - A key wrapped with another, read, registered and imported: `shortcut_key_wrapped_with_another`, `shortcut_key_that_is_not_wrapped`.
@@ -579,6 +579,8 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(31)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is a client like any other, since there is only one library.
 - **(32)** In C and Node.js the fields of a header are a structure and a plain object, and the program joins two of them by itself: field by field in C, and `{ ...others, ...fields }` in Node.js.
 - **(33)** In C a structure is made an item by `kmip_<structure>_to_item`, or by the functions of the common ones (`kmip_item_revocation_reason`).
+- **(34)** Only over a connection that is kept: a client with one for each request is refused before anything is sent, and a server that closes after each answer is not purged. There a program destroys the object, looks at its *State* and asks for *Obliterate* by itself ([destroying an object](shortcuts.md#destroying-an-object-and-all-trace-of-it)).
+- **(35)** One that is cancelled as its good answer comes: in C, C++, C#, Go and Node.js it gives the answer. In Java `cancel` gives `false`, and the future has it. In Python the cancellation always goes up, and for a wait and a purge its `__cause__` has the answer (`AnswerKept`); a part of data in parts that had ended well is cancelled, and its parts are closed. In Rust a future that is dropped gives nothing.
 
 ## How it is known
 

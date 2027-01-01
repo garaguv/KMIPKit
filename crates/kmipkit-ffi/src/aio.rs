@@ -1131,6 +1131,10 @@ pub unsafe extern "C" fn kmip_async_client_pool(
 /// flight end as they would, and the connection is the pool's again when the last
 /// one has. If the pool was freed, the connection was closed with it. Null is
 /// accepted. From 1.5.0 on.
+///
+/// Not to be called from the `tls_details` of a `kmip_async_transport` for the client
+/// whose pool is being asked, nor from its `close` for the client being freed: what called
+/// that function still uses the client.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_client_free(client: *mut kmip_async_client) {
     guard_void(|| {
@@ -1284,8 +1288,7 @@ pub struct kmip_async_transport {
     pub close: Option<unsafe extern "C" fn(*mut c_void)>,
     /// As the `encoding` of `kmip_transport`: 0 is TTLV; with JSON or XML
     /// the library translates each message. From 1.4.0 on, as every field
-    /// that follows: an earlier library does not look at them, and gives
-    /// TTLV.
+    /// that follows.
     pub encoding: u32,
     /// As the `tls_version` of `kmip_transport`, for
     /// `kmip_async_pool_copy_tls_details`. Null: not TLS, or not said.
@@ -1298,7 +1301,7 @@ pub struct kmip_async_transport {
     /// `kmip_async_pool_copy_tls_details` asks while no request is under way, on
     /// its thread, and once when the pool is made. As `close`, it must not wait for a
     /// lock that the thread in `kmip_async_pool_free` holds. From 1.5.0 on, as the field
-    /// that follows: an earlier library does not look at them.
+    /// that follows.
     pub tls_details: Option<unsafe extern "C" fn(*mut c_void, *mut kmip_tls_details)>,
     /// Told, before the `exchange` of a call that has a time limit of its own
     /// (`kmip_call.exchange_timeout_ms`), the milliseconds that exchange may
@@ -1308,8 +1311,7 @@ pub struct kmip_async_transport {
     pub limit_next_exchange: Option<unsafe extern "C" fn(*mut c_void, i64)>,
     /// How long an exchange may take if its call does not say
     /// (`kmip_call.exchange_timeout_ms`), in milliseconds. 0: the default, 120
-    /// seconds. Negative: no limit. From 1.6.0 on: an earlier library does not
-    /// look at it, and gives the default.
+    /// seconds. Negative: no limit. From 1.6.0 on.
     pub exchange_timeout_ms: i64,
     /// How long a request waits for the transport while another has it, as
     /// `kmip_options.pool_wait_ms`: 0, until 30 seconds pass without the end of

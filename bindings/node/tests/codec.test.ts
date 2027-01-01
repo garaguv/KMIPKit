@@ -10,6 +10,7 @@ import * as k from '../src/index.ts';
 import { inBraces } from '../src/item.ts';
 import { objectTypeOf } from '../src/named.ts';
 import { addon } from '../src/native.ts';
+import { Keep, waitToC } from '../src/convert.ts';
 import { milliseconds } from '../src/values.ts';
 
 const { Attributes, Encoding, Item, ItemType, Tag, Version } = k;
@@ -470,6 +471,12 @@ test('a time of less than a millisecond is not none', () => {
     assert.throws(() => milliseconds(wrong, 'int64_t', 'ms'), RangeError);
   }
   assert.throws(() => milliseconds('1', 'int64_t', 'ms'), TypeError);
+  const keep = new Keep();
+  const given = { upToMs: 1.9, everyMs: 0.1, silenceMs: Infinity };
+  const { wait } = waitToC(Buffer.from('v'), given, keep);
+  const waits = [wait.get('up_to_ms'), wait.get('every_ms'), wait.get('silence_ms')];
+  assert.deepEqual(waits, [2n, 1n, 2n ** 62n]);
+  keep.wipe();
 });
 
 test('every managed object by its name has its type', () => {

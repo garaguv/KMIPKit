@@ -114,6 +114,27 @@ test('common_shortcut_data_that_is_not_whole', async () => {
   }
 });
 
+test('common_shortcut_data_with_something_else_said', async () => {
+  const { client } = await on('plain');
+  const of = { usage: USES, active: true };
+  const key = (await client.createAesKey(256, KeyPurpose.ENCRYPT, of)).uniqueIdentifier;
+  const text = Buffer.from('a text');
+  // Only the additional data is taken besides: for who writes no types, the rest changes nothing.
+  const ways: Record<string, object> = {
+    tag: { authenticatedEncryptionTag: Buffer.alloc(1) },
+    nonce: { ivCounterNonce: Buffer.alloc(11) },
+    parameters: { cryptographicParameters: k.parameters.aesCbcPkcs5(false) },
+    parts: { initIndicator: true },
+  };
+  for (const [what, named] of rows('shortcut_data_with_something_else_said')) {
+    const said = ways[named!]!;
+    const made = await client.encryptAesGcm(key, text, what === 'encrypt' ? said : {});
+    assert.deepEqual([made.iv.length, made.tag.length], [12, 16]);
+    const opened = await client.decryptAesGcm(made, what === 'decrypt' ? said : {});
+    assert.deepEqual(opened, text);
+  }
+});
+
 test('common_shortcut_object_by_its_name', async () => {
   for (const [words, count, one, all] of rows('shortcut_object_by_its_name')) {
     const { client, both } = await on(words!);
@@ -170,6 +191,40 @@ test('common_shortcut_key_derived', async () => {
     assert.deepEqual(object.keyBytes(client.version), unhex(wanted!));
     const encrypted = await client.encryptAesGcm(made.uniqueIdentifier, Buffer.from('a text'));
     assert.equal(String(await client.decryptAesGcm(encrypted)), 'a text');
+  }
+});
+
+test('common_shortcut_attributes_said_twice', async () => {
+  const { client } = await on('plain');
+  const [wrapping, key] = await twoKeys(client);
+  const wrapped = await client.getWrappedKey(key, wrapping);
+  const usage = CryptographicUsageMask.DERIVE_KEY;
+  const made = await client.createAesKey(256, KeyPurpose.ENCRYPT, { usage, active: true });
+  const mask = () => ({
+    attributes: new k.Attributes().addUsage(CryptographicUsageMask.DECRYPT),
+    active: true,
+  });
+  const from = [made.uniqueIdentifier, 256, KeyPurpose.ENCRYPT] as const;
+  const derived = await client.deriveAesKeyHkdf(...from, { info: Buffer.from('a'), ...mask() });
+  const what = [CryptographicAlgorithm.AES, 128, wrapped, wrapping, USES] as const;
+  const imported = await client.importWrappedKey('an', ...what, mask());
+  const commonAttributes = new k.Attributes().addDateTime(Tag.ACTIVATION_DATE, 1);
+  const pair = await client.createEcKeyPair(k.RecommendedCurve.P_256, KeyPurpose.SIGN, {
+    commonAttributes,
+    active: true,
+  });
+  for (const [id, wanted] of [
+    [derived.uniqueIdentifier, 8],
+    [imported.uniqueIdentifier, 8],
+    [pair.privateKeyUniqueIdentifier, null],
+    [pair.publicKeyUniqueIdentifier, null],
+  ] as const) {
+    const attributeReferences = [Tag.CRYPTOGRAPHIC_USAGE_MASK, Tag.ACTIVATION_DATE];
+    const says = [...(await client.getAttributes(id, { attributeReferences })).attributes];
+    const masks = says.filter((item) => item.tag === Tag.CRYPTOGRAPHIC_USAGE_MASK);
+    assert.equal(masks.length, 1);
+    if (wanted !== null) assert.equal(masks[0]!.value, wanted);
+    assert.equal(says.filter((item) => item.tag === Tag.ACTIVATION_DATE).length, 1);
   }
 });
 
@@ -240,6 +295,7 @@ test('common_shortcut_key_that_is_not_wrapped', async () => {
     ['in-clear', 'without wrapping it'],
     ['another-key', 'and not with'],
     ['another-way', 'and not with AESKeyWrapPadding'],
+    ['another-algorithm', 'and not with AES'],
   ] as const) {
     const { client, both } = await on(words);
     const [wrapping, key] = await twoKeys(client);

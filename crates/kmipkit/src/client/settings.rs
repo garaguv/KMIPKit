@@ -151,8 +151,7 @@ pub enum TextReading {
     /// `CertificateSubjectCn` for `CertificateSubjectCN`), and a hexadecimal
     /// number with fewer digits than its width (`0x0000008`, as in the
     /// Profiles' own example of a mask). Neither can be read as something
-    /// else, so no server is harmed by it. Until 1.4.0, only the names of
-    /// values, and only in underscores.
+    /// else, so no server is harmed by it.
     #[default]
     Lenient,
     /// Only what the Profiles define: a response with those forms is an

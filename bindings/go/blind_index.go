@@ -45,9 +45,8 @@ func NewBlindIndexKey(envelope *Envelope, client *Client, context []byte) ([]byt
 	})
 }
 
-// NewBlindIndexKeyForAnyColumn is a new random key that opens for any column,
-// as those of 1.5: for one that several columns share, or that a program older
-// than 1.6.0 reads. For any other, NewBlindIndexKey. From 2.0.0 on.
+// NewBlindIndexKeyForAnyColumn is a new random key that opens for any column:
+// for one that several columns share, or that a program older than 1.6.0 reads. For any other, NewBlindIndexKey. From 2.0.0 on.
 func NewBlindIndexKeyForAnyColumn(envelope *Envelope, client *Client) ([]byte, error) {
 	return sealedIndexKey(envelope, client, func(handle *C.kmip_envelope, c *C.kmip_client, _ *arena, out *C.kmip_buffer, failure **C.kmip_error) C.kmip_status {
 		return C.kmip_blind_index_new_key_for_any_column(handle, c, out, failure)

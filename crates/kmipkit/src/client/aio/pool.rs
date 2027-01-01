@@ -448,7 +448,7 @@ impl Pool {
     /// twice does nothing.
     ///
     /// Dropping every clone of a pool closes it too, but a client it lent
-    /// goes on working until it is dropped. It was `close` before 2.0.0.
+    /// goes on working until it is dropped.
     pub fn close_now(&self) {
         if let Some(idle) = self.end() {
             self.shared.log_closed(idle);

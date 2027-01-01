@@ -76,6 +76,7 @@ NOT_WRAPPED = {
     "kmip_register_request_set_object": "Client.register",
     "kmip_encrypt_request_set_aead": "Client.encrypt_aes_gcm",
     "kmip_decrypt_request_set_aead": "Client.decrypt_aes_gcm",
+    "kmip_aead_check": "Client.encrypt_aes_gcm and its kind take nothing that changes the request",
     "kmip_locate_request_set_name": "Client.find_by_name",
     "kmip_import_request_set_wrapped_key": "Client.import_wrapped_key",
     "kmip_import_request_set_private_key_seed": "Client.import_private_key_seed",
@@ -206,8 +207,6 @@ def test_a_library_of_another_abi_is_refused() -> None:
         "use a release of kmipkit_c with ABI 99 (docs/releases.md)"
     )
     assert _library.abi_problem(abi, abi) is None
-    with pytest.raises(TypeError, match="check_abi"):
-        kmipkit.load_library(check_abi=False)  # type: ignore[call-arg]
 
 
 def test_a_library_in_the_working_directory_is_not_loaded() -> None:

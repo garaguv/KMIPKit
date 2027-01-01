@@ -27,7 +27,8 @@ import (
 // first, such as a session, is gone. InFlight counts the requests of the whole
 // pool. Close does not wait, for the requests in flight end first, and may be
 // called by any function the library calls, but for the request hook that its own
-// ValidateRequest or PreviewRequest asks. Closing the pool closes it.
+// ValidateRequest or PreviewRequest asks and the transport that its TLSDetails asks.
+// Closing the pool closes it.
 type AsyncClient struct {
 	_ struct{}
 

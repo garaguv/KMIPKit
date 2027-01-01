@@ -6,6 +6,9 @@
 #include "kmipkit/parameters.hpp"
 #include "kmipkit/structures.hpp"
 
+#include <functional>
+#include <type_traits>
+
 namespace kmipkit {
 
 namespace {
@@ -220,6 +223,29 @@ auto decrypted_reader(std::size_t encrypted) {
             return kmip_decrypted_check(data.size(), encrypted, error);
         });
         return data;
+    };
+}
+
+/// Whether what is sent is still what the call says: what was said after it is in the request too.
+template <typename Req>
+std::function<void(const Req&)> looks_at(spec::CryptographicAlgorithm algorithm) {
+    return [algorithm](const Req& sent) {
+        constexpr bool encrypts = std::is_same_v<Req, EncryptRequest>;
+        detail::ItemPtr parameters;
+        if (sent.cryptographic_parameters) {
+            parameters = detail::to_c_item(*sent.cryptographic_parameters);
+        }
+        std::size_t tag = 0;
+        if constexpr (!encrypts) {
+            tag = or_none(sent.authenticated_encryption_tag).size();
+        }
+        const bool in_parts =
+            sent.init_indicator || sent.final_indicator || sent.correlation_value;
+        library_check([&](kmip_error** error) {
+            return kmip_aead_check(
+                spec::to_raw(algorithm), encrypts, parameters.get(), in_parts,
+                or_none(sent.iv_counter_nonce).size(), tag, error);
+        });
     };
 }
 
@@ -462,31 +488,46 @@ CallType make_async_call(AsyncPool& owner, Req req) {
 
 /// `make_sync_call` whose answer is read with `read`.
 template <typename CallType, typename T, typename Req, typename Read>
-CallType read_sync(Client& owner, Req req, Read read, CallOptions (*with)(CallOptions) = nullptr) {
+CallType read_sync(
+    Client& owner, Req req, Read read, CallOptions (*with)(CallOptions) = nullptr,
+    std::function<void(const Req&)> look = [](const Req&) {}) {
     const detail::Bound<Client> client(owner);
     return CallType(
         std::move(req),
-        [client, read, with](const Req& r, const CallOptions& c, const std::stop_token& stop) -> T {
+        [client, read, with, look](const Req& r, const CallOptions& c, const std::stop_token& stop) -> T {
+            look(r);
             if (stop.stop_requested()) {
                 std::rethrow_exception(detail::cancelled_error());
             }
             return read(client.lock()->send(r, with ? with(c) : c));
         },
-        [client](const Req& r, const CallOptions& c) { client.lock()->validate_request(r, c); },
-        [client](const Req& r, const CallOptions& c) {
+        [client, look](const Req& r, const CallOptions& c) {
+            look(r);
+            client.lock()->validate_request(r, c);
+        },
+        [client, look](const Req& r, const CallOptions& c) {
+            look(r);
             return client.lock()->preview_request(r, c);
         });
 }
 
 /// `make_async_call` whose answer is read with `read`, on the thread of the pool.
 template <typename CallType, typename T, typename Req, typename Read>
-CallType read_async(AsyncPool& owner, Req req, Read read, CallOptions (*with)(CallOptions) = nullptr) {
+CallType read_async(
+    AsyncPool& owner, Req req, Read read, CallOptions (*with)(CallOptions) = nullptr,
+    std::function<void(const Req&)> look = [](const Req&) {}) {
     const detail::Bound<AsyncPool> pool(owner);
     return CallType(
         std::move(req),
-        [pool, read, with](const Req& r, const CallOptions& c, std::stop_token stop) {
+        [pool, read, with, look](const Req& r, const CallOptions& c, std::stop_token stop) {
             auto promise = std::make_shared<std::promise<T>>();
             auto future = promise->get_future();
+            try {
+                look(r);
+            } catch (...) {
+                promise->set_exception(std::current_exception());
+                return future;
+            }
             pool.lock()->send_then(
                 r, with ? with(c) : c, std::move(stop),
                 [promise, read](typename OperationTraits<Req>::response_type answer) {
@@ -499,8 +540,12 @@ CallType read_async(AsyncPool& owner, Req req, Read read, CallOptions (*with)(Ca
                 [promise](std::exception_ptr why) { promise->set_exception(std::move(why)); });
             return future;
         },
-        [pool](const Req& r, const CallOptions& c) { pool.lock()->validate_request(r, c); },
-        [pool](const Req& r, const CallOptions& c) {
+        [pool, look](const Req& r, const CallOptions& c) {
+            look(r);
+            pool.lock()->validate_request(r, c);
+        },
+        [pool, look](const Req& r, const CallOptions& c) {
+            look(r);
             return pool.lock()->preview_request(r, c);
         });
 }
@@ -576,22 +621,26 @@ RegisterCall<RegisterResponse> Client::register_certificate(
 
 EncryptCall<EncryptedData> Client::encrypt_aes_gcm(Id key, std::span<const std::uint8_t> data) {
     return read_sync<EncryptCall<EncryptedData>, EncryptedData>(
-        *this, start_encrypt(parameters::aes_gcm(true), key, data), encrypted_reader(key, data.size()));
+        *this, start_encrypt(parameters::aes_gcm(true), key, data), encrypted_reader(key, data.size()), nullptr,
+        looks_at<EncryptRequest>(spec::CryptographicAlgorithm::AES));
 }
 
 DecryptCall<Secret> Client::decrypt_aes_gcm(const EncryptedData& encrypted) {
     return read_sync<DecryptCall<Secret>, Secret>(
-        *this, start_decrypt(parameters::aes_gcm(false), encrypted), decrypted_reader(encrypted.data.size()));
+        *this, start_decrypt(parameters::aes_gcm(false), encrypted), decrypted_reader(encrypted.data.size()), nullptr,
+        looks_at<DecryptRequest>(spec::CryptographicAlgorithm::AES));
 }
 
 EncryptCall<EncryptedData> Client::encrypt_chacha20_poly1305(Id key, std::span<const std::uint8_t> data) {
     return read_sync<EncryptCall<EncryptedData>, EncryptedData>(
-        *this, start_encrypt(parameters::chacha20_poly1305(true), key, data), encrypted_reader(key, data.size()));
+        *this, start_encrypt(parameters::chacha20_poly1305(true), key, data), encrypted_reader(key, data.size()), nullptr,
+        looks_at<EncryptRequest>(spec::CryptographicAlgorithm::ChaCha20Poly1305));
 }
 
 DecryptCall<Secret> Client::decrypt_chacha20_poly1305(const EncryptedData& encrypted) {
     return read_sync<DecryptCall<Secret>, Secret>(
-        *this, start_decrypt(parameters::chacha20_poly1305(false), encrypted), decrypted_reader(encrypted.data.size()));
+        *this, start_decrypt(parameters::chacha20_poly1305(false), encrypted), decrypted_reader(encrypted.data.size()), nullptr,
+        looks_at<DecryptRequest>(spec::CryptographicAlgorithm::ChaCha20Poly1305));
 }
 
 LocateCall<Found> Client::find_by_name(std::string_view name) {
@@ -1018,22 +1067,26 @@ RegisterCall<std::future<RegisterResponse>> AsyncPool::register_certificate(
 
 EncryptCall<std::future<EncryptedData>> AsyncPool::encrypt_aes_gcm(Id key, std::span<const std::uint8_t> data) {
     return read_async<EncryptCall<std::future<EncryptedData>>, EncryptedData>(
-        *this, start_encrypt(parameters::aes_gcm(true), key, data), encrypted_reader(key, data.size()));
+        *this, start_encrypt(parameters::aes_gcm(true), key, data), encrypted_reader(key, data.size()), nullptr,
+        looks_at<EncryptRequest>(spec::CryptographicAlgorithm::AES));
 }
 
 DecryptCall<std::future<Secret>> AsyncPool::decrypt_aes_gcm(const EncryptedData& encrypted) {
     return read_async<DecryptCall<std::future<Secret>>, Secret>(
-        *this, start_decrypt(parameters::aes_gcm(false), encrypted), decrypted_reader(encrypted.data.size()));
+        *this, start_decrypt(parameters::aes_gcm(false), encrypted), decrypted_reader(encrypted.data.size()), nullptr,
+        looks_at<DecryptRequest>(spec::CryptographicAlgorithm::AES));
 }
 
 EncryptCall<std::future<EncryptedData>> AsyncPool::encrypt_chacha20_poly1305(Id key, std::span<const std::uint8_t> data) {
     return read_async<EncryptCall<std::future<EncryptedData>>, EncryptedData>(
-        *this, start_encrypt(parameters::chacha20_poly1305(true), key, data), encrypted_reader(key, data.size()));
+        *this, start_encrypt(parameters::chacha20_poly1305(true), key, data), encrypted_reader(key, data.size()), nullptr,
+        looks_at<EncryptRequest>(spec::CryptographicAlgorithm::ChaCha20Poly1305));
 }
 
 DecryptCall<std::future<Secret>> AsyncPool::decrypt_chacha20_poly1305(const EncryptedData& encrypted) {
     return read_async<DecryptCall<std::future<Secret>>, Secret>(
-        *this, start_decrypt(parameters::chacha20_poly1305(false), encrypted), decrypted_reader(encrypted.data.size()));
+        *this, start_decrypt(parameters::chacha20_poly1305(false), encrypted), decrypted_reader(encrypted.data.size()), nullptr,
+        looks_at<DecryptRequest>(spec::CryptographicAlgorithm::ChaCha20Poly1305));
 }
 
 LocateCall<std::future<Found>> AsyncPool::find_by_name(std::string_view name) {

@@ -733,6 +733,45 @@ recipes:
     assert_eq!(guard.migrate(&mut client, "signing", "k").unwrap(), None);
 }
 
+/// What a recipe says of one key of a pair takes the place of what it says of both.
+#[test]
+fn what_is_of_one_key_of_a_pair_takes_the_place_of_what_is_of_both() {
+    let of_private = "private_key_attributes: {Cryptographic Usage Mask: [Sign], Sensitive: true}";
+    let of_public = "public_key_attributes: {Cryptographic Usage Mask: [Verify], Sensitive: false}";
+    for (both, own) in [
+        ("Cryptographic Usage Mask: [Verify]", of_private),
+        (
+            "Cryptographic Usage Mask: [Sign], Sensitive: true",
+            of_public,
+        ),
+    ] {
+        let (mut client, _, guard) = connected(Version::V2_1);
+        let recipe = |both: &str| {
+            let text = format!(
+                "format: 1
+name: payments
+recipes:
+  signing:
+    object_type: Key Pair
+    attributes: {{Cryptographic Algorithm: ECDSA, Cryptographic Length: 256, {both}}}
+    {own}
+"
+            );
+            Policy::from_yaml(&text).unwrap()
+        };
+        guard.set_policy(recipe(both));
+        active(&mut client, &guard, "signing", "k");
+        assert_eq!(guard.migrate(&mut client, "signing", "k").unwrap(), None);
+        let options = kmipkit_agility::RotateOptions::default();
+        let rotated = guard.rotate(&mut client, "signing", "k", options).unwrap();
+        assert_eq!(rotated.problems, []);
+        // That of both is still what the other key has to be.
+        guard.set_policy(recipe("Cryptographic Usage Mask: [Encrypt]"));
+        let migrated = guard.migrate(&mut client, "signing", "k").unwrap();
+        assert!(migrated.is_some());
+    }
+}
+
 #[test]
 fn a_name_with_nothing_in_it_is_no_name() {
     let (mut client, shared, guard) = connected(Version::V2_1);

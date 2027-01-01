@@ -297,12 +297,6 @@ fn connect(
     bounds: &Bounds,
     waits: Weak<()>,
 ) -> Result<Client, Failure> {
-    if spec.require_subject_alt_name.is_some() {
-        return Err(invalid(
-            "requireSubjectAltName is what is always done from 2.0.0 on: take it out; for a \
-             certificate with only a Common Name, allowCommonName: true",
-        ));
-    }
     let ca = spec
         .ca
         .as_ref()

@@ -154,6 +154,8 @@ public sealed class CommonKemTest
                 Assert.True(Assert.ThrowsAny<KmipException>(
                     () => client.EncapsulateAesKey("key", bits, information)).NothingWasSent);
             }
+            Assert.Throws<System.ArgumentOutOfRangeException>(
+                () => client.EncapsulateAesKey("key", 256, "orders"u8.ToArray(), usage: 0));
             Assert.Equal(0, Sent(port, "Encapsulate") + Sent(port, "Decapsulate"));
         }
     }

@@ -49,7 +49,6 @@ import type { Purged } from './purge.ts';
 import { askedToC, planOf, purgedFromC, PurgePlan } from './purge.ts';
 import type { Handler } from './serve.ts';
 import { serveWith } from './serve.ts';
-import { removed } from './removed.ts';
 import type { Given } from './structure.ts';
 import { structured } from './structure.ts';
 import type { RevocationReason } from './types.ts';
@@ -1094,10 +1093,6 @@ export class Client extends inParts(Daily) {
     );
   }
 }
-removed(Client.prototype, {
-  sendBatch: 'batch.send()',
-  setUnreadableAttributes: 'setSettings({ unreadableAttributes: ... })',
-});
 
 /** The parts of a client, one call at a time with the rest of what it does. */
 class ClientLine implements Line {

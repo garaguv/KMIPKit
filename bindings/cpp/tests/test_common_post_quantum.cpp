@@ -188,6 +188,11 @@ void seed_refused() {
         (void)before.client.import_private_key_seed(Id("a"), algorithm("61"), right, sign).send();
     });
     said("KMIP 2.1", [&] { (void)before.client.get_private_key_seed(Id("a")).send(); });
+    On brief("3.0,short-seed");
+    const Id key = brief.client.register_private_key_seed(algorithm("61"), right, sign).send().unique_identifier;
+    refused(ErrorKind::InvalidResponse, "has 32 bytes", [&] {
+        (void)brief.client.get_private_key_seed(key).send();
+    });
 }
 
 void key_in_a_file() {

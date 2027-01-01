@@ -31,12 +31,13 @@ public final class AsyncClient extends AsyncPool {
      * {@link IllegalStateException}. Closing twice does nothing.
      *
      * @throws IllegalStateException if called from the request hook that
-     *     {@link #validateRequest} or {@link #previewRequest} of this client asks
+     *     {@link #validateRequest} or {@link #previewRequest} of this client asks,
+     *     or from the transport that its {@link #tlsDetails} asks
      */
     @Override
     public void close() {
         if (inCall()) {
-            throw new IllegalStateException("a client cannot be closed by its own request hook");
+            throw new IllegalStateException("a client cannot be closed by its own request hook or transport");
         }
         shut();
         free();

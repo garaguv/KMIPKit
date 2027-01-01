@@ -100,7 +100,7 @@ public sealed unsafe class BlindIndex : IDisposable
     }
 
     /// <summary>
-    /// A new random key that opens for any column, as those of 1.5: for one that several columns share, or that a
+    /// A new random key that opens for any column: for one that several columns share, or that a
     /// program older than 1.6.0 reads. For any other, <see cref="NewKey"/>. From 2.0.0 on.
     /// </summary>
     public static byte[] NewKeyForAnyColumn(Envelope envelope, Client client) =>

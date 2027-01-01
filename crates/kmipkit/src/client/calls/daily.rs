@@ -36,6 +36,8 @@ pub struct CallFor<'c, O: Operation, T, C = Client> {
     call: Call<'c, O, C>,
     #[allow(clippy::type_complexity)] // a function of the answer
     read: Box<dyn FnOnce(O::Response) -> Result<T, Error> + Send>,
+    #[allow(clippy::type_complexity)] // a function of the request
+    check: Option<Box<dyn Fn(&O) -> Result<(), Error> + Send>>,
 }
 
 impl<O: Operation, T, C> std::fmt::Debug for CallFor<'_, O, T, C>
@@ -56,7 +58,19 @@ impl<'c, O: Operation, T, C> CallFor<'c, O, T, C> {
         CallFor {
             call: Call::new(client, request),
             read: Box::new(read),
+            check: None,
         }
+    }
+
+    /// Looks at what is sent, last: what [`call`](CallFor::call) changed too.
+    fn checked(mut self, check: impl Fn(&O) -> Result<(), Error> + Send + 'static) -> Self {
+        self.check = Some(Box::new(check));
+        self
+    }
+
+    fn look(&self) -> Result<(), Error> {
+        let check = self.check.as_ref();
+        check.map_or(Ok(()), |check| check(&self.call.request))
     }
 
     /// Changes the call under this one: its time, its settings or a field of its
@@ -80,6 +94,7 @@ impl<'c, O: Operation, T, C> CallFor<'c, O, T, C> {
 impl<O: Operation, T> CallFor<'_, O, T> {
     /// Sends the request, and reads the answer.
     pub fn send(self) -> Result<T, Error> {
+        self.look()?;
         (self.read)(self.call.send()?)
     }
 }
@@ -88,6 +103,7 @@ impl<O: Operation, T> CallFor<'_, O, T> {
 impl<O: Operation, T> CallFor<'_, O, T, crate::aio::Client> {
     /// Sends the request, and reads the answer.
     pub async fn send(self) -> Result<T, Error> {
+        self.look()?;
         (self.read)(self.call.send().await?)
     }
 }
@@ -186,6 +202,37 @@ impl EncryptedData {
             _ if iv != NONCE => wrong(Tag::IvCounterNonce, "the nonce", iv, NONCE),
             _ if tag != TAG => wrong(Tag::AuthenticatedEncryptionTag, "the tag", tag, TAG),
             _ => Ok(()),
+        }
+    }
+
+    /// Whether what is sent is still what the call with a name of its own says: its
+    /// parameters, all in one part, and a nonce of `iv` bytes and a tag of `tag`, or the
+    /// nonce of the server if there is no `tag`, which is to encrypt.
+    #[doc(hidden)] // for the C library
+    pub fn check_sent(
+        its: &CryptographicParameters,
+        sent: Option<&CryptographicParameters>,
+        in_parts: bool,
+        iv: usize,
+        tag: Option<usize>,
+    ) -> Result<(), Error> {
+        let wrong = |tag, why: &str| Err(Error::InvalidRequest(not_valid(tag, why)));
+        match tag {
+            _ if sent != Some(its) => wrong(
+                Tag::CryptographicParameters,
+                "the Cryptographic Parameters are those of this call: for others, use encrypt or \
+                 decrypt",
+            ),
+            _ if in_parts => wrong(
+                Tag::InitIndicator,
+                "the data of this call goes in one part: for more, use encrypt or decrypt",
+            ),
+            None if iv != 0 => wrong(
+                Tag::IvCounterNonce,
+                "the server makes the nonce of this call: to give one, use encrypt",
+            ),
+            None => Ok(()),
+            Some(tag) => Self::check_given(iv, tag),
         }
     }
 
@@ -348,15 +395,25 @@ impl ManagedObject {
         }
         let used = done.encryption_key_information.as_ref();
         let mode = |its: &CryptographicParameters| its.block_cipher_mode;
-        let said = (used.and_then(|used| used.cryptographic_parameters.as_ref())).and_then(mode);
-        let asked = how.parameters().as_ref().and_then(mode);
+        let said = used.and_then(|used| used.cryptographic_parameters.as_ref());
         // Who opens it as it was asked for would not find the key.
-        if let (Some(said), Some(asked)) = (said, asked)
-            && said != asked
-        {
-            return Err(wrong(format!(
-                "the server says that it wrapped the key with {said}, and not with {asked}"
-            )));
+        if let (Some(said), Some(asked)) = (said, how.parameters().as_ref()) {
+            let another = |said: String, asked: String| {
+                Err(wrong(format!(
+                    "the server says that it wrapped the key with {said}, and not with {asked}"
+                )))
+            };
+            let of = |its: &CryptographicParameters| its.cryptographic_algorithm;
+            if let (Some(said), Some(asked)) = (of(said), of(asked))
+                && said != asked
+            {
+                return another(said.to_string(), asked.to_string());
+            }
+            if let (Some(said), Some(asked)) = (mode(said), mode(asked))
+                && said != asked
+            {
+                return another(said.to_string(), asked.to_string());
+            }
         }
         let used = used.map(|used| &used.unique_identifier);
         // A Name is of the program: what it answers with is not compared.
@@ -823,6 +880,7 @@ fn encrypt<C>(
     parameters: CryptographicParameters,
 ) -> CallFor<'_, EncryptRequest, EncryptedData, C> {
     let given = data.len();
+    let its = parameters.clone();
     let request = EncryptRequest {
         unique_identifier: Some(key.clone()),
         cryptographic_parameters: Some(parameters),
@@ -832,6 +890,14 @@ fn encrypt<C>(
     CallFor::new(client, request, move |answer| {
         EncryptedData::read(key, given, answer)
     })
+    .checked(move |sent| {
+        let in_parts = sent.init_indicator.is_some()
+            || sent.final_indicator.is_some()
+            || sent.correlation_value.is_some();
+        let iv = sent.iv_counter_nonce.as_ref().map_or(0, Vec::len);
+        let parameters = sent.cryptographic_parameters.as_ref();
+        EncryptedData::check_sent(&its, parameters, in_parts, iv, None)
+    })
 }
 
 fn decrypt<'c, C>(
@@ -840,9 +906,20 @@ fn decrypt<'c, C>(
     parameters: CryptographicParameters,
 ) -> Result<CallFor<'c, DecryptRequest, Secret<Vec<u8>>, C>, Error> {
     let size = encrypted.data.len();
+    let its = parameters.clone();
     let request = encrypted.request(parameters)?;
-    Ok(CallFor::new(client, request, move |answer| {
-        decrypted(size, answer)
+    let call = CallFor::new(client, request, move |answer| decrypted(size, answer));
+    Ok(call.checked(move |sent| {
+        let in_parts = sent.init_indicator.is_some()
+            || sent.final_indicator.is_some()
+            || sent.correlation_value.is_some();
+        let size = |bytes: &Option<Vec<u8>>| bytes.as_ref().map_or(0, Vec::len);
+        let (iv, tag) = (
+            size(&sent.iv_counter_nonce),
+            size(&sent.authenticated_encryption_tag),
+        );
+        let parameters = sent.cryptographic_parameters.as_ref();
+        EncryptedData::check_sent(&its, parameters, in_parts, iv, Some(tag))
     }))
 }
 

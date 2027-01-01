@@ -3629,6 +3629,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_encrypted_check": (c_uint32, (c_size_t, c_size_t, c_size_t, c_size_t, POINTER(c_void_p))),
     "kmip_decrypt_request_set_aead": (c_uint32, (POINTER(kmip_decrypt_request), POINTER(c_void_p), c_uint32, POINTER(kmip_encrypt_response), c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_decrypt_check": (c_uint32, (c_size_t, c_size_t, POINTER(c_void_p))),
+    "kmip_aead_check": (c_uint32, (c_uint32, c_bool, c_void_p, c_bool, c_size_t, c_size_t, POINTER(c_void_p))),
     "kmip_decrypted_check": (c_uint32, (c_size_t, c_size_t, POINTER(c_void_p))),
     "kmip_locate_request_set_name": (c_uint32, (POINTER(kmip_locate_request), c_void_p, c_char_p, POINTER(c_void_p))),
     "kmip_located_one": (c_uint32, (c_size_t, c_void_p, c_void_p, POINTER(c_void_p))),

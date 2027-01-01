@@ -307,12 +307,6 @@ public sealed class AspNetCoreTest
         {
             PoolOf(host).Acquire().Dispose();
         }
-        named["KmipKit:RequireSubjectAltName"] = "false";
-        using (IHost host = Host(named))
-        {
-            var gone = Assert.Throws<InvalidOperationException>(() => PoolOf(host).Acquire());
-            Assert.Contains("KmipKit:AllowCommonName", gone.Message, StringComparison.Ordinal);
-        }
     }
 
     [Fact]

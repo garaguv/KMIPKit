@@ -89,12 +89,36 @@ impl Recipe {
         &self.public_key_attributes
     }
 
+    /// The attributes of the key of `object_type` that it makes, of a pair the private or
+    /// the public one.
+    pub(crate) fn attributes_of(&self, object_type: ObjectType) -> impl Iterator<Item = &Ttlv> {
+        let own = match object_type {
+            ObjectType::PrivateKey => &self.private_key_attributes[..],
+            ObjectType::PublicKey => &self.public_key_attributes,
+            _ => &[],
+        };
+        of_one_key(&self.attributes, own, |item| item.tag)
+    }
+
     /// Its `rotate_every`: how old a key may be before
     /// [`Guard::rotate_if_due`](crate::Guard::rotate_if_due) rotates it;
     /// `None` if it is never due.
     pub fn rotate_every(&self) -> Option<Duration> {
         self.rotate_every
     }
+}
+
+/// Of a pair, what one key has: its `own` attributes, which take precedence over those of
+/// `both` (*Create Key Pair*: KMIP 2.1, section 6.1), and the others of `both`.
+pub(crate) fn of_one_key<'a, T, K: PartialEq>(
+    both: &'a [T],
+    own: &'a [T],
+    tag: impl Fn(&T) -> K,
+) -> impl Iterator<Item = &'a T> {
+    let others = both
+        .iter()
+        .filter(move |item| !own.iter().any(|its| tag(its) == tag(item)));
+    others.chain(own)
 }
 
 /// One rule: where it applies, the field it looks at, and what it does.

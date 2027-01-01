@@ -72,6 +72,8 @@ type AsyncPool struct {
 // asyncHeld is what an asynchronous pool holds outside Go.
 type asyncHeld struct {
 	pool *C.kmip_async_pool
+	// number is that of the AsyncPool, which this does not keep.
+	number C.uintptr_t
 	// changing guards functions. Nothing of the program runs with it.
 	changing  sync.Mutex
 	functions asyncFunctions
@@ -95,7 +97,7 @@ func (h *asyncHeld) free() {
 	if h.client != nil {
 		// It waits for nothing; the requests in flight keep their functions.
 		h.from.lent.remove(h)
-		C.kmip_async_client_free(h.client)
+		C.kmipkit_go_async_client_free(h.number, h.client)
 		return
 	}
 	C.kmip_async_pool_free(h.pool)
@@ -114,7 +116,7 @@ func newAsyncPool(pool *C.kmip_async_pool, handles optionHandles) *AsyncPool {
 func (p *AsyncPool) hold(held *asyncHeld) {
 	p.held, p.version = held, Version(C.kmip_async_pool_version(held.pool))
 	p.size = int(C.kmip_async_pool_size(held.pool))
-	p.self = p
+	p.self, held.number = p, p.number()
 	p.operations.send = p.SendWith
 	p.cleanup = runtime.AddCleanup(p, (*asyncHeld).free, held)
 }
@@ -204,8 +206,12 @@ func (p *AsyncPool) WithContext(ctx context.Context) *AsyncPool {
 func (p *AsyncPool) Close() error {
 	p = original(p.self, p)
 	if p.from != nil {
-		if C.kmipkit_go_judged_here(p.number()) != 0 {
-			return argumentError("the asynchronous client cannot be closed by the request hook its ValidateRequest or PreviewRequest asks")
+		if C.kmipkit_go_calling_here(p.number()) != 0 {
+			if !p.enter() {
+				return nil // It is being closed: this is the Close of its transport.
+			}
+			p.mu.RUnlock()
+			return argumentError("the asynchronous client cannot be closed by the request hook its ValidateRequest or PreviewRequest asks, nor by the transport its TLSDetails asks")
 		}
 		// A line of the logs does not say whose thread it is on.
 	} else if C.kmipkit_go_on_a_pool_thread() != 0 || C.kmipkit_go_in_a_line() != 0 || p.transport.exchangesHere() {
@@ -279,7 +285,7 @@ func (p *AsyncPool) TLSDetails() (TLSDetails, bool) {
 	var details TLSDetails
 	err := p.with(func(pool *C.kmip_async_pool) error {
 		var version, suite, group *C.char
-		C.kmip_async_pool_copy_tls_details(pool, &version, &suite, &group)
+		C.kmipkit_go_async_copy_tls_details(original(p.self, p).number(), pool, &version, &suite, &group)
 		details = takeTLSDetails(version, suite, group)
 		return nil
 	})

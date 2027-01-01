@@ -793,13 +793,6 @@ test('a call that waits without limit looks whether it has a connection, told or
   await (await waiting).close();
 });
 
-test('an old name of a pool says the new one', async () => {
-  const pool = closing(await Pool.connect(server.options(), 1));
-  assert.throws(() => (pool as never)['get'], /2\.0\.0 on: write acquire\(\)/);
-  assert.throws(() => (pool as never)['tryGet'], /write tryAcquire\(\)/);
-  assert.throws(() => (Client.prototype as never)['sendBatch'], /write batch\.send\(\)/);
-});
-
 test('a wait of 0 for a connection does not wait', async () => {
   const pool = closing(await Pool.connect(server.options({ poolWaitMs: 0 }), 1));
   const lent = await pool.acquire();
@@ -1476,8 +1469,6 @@ test('common_server_named_by_its_common_name', async () => {
   const port = await server.another('common-name');
   const named = { host: '127.0.0.1', port, serverName: 'kms.example.com' };
   await (await Client.connect(server.options({ ...named, allowCommonName: true }))).close();
-  const gone = { ...server.options(named), requireSubjectAltName: true } as k.Options;
-  await assert.rejects(Client.connect(gone), /is gone from 2\.0\.0 on: .* allowCommonName: true/);
   await assert.rejects(Client.connect(server.options(named)), (error: Error) => {
     assert.ok(
       error instanceof k.TlsError && error.message.includes('Subject Alternative Name'),

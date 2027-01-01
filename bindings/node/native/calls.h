@@ -3477,6 +3477,10 @@ static void call_kmip_decrypt_check(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(size_t, size_t, kmip_error **))f)((size_t)a[0].u, (size_t)a[1].u, a[2].p);
 }
+static void call_kmip_aead_check(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, bool, const kmip_item *, bool, size_t, size_t, kmip_error **))f)((uint32_t)a[0].u, a[1].b, a[2].p, a[3].b, (size_t)a[4].u, (size_t)a[5].u, a[6].p);
+}
 static void call_kmip_decrypted_check(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(size_t, size_t, kmip_error **))f)((size_t)a[0].u, (size_t)a[1].u, a[2].p);
@@ -5084,6 +5088,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_encrypted_check", call_kmip_encrypted_check, "zzzzp", 'u'},
     {"kmip_decrypt_request_set_aead", call_kmip_decrypt_request_set_aead, "ppuppzp", 'u'},
     {"kmip_decrypt_check", call_kmip_decrypt_check, "zzp", 'u'},
+    {"kmip_aead_check", call_kmip_aead_check, "ubpbzzp", 'u'},
     {"kmip_decrypted_check", call_kmip_decrypted_check, "zzp", 'u'},
     {"kmip_locate_request_set_name", call_kmip_locate_request_set_name, "pppp", 'u'},
     {"kmip_located_one", call_kmip_located_one, "zppp", 'u'},

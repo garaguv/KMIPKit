@@ -34,6 +34,7 @@ from kmipkit.constants import (
     KeyFormatType,
     KeyPurpose,
     ObjectType,
+    RecommendedCurve,
     ResultReason,
     SecretDataType,
     Tag,
@@ -169,6 +170,22 @@ def test_common_shortcut_data_that_is_not_whole(servers: Servers) -> None:
             said(wrong.value, InvalidResponse, row[1])
 
 
+def test_common_shortcut_data_with_something_else_said(servers: Servers) -> None:
+    # Only the additional data is taken besides: the rest is no argument of the calls.
+    names = {
+        "tag": "authenticated_encryption_tag",
+        "nonce": "iv_counter_nonce",
+        "parameters": "cryptographic_parameters",
+        "parts": "init_indicator",
+    }
+    whole = EncryptedData("a-key", bytes(12), b"abc", bytes(16))
+    with on(servers, "plain") as client:
+        for what, named, _ in rows("shortcut_data_with_something_else_said"):
+            given = (whole,) if what == "decrypt" else ("a-key", b"a text")
+            with pytest.raises(TypeError, match=names[named]):
+                getattr(client, f"{what}_aes_gcm")(*given, **{names[named]: b"1"})
+
+
 def test_common_shortcut_object_by_its_name(servers: Servers) -> None:
     for words, count, one, all_ in rows("shortcut_object_by_its_name"):
         given = to(servers, words)
@@ -221,6 +238,39 @@ def test_common_shortcut_key_derived(servers: Servers) -> None:
             assert derived.key_bytes(client.version) == unhex(wanted)
             encrypted = client.encrypt_aes_gcm(made.unique_identifier, b"a text")
             assert client.decrypt_aes_gcm(encrypted) == b"a text"
+
+
+def test_common_shortcut_attributes_said_twice(servers: Servers) -> None:
+    def mask() -> Attributes:
+        return Attributes().add_usage(CryptographicUsageMask.DECRYPT)
+
+    with on(servers, "plain") as client:
+        wrapping, key = two_keys(client)
+        wrapped = client.get_wrapped_key(key, wrapping)
+        from_ = client.create_aes_key(
+            256, KeyPurpose.ENCRYPT, usage=CryptographicUsageMask.DERIVE_KEY, active=True
+        ).unique_identifier
+        derived = client.derive_aes_key_hkdf(
+            from_, 256, KeyPurpose.ENCRYPT, info=b"a", attributes=mask(), active=True
+        )
+        imported = client.import_wrapped_key(
+            "an", AES, 128, wrapped, wrapping, USES, attributes=mask(), active=True
+        )
+        date = Attributes().add_date_time(Tag.ACTIVATION_DATE, 1)
+        pair = client.create_ec_key_pair(
+            RecommendedCurve.P_256, KeyPurpose.SIGN, common_attributes=date, active=True
+        )
+        asked = [Tag.CRYPTOGRAPHIC_USAGE_MASK, Tag.ACTIVATION_DATE]
+        for id_, wanted in (
+            (derived.unique_identifier, 8),
+            (imported.unique_identifier, 8),
+            (pair.private_key_unique_identifier, None),
+            (pair.public_key_unique_identifier, None),
+        ):
+            says = client.get_attributes(id_, attribute_references=asked).attributes
+            masks = [item.value for item in says if item.tag == Tag.CRYPTOGRAPHIC_USAGE_MASK]
+            assert len(masks) == 1 and wanted in (None, masks[0])
+            assert len([item for item in says if item.tag == Tag.ACTIVATION_DATE]) == 1
 
 
 def test_common_shortcut_key_derived_refused(servers: Servers) -> None:
@@ -284,6 +334,7 @@ def test_common_shortcut_key_that_is_not_wrapped(servers: Servers) -> None:
         ("in-clear", "without wrapping it"),
         ("another-key", "and not with"),
         ("another-way", "and not with AESKeyWrapPadding"),
+        ("another-algorithm", "and not with AES"),
     ):
         given = to(servers, words)
         with Client(given) as client:

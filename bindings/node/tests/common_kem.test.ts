@@ -138,6 +138,8 @@ test('common_kem_key_refused_before_sending', async () => {
     if (who === 'both') {
       await assert.rejects(client.encapsulateAesKey('key', bits, information), nothing);
     }
+    const orders = Buffer.from('orders');
+    await assert.rejects(client.encapsulateAesKey('key', 256, orders, { usage: 0 }), RangeError);
     assert.equal(await sent(options, 'Encapsulate'), 0);
     assert.equal(await sent(options, 'Decapsulate'), 0);
   }

@@ -244,6 +244,46 @@ static void common_shortcut_data_that_is_not_whole(void)
     rows("shortcut_data_that_is_not_whole", not_whole);
 }
 
+/* What the program changed of a request of the library, before it is sent. */
+static void something_else(const row *row)
+{
+    const uint32_t aes = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
+    const bool encrypts = strcmp(row->field[0], "encrypt") == 0;
+    const char *what = row->field[1];
+    kmip_item *own = NULL, *cbc = NULL;
+    static const uint8_t zeros[16];
+    const kmip_id key = {.text = "a-key"};
+    if (encrypts) {
+        kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
+        GOES(kmip_encrypt_request_set_aead(&request, &own, aes, &key, zeros, 3, NULL, 0, &error));
+        GOES(kmip_aead_check(aes, true, request.cryptographic_parameters, false, 0, 0, &error));
+    } else {
+        kmip_encrypt_response given = KMIP_ENCRYPT_RESPONSE_INIT;
+        given.unique_identifier = key;
+        given.iv_counter_nonce = (kmip_bytes){zeros, 12};
+        given.data = (kmip_bytes){zeros, 3};
+        given.authenticated_encryption_tag = (kmip_bytes){zeros, 16};
+        kmip_decrypt_request request = KMIP_DECRYPT_REQUEST_INIT;
+        GOES(kmip_decrypt_request_set_aead(&request, &own, aes, &given, NULL, 0, &error));
+        GOES(kmip_aead_check(aes, false, request.cryptographic_parameters, false, 12, 16, &error));
+    }
+    GOES(kmip_parameters_aes_cbc_pkcs5(false, &cbc, &error));
+    const size_t iv = strcmp(what, "nonce") != 0 ? (encrypts ? 0 : 12) : (encrypts ? 12 : 11);
+    REFUSED(kmip_aead_check(aes, encrypts, strcmp(what, "parameters") == 0 ? cbc : own,
+                            strcmp(what, "parts") == 0, iv, strcmp(what, "tag") == 0 ? 1 : 16,
+                            &error),
+            KMIP_STATUS_INVALID_REQUEST, row->field[2]);
+    REFUSED(kmip_aead_check(aes, encrypts, NULL, false, 12, 16, &error),
+            KMIP_STATUS_INVALID_REQUEST, "the Cryptographic Parameters");
+    kmip_item_free(own);
+    kmip_item_free(cbc);
+}
+
+static void common_shortcut_data_with_something_else_said(void)
+{
+    rows("shortcut_data_with_something_else_said", something_else);
+}
+
 static void by_its_name(const row *row)
 {
     kmip_client *client = on(row->field[0]);
@@ -504,6 +544,96 @@ static void common_shortcut_key_wrapped_with_another(void)
     rows("shortcut_key_wrapped_with_another", wrapped_with_another);
 }
 
+/* One usage, which is `mask` if it is not 0, and one date. */
+static void has_one(kmip_client *client, kmip_id id, int32_t mask)
+{
+    kmip_get_attributes_request request = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
+    kmip_get_attributes_response says = KMIP_GET_ATTRIBUTES_RESPONSE_INIT;
+    request.unique_identifier = id;
+    GOES(kmip_get_attributes(client, &request, &says, &error));
+    int masks = 0, dates = 0;
+    for (size_t at = 0; at < kmip_attributes_count(says.attributes); at++) {
+        const kmip_item *item = kmip_attributes_at(says.attributes, at);
+        int32_t value = 0;
+        if (kmip_item_tag(item) == KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) {
+            masks++;
+            CHECK(kmip_item_get_integer(item, &value) && (mask == 0 || value == mask));
+        }
+        dates += kmip_item_tag(item) == KMIP_TAG_ACTIVATION_DATE;
+    }
+    CHECK(masks == 1 && dates == 1);
+    kmip_response_free(&says);
+}
+
+static void common_shortcut_attributes_said_twice(void)
+{
+    const uint32_t both = KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
+                          KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT;
+    const uint32_t decrypt_only = KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT;
+    const uint32_t aes = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
+    kmip_client *client = on("plain");
+    kmip_create_response with = to_wrap(client, KMIP_WRAP_MODE_PADDED);
+    kmip_register_response key = registered(client, aes, SIXTEEN, sizeof SIXTEEN, both);
+    kmip_register_response from =
+        registered(client, aes, SIXTEEN, sizeof SIXTEEN, KMIP_CRYPTOGRAPHIC_USAGE_MASK_DERIVE_KEY);
+    kmip_buffer wrapped = KMIP_BUFFER_INIT;
+    GOES(read_wrapped(client, &key.unique_identifier, &with.unique_identifier,
+                      KMIP_WRAP_MODE_PADDED, &wrapped, &error));
+
+    kmip_attributes *attributes = kmip_attributes_new();
+    kmip_derive_key_request derive = KMIP_DERIVE_KEY_REQUEST_INIT;
+    kmip_derive_key_response derived = KMIP_DERIVE_KEY_RESPONSE_INIT;
+    kmip_item *made = NULL;
+    GOES(kmip_derive_key_request_set_aes_hkdf(&derive, attributes, &made, &from.unique_identifier,
+                                              256, KMIP_KEY_PURPOSE_ENCRYPT, NULL, 0,
+                                              (const uint8_t *)"a", 1, 0, &error));
+    kmip_attributes_add_usage(attributes, decrypt_only);
+    kmip_attributes_add_active(attributes);
+    GOES(kmip_derive_key(client, &derive, &derived, &error));
+    has_one(client, derived.unique_identifier, (int32_t)decrypt_only);
+    kmip_response_free(&derived);
+    kmip_item_free(made);
+    kmip_attributes_free(attributes);
+
+    attributes = kmip_attributes_new();
+    made = NULL;
+    const kmip_id name = {.text = "an"};
+    kmip_import_request imports = KMIP_IMPORT_REQUEST_INIT;
+    kmip_import_response imported = KMIP_IMPORT_RESPONSE_INIT;
+    GOES(kmip_import_request_set_wrapped_key(&imports, attributes, &made, &name, aes, 128,
+                                             wrapped.data, wrapped.len, &with.unique_identifier,
+                                             both, KMIP_WRAP_MODE_PADDED, &error));
+    kmip_attributes_add_usage(attributes, decrypt_only);
+    kmip_attributes_add_active(attributes);
+    GOES(kmip_import(client, &imports, &imported, &error));
+    has_one(client, imported.unique_identifier, (int32_t)decrypt_only);
+    kmip_response_free(&imported);
+    kmip_item_free(made);
+    kmip_attributes_free(attributes);
+
+    kmip_attributes *lists[3] = {kmip_attributes_new(), kmip_attributes_new(),
+                                 kmip_attributes_new()};
+    kmip_create_key_pair_request makes = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
+    kmip_create_key_pair_response pair = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
+    GOES(kmip_create_key_pair_request_set_ec(&makes, lists[0], lists[1], lists[2],
+                                             KMIP_RECOMMENDED_CURVE_P_256, KMIP_KEY_PURPOSE_SIGN,
+                                             &error));
+    kmip_attributes_add_date_time(lists[0], KMIP_TAG_ACTIVATION_DATE, 1);
+    kmip_attributes_add_active(lists[0]);
+    GOES(kmip_create_key_pair(client, &makes, &pair, &error));
+    has_one(client, pair.private_key_unique_identifier, 0);
+    has_one(client, pair.public_key_unique_identifier, 0);
+    kmip_response_free(&pair);
+    for (int n = 0; n < 3; n++) {
+        kmip_attributes_free(lists[n]);
+    }
+    kmip_buffer_free(&wrapped);
+    kmip_response_free(&from);
+    kmip_response_free(&key);
+    kmip_response_free(&with);
+    kmip_client_free(client);
+}
+
 static void before_it_is_sent(const row *row)
 {
     static const uint8_t wrapped[32];
@@ -530,10 +660,11 @@ static void before_it_is_sent(const row *row)
 
 static void common_shortcut_key_that_is_not_wrapped(void)
 {
-    const char *servers[3][2] = {{"in-clear", "without wrapping it"},
+    const char *servers[4][2] = {{"in-clear", "without wrapping it"},
                                  {"another-key", "and not with"},
-                                 {"another-way", "and not with AESKeyWrapPadding"}};
-    for (int n = 0; n < 3; n++) {
+                                 {"another-way", "and not with AESKeyWrapPadding"},
+                                 {"another-algorithm", "and not with AES"}};
+    for (int n = 0; n < 4; n++) {
         kmip_client *client = on(servers[n][0]);
         kmip_create_response with = to_wrap(client, KMIP_WRAP_MODE_PADDED);
         kmip_register_response key =
@@ -704,9 +835,11 @@ int main(void)
     common_shortcut_data_in_one_call();
     common_shortcut_data_of_a_vector();
     common_shortcut_data_that_is_not_whole();
+    common_shortcut_data_with_something_else_said();
     common_shortcut_object_by_its_name();
     common_shortcut_key_derived();
     common_shortcut_key_derived_refused();
+    common_shortcut_attributes_said_twice();
     common_shortcut_key_wrapped_with_another();
     common_shortcut_key_that_is_not_wrapped();
     common_shortcut_certificate_of_a_request();

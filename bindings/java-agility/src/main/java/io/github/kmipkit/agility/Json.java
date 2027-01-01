@@ -73,7 +73,7 @@ final class Json {
         };
     }
 
-    /** The identifier {@code name}, of the kind that is next to it (none, from a library before 1.5.0); or null. */
+    /** The identifier {@code name}, of the kind that is next to it, or of none if it says none; or null. */
     static Id id(Map<?, ?> json, String name) {
         Integer kind = integer(json.get(name + "_kind"));
         return Native.id((String) json.get(name), kind == null ? 0 : kind);

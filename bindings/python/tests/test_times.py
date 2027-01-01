@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
+import copy
+import pickle
+import weakref
 from datetime import timedelta
 from typing import Any
 
@@ -11,13 +15,13 @@ from kmipkit import (
     Batch,
     Call,
     Client,
-    ErrorValues,
     ListenerOptions,
     Options,
     Retry,
     _convert,
 )
 from kmipkit._values import milliseconds, whole_seconds
+from kmipkit.aio import AsyncPool
 from kmipkit.client import _retry, options_to_c
 from kmipkit.constants import Version
 from kmipkit.serve import _listener_options
@@ -67,34 +71,20 @@ def test_the_edges_of_a_time() -> None:
 
 
 @pytest.mark.parametrize(
-    ("of", "names"),
+    "made",
     [
-        (Options, "timeout connect_timeout exchange_timeout pool_wait"),
-        (Retry, "delay max_delay"),
-        (Call, "exchange_timeout"),
-        (ListenerOptions, "timeout accept_timeout handshake_timeout message_timeout"),
-        (ErrorValues, "waited"),
+        lambda: Options(host="h"),
+        lambda: ListenerOptions(address="127.0.0.1:0"),
+        Call,
+        Retry,
     ],
 )
-def test_an_old_name_says_the_new_one_and_its_number(of: Any, names: str) -> None:
-    its = {Options: {"host": "h"}, ListenerOptions: {"address": "127.0.0.1:0"}}
-    for name in names.split():
-        said = rf"{name}_ms is gone from 2\.0\.0 on: times are in seconds, so write {name}=5$"
-        with pytest.raises(TypeError, match=said):
-            of(**its.get(of, {}), **{f"{name}_ms": 5000})
-        made = of(**its.get(of, {}))
-        assert not hasattr(made, f"{name}_ms")
-        # Nothing of a value of an error is set.
-        with pytest.raises(AttributeError, match=None if of is ErrorValues else said):
-            setattr(made, f"{name}_ms", 5000)
-
-
-def test_an_old_time_is_said_with_every_digit() -> None:
-    for old, now in ((1234567, "1234.567"), (1, "0.001"), (-1, "-0.001"), (0.5, "0.0005")):
-        with pytest.raises(TypeError, match=f"write timeout={now}$"):
-            Options(host="h", timeout_ms=old)  # type: ignore[call-arg]
-    with pytest.raises(TypeError, match=f"write timeout=1{'0' * 397}$"):
-        Options(host="h", timeout_ms=10**400)  # type: ignore[call-arg]
+def test_a_name_that_is_not_there_is_not_set(made: Any) -> None:
+    of = made()
+    with pytest.raises(AttributeError):
+        of.timeout_ms = 5000
+    assert copy.deepcopy(of) == of == pickle.loads(pickle.dumps(of))
+    assert weakref.ref(of)() is of
 
 
 @pytest.mark.parametrize("name", ["allow_common_name", "hand_over_unreadable"])
@@ -105,27 +95,33 @@ def test_a_yes_is_only_true(name: str, wrong: Any) -> None:
         _listener_options(given, _convert.Keep())
 
 
-def test_a_transport_with_the_times_of_before_is_refused() -> None:
-    class Old:
+def test_a_batch_takes_no_other_name() -> None:
+    class Silent:
         def exchange(self, request: bytes) -> bytes:
             raise AssertionError("it is not asked")
 
-        def limit_next_exchange(self, timeout_ms: int) -> bool:
-            return True
+    with Client.over(Silent(), Version.V2_1) as client:
+        batch = client.batch()
+        batch.exchange_timeout = 5
+        with pytest.raises(AttributeError, match="exchange_timeout_ms"):
+            batch.exchange_timeout_ms = 5000  # type: ignore[attr-defined]
 
-    with pytest.raises(TypeError, match=r"write limit_exchange\(seconds\)"):
-        Client.over(Old(), Version.V2_1)
+        class Mine(Batch):
+            """A program's own, which keeps something in it."""
 
-    class Older:
+        mine = Mine(client)
+        mine.exchange_timeout_ms = 1  # type: ignore[attr-defined]
+
+
+def test_a_time_of_a_transport_that_nothing_reads_is_refused() -> None:
+    class Own:
         exchange_timeout_ms = 1500
 
-        def exchange(self, request: bytes) -> bytes:
+        async def exchange(self, request: bytes) -> bytes:
             raise AssertionError("it is not asked")
 
-    with pytest.raises(TypeError, match=r"write exchange_timeout=1\.5, in seconds"):
-        Client.over(Older(), Version.V2_1)
+    async def over() -> None:
+        await AsyncPool.over(Own(), Version.V2_1)
 
-
-def test_a_batch_has_no_time_of_before() -> None:
-    with pytest.raises(TypeError, match=r"write exchange_timeout=5$"):
-        Batch(None, exchange_timeout_ms=5000)  # type: ignore[arg-type,call-arg]
+    with pytest.raises(TypeError, match="in seconds"):
+        asyncio.run(over())

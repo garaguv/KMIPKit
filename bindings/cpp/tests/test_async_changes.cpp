@@ -131,6 +131,26 @@ private:
     Answer answer_;
 };
 
+/// Closes the client that goes over it, in what it is asked.
+class ClosesItsClient : public Carried {
+public:
+    using Carried::Carried;
+    std::function<void()> in_tls, in_close;
+
+    [[nodiscard]] std::optional<TlsDetails> tls_details() const override {
+        if (in_tls) {
+            in_tls();
+        }
+        return TlsDetails{.version = "TLSv1.3"};
+    }
+    void close() noexcept override {
+        Carried::close();
+        if (in_close) {
+            in_close();
+        }
+    }
+};
+
 /// Keeps a request until it is told to answer it.
 struct Held {
     std::promise<std::pair<std::vector<std::uint8_t>, AsyncReply>> asked;
@@ -833,6 +853,30 @@ int main() {
             KMIP_CHECK_EQ(seen->closed.load(), 1);
             auto [request, reply] = held.asked.get_future().get();
             answer_now(request, reply);
+        }},
+        {"a_client_is_closed_by_its_own_transport", [&] {
+            const auto seen = std::make_shared<Seen>();
+            auto made = std::make_unique<ClosesItsClient>(seen);
+            auto& transport = *made;
+            auto pool = AsyncPool::over(std::move(made), Version::V2_1);
+            auto client = pool.acquire().get();
+            int refused = 0;
+            transport.in_tls = [&] {
+                try {
+                    client.close();
+                } catch (const Error&) {
+                    refused++;
+                }
+            };
+            KMIP_CHECK(client.tls_details().has_value());
+            KMIP_CHECK(refused == 1 && client.is_open());
+            transport.in_tls = nullptr;
+            // The pool is closed first, so that giving the client back closes the connection.
+            transport.in_close = [&] { client.close(); };
+            pool.close_now();
+            client.close();
+            pool.close();
+            KMIP_CHECK_EQ(seen->closed.load(), 1);
         }},
         {"a_transport_is_closed_with_its_pool_whatever_is_kept", [&] {
             HashRequest hash{};

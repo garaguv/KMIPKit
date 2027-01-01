@@ -172,13 +172,11 @@ export function callable<T>(value: T, what: string): T {
 }
 
 /** `value` as an object of options that has only fields of `known`: a name
- * that is not one of them is a mistake that would be passed over. `gone` says
- * of those that 2.0.0 took away what to write now. */
+ * that is not one of them is a mistake that would be passed over. */
 export function fields<T extends object>(
   value: T | null | undefined,
   known: ReadonlySet<string>,
   what: string,
-  gone: Readonly<Record<string, string>> = {},
 ): T {
   if (value === undefined || value === null) return {} as T;
   if (typeof value !== 'object' || Array.isArray(value)) {
@@ -186,9 +184,6 @@ export function fields<T extends object>(
   }
   for (const name of Object.keys(value)) {
     if (known.has(name)) continue;
-    if (Object.hasOwn(gone, name)) {
-      throw new TypeError(`${what}.${name} is gone from 2.0.0 on: ${gone[name]}`);
-    }
     throw new TypeError(`${what} has no field ${name}`);
   }
   return value;

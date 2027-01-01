@@ -614,6 +614,9 @@ void AsyncPool::close() {
     if (state->from ? detail::Inside::of(state.get()) : detail::Inside::of(&detail::kPoolCallback)) {
         detail::throw_inside(state->from ? "AsyncClient" : "AsyncPool");
     }
+    if (detail::Inside::of(&state->freeing)) {
+        return; // The transport that this closes calls it.
+    }
     std::vector<std::shared_ptr<detail::AsyncPoolState>> lent;
     {
         const std::lock_guard<std::mutex> lock(state->lent_mutex);
@@ -631,6 +634,7 @@ void AsyncPool::close() {
     detail::PoolFunctions functions;
     std::unique_ptr<AsyncTransport> transport;
     const std::lock_guard<std::mutex> freeing(state->freeing);
+    const detail::Inside here(&state->freeing);
     kmip_async_pool* pool = nullptr;
     {
         const std::unique_lock<std::shared_mutex> lock(state->mutex);

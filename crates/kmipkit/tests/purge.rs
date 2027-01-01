@@ -954,111 +954,92 @@ fn what_changed_while_the_connection_was_away() {
     }
 }
 
-/// With a connection for each request, there is a look before each step.
+/// The connection is lost after each look, more times than it is looked again, and then
+/// another server takes the address: no step goes to who was not asked who it is.
 #[test]
-fn a_connection_for_each_request() {
-    use Operation::{Deactivate, Destroy, GetAttributes, Obliterate, Query};
+fn a_connection_that_is_always_lost_after_the_look() {
     let certificates = Certificates::new();
-    let line = line(State::Active);
-    let mut client = builder(&certificates, &line, Version::V3_0)
-        .connection(Connection::PerRequest)
-        .connect()
-        .unwrap();
-    let plan = client.plan_purge("k", None).unwrap();
-    sent(&line);
-    assert!(client.purge(&plan).unwrap().confirmed);
-    let look = [Query, GetAttributes];
-    let steps = [Deactivate, Destroy, Obliterate];
-    let mut wanted: Vec<_> = steps
-        .iter()
-        .flat_map(|step| [look[0], look[1], *step])
-        .collect();
-    wanted.extend(look);
-    assert_eq!(sent(&line), wanted);
-
-    let plan = client.plan_purge("other", None).unwrap();
-    line.between(4, |server| {
-        server.0.lock().unwrap().change("other", |attributes, _| {
-            attributes.push(Attribute::Name(Name::new("in use")));
-            true
+    for who in EACH {
+        let line = line(State::Active);
+        let mut client = client(*who, &certificates, &line, Version::V3_0);
+        let plan = client.plan("k", None).unwrap();
+        sent(&line);
+        for look in [1, 3, 5] {
+            line.fail(look, How::Closes);
+        }
+        line.between(6, |server| {
+            let mut server = server.0.lock().unwrap();
+            let information = server.server_information.as_mut().unwrap();
+            information.server_serial_number = Some("8".into());
         });
-    });
-    assert!(matches!(client.purge(&plan), Err(Error::Interrupted(of)) if of.done.len() == 1));
-    assert_eq!(state_of(&line, "other"), Some(State::Deactivated));
+        let error = client.purge(&plan).unwrap_err();
+        let sent = sent(&line);
+        assert!(!sent.iter().any(is_step), "{sent:?}: {error}");
+        assert!(error.cause().is_connection_failure(), "{error:?}");
+        assert!(
+            error.to_string().contains("Deactivate could not be sent"),
+            "{error}"
+        );
+        assert_eq!(state_of(&line, "k"), Some(State::Active));
+    }
 }
 
-/// The server goes away after the look: with a connection for each request the step
-/// opens one, and does not wait for the server as [`Retry`] says.
+/// Lost for the last time just before *Obliterate*, which does not leave: it still says
+/// first that the object is destroyed.
 #[test]
-fn a_step_does_not_wait_for_the_server() {
-    use std::net::{TcpListener, TcpStream};
-    use std::sync::Arc;
-    use std::sync::atomic::{AtomicBool, Ordering};
+fn a_connection_lost_before_obliterate_says_that_it_is_destroyed() {
     let certificates = Certificates::new();
-    let line = line(State::Active);
-    let real = servers::serve_line(&certificates, &line);
-    let door = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = door.local_addr().unwrap().port();
-    door.set_nonblocking(true).unwrap();
-    let away = Arc::new(AtomicBool::new(false));
-    let shut = Arc::clone(&away);
-    let gone = Arc::new(AtomicBool::new(false));
-    let said = Arc::clone(&gone);
-    std::thread::spawn(move || {
-        while !shut.load(Ordering::SeqCst) {
-            let Ok((from, _)) = door.accept() else {
-                std::thread::sleep(Duration::from_millis(1));
-                continue;
-            };
-            from.set_nonblocking(false).unwrap();
-            let to = TcpStream::connect(("127.0.0.1", real)).unwrap();
-            for (mut a, mut b) in [
-                (from.try_clone().unwrap(), to.try_clone().unwrap()),
-                (to, from),
-            ] {
-                std::thread::spawn(move || {
-                    let _ = std::io::copy(&mut a, &mut b);
-                    let _ = b.shutdown(std::net::Shutdown::Write);
-                });
-            }
+    for who in EACH {
+        let line = line(State::Active);
+        let mut client = client(*who, &certificates, &line, Version::V3_0);
+        let plan = client.plan("k", None).unwrap();
+        sent(&line);
+        for look in [1, 3, 8] {
+            line.fail(look, How::Closes);
         }
-        drop(door);
-        said.store(true, Ordering::SeqCst);
-    });
-    let mut client = Client::builder("127.0.0.1")
-        .port(port)
-        .tls(certificates.config().server_name("localhost"))
-        .version(Version::V3_0)
-        .connection(Connection::PerRequest)
-        .retry(Retry::times(3).delay(Duration::from_secs(20)))
-        .connect()
-        .unwrap();
-    let plan = client.plan_purge("k", None).unwrap();
-    line.between(1, move |_| {
-        away.store(true, Ordering::SeqCst);
-        while !gone.load(Ordering::SeqCst) {
-            std::thread::sleep(Duration::from_millis(1));
-        }
-    });
-    let began = std::time::Instant::now();
-    let error = client.purge(&plan).unwrap_err();
-    assert!(began.elapsed() < Duration::from_secs(10), "{error}");
-    let Error::Interrupted(of) = &error else {
-        panic!("{error}");
-    };
-    assert!(
-        of.done.is_empty() && of.message.contains("could not be sent"),
-        "{error}"
-    );
-    assert_eq!(state_of(&line, "k"), Some(State::Active));
+        let Err(Error::Interrupted(of)) = client.purge(&plan) else {
+            panic!("it is interrupted");
+        };
+        assert!(!sent(&line).contains(&Operation::Obliterate));
+        assert_eq!(said(&of.done), "64:yes,20:yes");
+        let begins = "the object is destroyed; its record stays";
+        assert!(of.message.starts_with(begins), "{of:?}");
+        assert_eq!(state_of(&line, "k"), Some(State::Destroyed));
+    }
 }
 
-/// Over HTTPS, a server that keeps the connection and one that closes it.
+/// With a connection for each request what destroys cannot go where it was looked at: it
+/// is refused before anything is sent, and so is the plan.
+#[test]
+fn a_connection_for_each_request_is_refused() {
+    let certificates = Certificates::new();
+    for who in EACH {
+        let line = line(State::Active);
+        let plan = client(*who, &certificates, &line, Version::V3_0)
+            .plan("k", None)
+            .unwrap();
+        let each = builder(&certificates, &line, Version::V3_0).connection(Connection::PerRequest);
+        let mut each = made(*who, each);
+        sent(&line);
+        for error in [
+            each.purge(&plan).unwrap_err(),
+            each.plan("k", None).unwrap_err(),
+        ] {
+            assert_eq!(error.kind(), ErrorKind::Configuration, "{error}");
+            assert!(error.nothing_was_sent(), "{error}");
+        }
+        assert_eq!(sent(&line), []);
+    }
+}
+
+/// Over HTTPS, a server that keeps the connection, and one that closes it after each
+/// answer: there nothing is touched.
 #[test]
 fn over_https() {
     let certificates = Certificates::new();
     for who in EACH {
         for reply in [servers::Reply::KeepAlive, servers::Reply::Close] {
+            let keeps = matches!(reply, servers::Reply::KeepAlive);
             let mut server = FakeServer::new(&[Version::V3_0]);
             server.units = Some(0);
             put(&mut server, "k", "orders", State::Active);
@@ -1070,8 +1051,18 @@ fn over_https() {
                 .version(Version::V3_0);
             let mut client = made(*who, builder);
             let plan = client.plan("k", None).unwrap();
-            assert!(client.purge(&plan).unwrap().confirmed);
-            assert!(client.plan("k", None).is_err());
+            if keeps {
+                assert!(client.purge(&plan).unwrap().confirmed);
+                assert!(client.plan("k", None).is_err());
+                continue;
+            }
+            let error = client.purge(&plan).unwrap_err();
+            assert!(error.is_connection_failure(), "{error:?}");
+            assert!(
+                error.to_string().contains("goes only on that one"),
+                "{error}"
+            );
+            assert_eq!(client.plan("k", None).unwrap().state, State::Active);
         }
     }
 }

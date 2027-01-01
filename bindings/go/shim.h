@@ -151,16 +151,20 @@ kmip_status kmipkit_go_async_pool_over(uintptr_t handle, const kmipkit_go_carrie
                                        uint32_t version, kmip_async_pool **pool,
                                        kmip_error **error);
 int kmipkit_go_on_a_pool_thread(void);
-/* kmip_async_request_validate and kmip_async_request_preview, for the pool
- * numbered of: whether this thread is in one of them, in the hook it asks, is
- * kmipkit_go_judged_here. */
+/* kmip_async_request_validate, kmip_async_request_preview,
+ * kmip_async_pool_copy_tls_details and kmip_async_client_free, for the pool
+ * numbered of: whether this thread is in one of them, in the hook or the transport
+ * it calls, is kmipkit_go_calling_here. */
 kmip_status kmipkit_go_async_validate(uintptr_t of, const kmip_async_pool *pool,
                                       uint32_t operation, const void *request,
                                       const kmip_call *call, kmip_error **error);
 kmip_status kmipkit_go_async_preview(uintptr_t of, const kmip_async_pool *pool, uint32_t operation,
                                      const void *request, const kmip_call *call, char **text,
                                      kmip_error **error);
-int kmipkit_go_judged_here(uintptr_t of);
+void kmipkit_go_async_copy_tls_details(uintptr_t of, const kmip_async_pool *pool, char **version,
+                                       char **cipher_suite, char **group);
+void kmipkit_go_async_client_free(uintptr_t of, kmip_async_client *client);
+int kmipkit_go_calling_here(uintptr_t of);
 
 void kmipkit_go_async_trace(void *user, const kmip_event *event);
 void kmipkit_go_async_request_hook(void *user, const uint8_t *message, size_t len,

@@ -159,6 +159,11 @@ class CommonPostQuantumTest {
             said("KMIP 2.1", () -> old.registerPrivateKeySeed(61, seed, sign).send());
             said("KMIP 2.1", () -> old.importPrivateKeySeed(Id.of("a"), 61, seed, sign).send());
             said("KMIP 2.1", () -> old.getPrivateKeySeed(Id.of("a")).send());
+            try (On brief = On.server("3.0,short-seed")) {
+                Id key = brief.client().registerPrivateKeySeed(61, seed, sign).send().uniqueIdentifier();
+                refused(ErrorKind.INVALID_RESPONSE, "has 32 bytes",
+                    () -> brief.client().getPrivateKeySeed(key).send());
+            }
         }
     }
 

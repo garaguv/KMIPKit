@@ -416,9 +416,7 @@ fn now() -> i64 {
 
 /// The bytes of the `kmip_handler` that this library knows: less than those of
 /// the header, and it does not know the last functions. For a program that may
-/// run with a library older than its header, before it sets `on_discover_versions`
-/// or `on_set_endpoint_role`: kmipkit_c 1.6.1 and before do not have this function,
-/// and leave those two without a word. From 2.0.0 on the library refuses a
+/// run with a library older than its header: one refuses a `kmip_handler` that sets a
 /// function that it does not know. From 2.0.0 on.
 #[unsafe(no_mangle)]
 pub extern "C" fn kmip_handler_size() -> usize {

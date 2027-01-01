@@ -90,7 +90,7 @@ type ActiveOption struct{}
 
 func (ActiveOption) applyCreate(r *CreateRequest) { grown(&r.Attributes).AddActive().settled() }
 func (ActiveOption) applyCreateKeyPair(r *CreateKeyPairRequest) {
-	grown(&r.CommonAttributes).AddActive()
+	grown(&r.CommonAttributes).AddActive().settled()
 }
 func (ActiveOption) applyRegister(r *RegisterRequest) { grown(&r.Attributes).AddActive().settled() }
 

@@ -120,8 +120,25 @@ func checked(check func(failure **C.kmip_error) C.kmip_status) error {
 	return nil
 }
 
+// checkSent is whether what is sent is still what the call says, after its options.
+func checkSent(algorithm CryptographicAlgorithm, encrypts bool, parameters *Item, inParts bool, iv, tag []byte) error {
+	a := newArena()
+	defer a.free()
+	sent := a.item(parameters)
+	if a.err != nil {
+		return a.err
+	}
+	return checked(func(failure **C.kmip_error) C.kmip_status {
+		return C.kmip_aead_check(C.uint32_t(algorithm), C.bool(encrypts), sent, C.bool(inParts), C.size_t(len(iv)), C.size_t(len(tag)), failure)
+	})
+}
+
 func (o operations) encryptWith(ctx context.Context, parameters CryptographicParameters, key ID, data []byte, options []EncryptOption) (*EncryptedData, error) {
 	request := NewEncryptRequest(key, data, append([]EncryptOption{parameters}, options...)...)
+	inParts := request.InitIndicator != nil || request.FinalIndicator != nil || request.CorrelationValue != nil
+	if err := checkSent(parameters.CryptographicAlgorithm, true, request.CryptographicParameters, inParts, request.IVCounterNonce, nil); err != nil {
+		return nil, err
+	}
 	answer, err := o.Encrypt(ctx, request)
 	if err != nil {
 		return nil, err
@@ -143,14 +160,15 @@ func (o operations) decryptWith(ctx context.Context, parameters CryptographicPar
 	if encrypted == nil {
 		return nil, argumentError("there is no encrypted data")
 	}
-	err := checked(func(failure **C.kmip_error) C.kmip_status {
-		return C.kmip_decrypt_check(C.size_t(len(encrypted.IV)), C.size_t(len(encrypted.Tag)), failure)
-	})
+	all := append([]DecryptOption{parameters, WithIV(encrypted.IV), WithTag(encrypted.Tag)}, options...)
+	request := NewDecryptRequest(encrypted.Key, encrypted.Data, all...)
+	inParts := request.InitIndicator != nil || request.FinalIndicator != nil || request.CorrelationValue != nil
+	err := checkSent(parameters.CryptographicAlgorithm, false, request.CryptographicParameters, inParts,
+		request.IVCounterNonce, request.AuthenticatedEncryptionTag)
 	if err != nil {
 		return nil, err
 	}
-	all := append([]DecryptOption{parameters, WithIV(encrypted.IV), WithTag(encrypted.Tag)}, options...)
-	answer, err := o.Decrypt(ctx, NewDecryptRequest(encrypted.Key, encrypted.Data, all...))
+	answer, err := o.Decrypt(ctx, request)
 	if err != nil {
 		return nil, err
 	}
@@ -308,8 +326,8 @@ type ImportOption interface{ applyImport(*ImportRequest) }
 
 func (o NameOption) applyDeriveKey(r *DeriveKeyRequest)      { o.name.applyDeriveKey(r) }
 func (o NameOption) applyImport(r *ImportRequest)            { o.name.applyImport(r) }
-func (o AttributeOption) applyDeriveKey(r *DeriveKeyRequest) { o.to(&r.Attributes) }
-func (o AttributeOption) applyImport(r *ImportRequest)       { o.to(&r.Attributes) }
+func (o AttributeOption) applyDeriveKey(r *DeriveKeyRequest) { o.said(&r.Attributes) }
+func (o AttributeOption) applyImport(r *ImportRequest)       { o.said(&r.Attributes) }
 func (ActiveOption) applyDeriveKey(r *DeriveKeyRequest) {
 	grown(&r.Attributes).AddActive().settled()
 }

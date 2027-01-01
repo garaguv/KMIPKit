@@ -254,6 +254,45 @@ pub unsafe extern "C" fn kmip_decrypt_check(
     guard(error, || Ok(EncryptedData::check_given(iv_len, tag_len)?))
 }
 
+/// Whether a request of `kmip_encrypt_request_set_aead` (`encrypts`) or of
+/// `kmip_decrypt_request_set_aead`, with the same `algorithm`, still says what they
+/// filled, after the program changed it: the same *Cryptographic Parameters*
+/// (`parameters`), all the data in one part (`in_parts`: whether it has an *Init
+/// Indicator*, a *Final Indicator* or a *Correlation Value*), and a nonce of `iv_len`
+/// bytes and a tag of `tag_len`. To encrypt the server makes the nonce, so `iv_len` is 0,
+/// and `tag_len` is not looked at. If not, it fails with `KMIP_STATUS_INVALID_REQUEST`.
+/// From 2.0.0 on.
+///
+/// # Safety
+/// `parameters` is null or an item of this library; `error` null or a place for an error.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_aead_check(
+    algorithm: u32,
+    encrypts: bool,
+    parameters: *const kmip_item,
+    in_parts: bool,
+    iv_len: usize,
+    tag_len: usize,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let its = aead(algorithm, encrypts)?;
+        let sent = crate::item::given(parameters)?.map(|item| {
+            in_any_version(|version| {
+                CryptographicParameters::decode(item, Tag::CryptographicParameters, version)
+            })
+        });
+        let (sent, tag) = (sent.transpose()?, (!encrypts).then_some(tag_len));
+        Ok(EncryptedData::check_sent(
+            &its,
+            sent.as_ref(),
+            in_parts,
+            iv_len,
+            tag,
+        )?)
+    })
+}
+
 /// Whether an answer of `data_len` bytes to a request of
 /// `kmip_decrypt_request_set_aead` has all of the `encrypted_len` that were encrypted.
 /// If not, it fails with `KMIP_STATUS_INVALID_RESPONSE`. From 2.0.0 on.

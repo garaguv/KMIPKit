@@ -565,16 +565,6 @@ public class KmipKitProperties {
     }
 
     /**
-     * Refuses {@code kmipkit.require-subject-alt-name}, which is gone: Spring would pass over a property it does not know.
-     *
-     * @param required its value
-     */
-    public void setRequireSubjectAltName(boolean required) {
-        throw new IllegalArgumentException("kmipkit.require-subject-alt-name is what is always done from 2.0.0 on: take it "
-            + "out; for a certificate with only a Common Name, kmipkit.allow-common-name=true");
-    }
-
-    /**
      * Gives {@code kmipkit.disable-tls-session-reuse}.
      *
      * @return its value

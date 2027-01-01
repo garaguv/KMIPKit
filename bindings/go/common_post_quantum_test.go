@@ -177,6 +177,10 @@ func TestCommonPostQuantumSeedRefused(t *testing.T) {
 	isRefusedWithoutSeed(t, err, "KMIP 2.1")
 	_, err = before.GetPrivateKeySeed(ctx, kmipkit.TextID("a"))
 	isRefusedWithoutSeed(t, err, "KMIP 2.1")
+	short, _, _ := s.shortcutsOf(t, "3.0,short-seed", "")
+	key := must(short.RegisterPrivateKeySeed(ctx, 61, right, sign)).UniqueIdentifier
+	_, err = short.GetPrivateKeySeed(ctx, key)
+	isSaid(t, err, kmipkit.StatusInvalidResponse, "has 32 bytes")
 }
 
 func TestCommonPostQuantumKeyInAFile(t *testing.T) {

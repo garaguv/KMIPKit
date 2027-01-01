@@ -57,7 +57,7 @@ internal static class Json
     internal static JsonArray Texts(IEnumerable<string> texts) => new([.. texts.Select(text => JsonValue.Create(text))]);
 
     /// <summary>
-    /// The identifier <paramref name="name"/>, of the kind next to it (none, from a library before 1.5.0); or null.
+    /// The identifier <paramref name="name"/>, of the kind next to it, or of none if it says none; or null.
     /// </summary>
     internal static Id? Id(this JsonElement json, string name) =>
         AgilityNative.Named(json.Text(name), json.Number(name + "_kind") ?? 0);

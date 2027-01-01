@@ -71,8 +71,6 @@ func (p *kmipProvider) Schema(_ context.Context, _ provider.SchemaRequest, respo
 				Description: "A PEM file with the revocation lists that the server's certificate and its chain are looked for in: that of every authority of the chain. `KMIP_CRL_FILE`. Default: nothing is checked."},
 			"allow_common_name": schema.BoolAttribute{Optional: true,
 				Description: "Takes the certificate of the server by its Common Name, if it has no host name in its Subject Alternative Name. Default: `false`, the name is looked for only there."},
-			"require_subject_alt_name": schema.BoolAttribute{Optional: true,
-				Description: "Gone from 2.0.0 on, and refused: it is what is always done."},
 			"disable_tls_session_reuse": schema.BoolAttribute{Optional: true,
 				Description: "Makes a whole TLS handshake for every connection. Default: `false`, a later connection offers the TLS session of an earlier one."},
 			"kmip_version": schema.StringAttribute{Optional: true,

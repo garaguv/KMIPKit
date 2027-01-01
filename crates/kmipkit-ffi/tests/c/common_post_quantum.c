@@ -356,6 +356,24 @@ static void common_post_quantum_seed_refused(void)
     REFUSED(kmip_get(client, &asks, &given, &error), KMIP_STATUS_INVALID_REQUEST,
             "KMIP 2.1");
     kmip_client_free(client);
+
+    client = on("3.0,short-seed");
+    attributes = kmip_attributes_new();
+    object = NULL;
+    GOES(kmip_register_request_set_private_key_seed(&registers, attributes, &object, of, digits,
+                                                    sizeof digits, usage, &error));
+    GOES(kmip_register(client, &registers, &registered, &error));
+    asks.unique_identifier = registered.unique_identifier;
+    GOES(kmip_get(client, &asks, &given, &error));
+    kmip_buffer seed = KMIP_BUFFER_INIT;
+    REFUSED(kmip_object_private_key_seed(given.object, &seed, &error), KMIP_STATUS_INVALID_RESPONSE,
+            "has 32 bytes");
+    CHECK(seed.data == NULL);
+    kmip_response_free(&given);
+    kmip_response_free(&registered);
+    kmip_item_free(object);
+    kmip_attributes_free(attributes);
+    kmip_client_free(client);
 }
 
 static void has_algorithm(kmip_client *client, kmip_id id, uint32_t of)

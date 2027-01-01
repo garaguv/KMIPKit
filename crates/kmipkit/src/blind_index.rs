@@ -124,7 +124,7 @@ impl BlindIndex {
         })
     }
 
-    /// A new random key that opens for any column, as those of 1.5: for one
+    /// A new random key that opens for any column: for one
     /// that several columns share, or that a program older than 1.6.0 reads. For
     /// any other, [`BlindIndex::new_key`]. From 2.0.0 on.
     pub fn new_key_for_any_column(

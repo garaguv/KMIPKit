@@ -182,6 +182,10 @@ public sealed class CommonPostQuantumTest
         await Said("KMIP 2.1", () => before.Client.RegisterPrivateKeySeed(61, right, sign).Send());
         await Said("KMIP 2.1", () => before.Client.ImportPrivateKeySeed(Id.Of("a"), 61, right, sign).Send());
         await Said("KMIP 2.1", () => before.Client.GetPrivateKeySeed("a").Send());
+        using var brief = new On("3.0,short-seed");
+        Id key = brief.Client.RegisterPrivateKeySeed(61, right, sign).Send().UniqueIdentifier!;
+        await Refused(
+            ErrorKind.InvalidResponse, "has 32 bytes", () => Task.FromResult(brief.Client.GetPrivateKeySeed(key).Send()));
     }
 
     [Fact]

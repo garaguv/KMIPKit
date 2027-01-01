@@ -804,6 +804,13 @@ fn a_file_goes_in_parts() {
     let whole = digest(stream.part_size(16), &path).unwrap();
     assert_eq!(whole.data.unwrap()[..], openssl::sha::sha256(DATA));
     assert_eq!(wire.fields().len(), DATA.len().div_ceil(16));
+    let stream = client.hash(sha256(), b"").in_parts().unwrap();
+    digest(stream.part_size(0), &path).unwrap();
+    assert_eq!(
+        wire.fields().len(),
+        1,
+        "0 is the size there is if none is said"
+    );
     for (size, path, why) in [
         (16, &folder.join("none"), "cannot be read"),
         (15, &path, "from 16"),

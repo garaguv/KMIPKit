@@ -38,7 +38,6 @@ type settings struct {
 	Signatures    types.String `tfsdk:"signature_algorithms"`
 	CRLFile       types.String `tfsdk:"crl_file"`
 	CommonName    types.Bool   `tfsdk:"allow_common_name"`
-	AltNameOnly   types.Bool   `tfsdk:"require_subject_alt_name"`
 	WholeTLS      types.Bool   `tfsdk:"disable_tls_session_reuse"`
 	KMIPVersion   types.String `tfsdk:"kmip_version"`
 	Profile       types.String `tfsdk:"profile"`
@@ -94,9 +93,6 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 		// An attribute that is not as KMIP defines it does not hide the
 		// others: a resource reads the few it asks for.
 		UnreadableAttributes: kmipkit.UnreadableAttributesKeep,
-	}
-	if !s.AltNameOnly.IsNull() {
-		wrong("require_subject_alt_name", "It is what is always done from 2.0.0 on: take it out; for a certificate with only a Common Name, allow_common_name = true.")
 	}
 	if options.Host == "" {
 		wrong("host", "It is not set: give host, or the variable KMIP_HOST.")

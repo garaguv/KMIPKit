@@ -7,12 +7,13 @@ import asyncio
 import signal
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Awaitable, Callable, Iterator
 from typing import Any
 
 import pytest
 
 from kmipkit import (
+    AnswerKept,
     AsyncPool,
     Call,
     Client,
@@ -22,6 +23,7 @@ from kmipkit import (
     Pending,
     Pool,
     Retry,
+    aio,
     byok,
 )
 from kmipkit.constants import (
@@ -221,3 +223,83 @@ def test_what_is_marked_as_once_is_not_sent_again(servers: Servers) -> None:
         assert servers.sent(port, "Locate") == 4
 
     asyncio.run(asked())
+
+
+def test_a_cancellation_has_the_answer_that_had_come(
+    servers: Servers, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The server gives the answer to a *Poll* once: the cancellation goes up, and has the
+    one that the library had, whether the loop had given it to the task or not yet."""
+
+    async def before_the_loop(pool: AsyncPool, value: bytes) -> None:
+        waiting = asyncio.ensure_future(pool.wait_for(value, seconds=None, every=0.005))
+        await asyncio.sleep(0)
+        # Meanwhile the loop does nothing, and the answer comes.
+        time.sleep(0.5)
+        waiting.cancel("enough")
+        try:
+            await waiting
+        finally:
+            assert waiting.cancelled()
+
+    async def before_the_task(pool: AsyncPool, value: bytes) -> None:
+        settle = aio._settle
+        waiting = asyncio.ensure_future(pool.wait_for(value, seconds=None, every=0.005))
+
+        def and_then_cancel(future: Any, outcome: Any) -> None:
+            settle(future, outcome)
+            waiting.cancel("enough")
+
+        with monkeypatch.context() as patched:
+            patched.setattr(aio, "_settle", and_then_cancel)
+            await waiting
+
+    async def straight(pool: AsyncPool, value: bytes) -> None:
+        task = asyncio.current_task()
+        assert task is not None
+        # When the loop goes on, first it cancels this, and then gives the answer.
+        asyncio.get_running_loop().call_soon(time.sleep, 0.5)
+        asyncio.get_running_loop().call_soon(task.cancel, "enough")
+        try:
+            await pool.wait_for(value, seconds=None, every=0.005)
+        finally:
+            assert task.cancelling() == 1
+            task.uncancel()
+
+    async def within_a_time(pool: AsyncPool, value: bytes) -> None:
+        asyncio.get_running_loop().call_soon(time.sleep, 0.5)
+        try:
+            async with asyncio.timeout(0.2):
+                await pool.wait_for(value, seconds=None, every=0.005)
+        except TimeoutError as late:
+            assert late.__cause__ is not None
+            raise late.__cause__ from late.__cause__.__cause__
+        except asyncio.CancelledError:
+            pytest.fail("a time that ended is a cancellation that nobody asked for")
+
+    for cancelled in (before_the_loop, before_the_task, straight, within_a_time):
+        given = to(servers, "Create:Defers:0")
+        with Client(given) as client, pytest.raises(Pending) as asked:
+            client.create_aes_key(
+                256,
+                KeyPurpose.ENCRYPT,
+                call=Call(asynchronous=AsynchronousIndicator.OPTIONAL),
+            )
+
+        async def main(
+            how: Callable[[AsyncPool, bytes], Awaitable[None]], given: Options, value: bytes
+        ) -> None:
+            async with AsyncPool(given, 1) as pool:
+                with pytest.raises(asyncio.CancelledError) as raised:
+                    await how(pool, value)
+                # `asyncio.timeout` of Python 3.11 knows a cancellation by its exact type.
+                assert type(raised.value) is asyncio.CancelledError
+                kept = raised.value.__cause__
+                assert isinstance(kept, AnswerKept)
+                polled = kept.answer
+                assert isinstance(polled, PollResponse)
+                assert CreateResponse.from_poll(polled, Version.V2_1).unique_identifier
+                if how is not within_a_time:
+                    assert raised.value.args == ("enough",)
+
+        asyncio.run(main(cancelled, given, asked.value.correlation_value))

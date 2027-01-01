@@ -54,6 +54,20 @@ Bytes decrypt(
     return call.send().bytes();
 }
 
+/// What a line says after the call.
+template <typename Call>
+void something_else(Call& call, const std::string& what) {
+    if (what == "nonce") {
+        call.iv(Bytes(requires { call.authenticated_encryption_tag(Bytes(1)); } ? 11 : 12));
+    } else if (what == "parameters") {
+        call.cryptographic_parameters(kmipkit::parameters::aes_cbc_pkcs5(false));
+    } else if (what == "parts") {
+        call.first_part();
+    } else if constexpr (requires { call.authenticated_encryption_tag(Bytes(1)); }) {
+        call.authenticated_encryption_tag(Bytes(1));
+    }
+}
+
 std::optional<spec::HashingAlgorithm> hash_of(const std::string& name) {
     if (name == "-") {
         return std::nullopt;
@@ -168,6 +182,27 @@ int main() {
                 }
             }
         }},
+        {"common_shortcut_data_with_something_else_said", [] {
+            On on("plain");
+            const Id key = Id::of("a-key");
+            const EncryptedData given{key, Bytes(12), text("abc"), Bytes(16)};
+            for (const auto& row : rows("shortcut_data_with_something_else_said")) {
+                const auto each = [&](auto call, auto& after) {
+                    something_else(call, row[1]);
+                    refused(ErrorKind::InvalidRequest, row[2], [&] { call.validate(); });
+                    refused(ErrorKind::InvalidRequest, row[2], [&] { (void)call.send(); });
+                    something_else(after, row[1]);
+                    refused(ErrorKind::InvalidRequest, row[2], [&] { (void)after.send().get(); });
+                };
+                if (row[0] == "decrypt") {
+                    auto after = on.pool.decrypt_aes_gcm(given);
+                    each(on.client.decrypt_aes_gcm(given), after);
+                } else {
+                    auto after = on.pool.encrypt_aes_gcm(key, text("a text"));
+                    each(on.client.encrypt_aes_gcm(key, text("a text")), after);
+                }
+            }
+        }},
         {"common_shortcut_object_by_its_name", [] {
             for (const auto& row : rows("shortcut_object_by_its_name")) {
                 On on(row[0]);
@@ -210,6 +245,35 @@ int main() {
                 KMIP_CHECK(Structures::key_bytes(object, Version::V2_1).bytes() == unhex_bytes(row[6]));
                 const EncryptedData encrypted = on.client.encrypt_aes_gcm(made, text("a text")).send();
                 KMIP_CHECK(on.client.decrypt_aes_gcm(encrypted).send().bytes() == text("a text"));
+            }
+        }},
+        {"common_shortcut_attributes_said_twice", [] {
+            On on("plain");
+            const auto [wrapping, key] = two_keys(on.client);
+            const Bytes wrapped = on.client.get_wrapped_key(key, wrapping).send();
+            const auto decrypt = spec::CryptographicUsageMask::Decrypt;
+            const Item mask = Item::mask(spec::Tag::CryptographicUsageMask, spec::to_raw(decrypt));
+            const Id from = on.client.create_aes_key(256, kmipkit::KeyPurpose::Encrypt)
+                                .usage(spec::CryptographicUsageMask::DeriveKey).active().send().unique_identifier;
+            const Id derived = on.client.derive_aes_key_hkdf(from, 256, kmipkit::KeyPurpose::Encrypt, {}, text("a"))
+                                   .attribute(mask).active().send().unique_identifier;
+            const Id imported = on.client.import_wrapped_key(
+                Id("an"), spec::CryptographicAlgorithm::AES, 128, wrapped, wrapping, kUses)
+                                    .attribute(mask).active().send().unique_identifier;
+            const auto pair = on.client.create_ec_key_pair(spec::RecommendedCurve::P256, kmipkit::KeyPurpose::Sign)
+                                  .attribute(Item::date_time(spec::Tag::ActivationDate, 1)).active().send();
+            int at = 0;
+            for (const Id& id : {derived, imported, pair.private_key_unique_identifier, pair.public_key_unique_identifier}) {
+                const auto says = on.client.get_attributes(id).attribute(spec::Tag::CryptographicUsageMask)
+                                      .attribute(spec::Tag::ActivationDate).send();
+                int masks = 0, dates = 0;
+                for (std::size_t n = 0; n < says.attributes.size(); ++n) {
+                    masks += says.attributes.at(n).tag() == spec::Tag::CryptographicUsageMask ? 1 : 0;
+                    dates += says.attributes.at(n).tag() == spec::Tag::ActivationDate ? 1 : 0;
+                }
+                KMIP_CHECK_EQ(masks, 1);
+                KMIP_CHECK_EQ(dates, 1);
+                KMIP_CHECK(at++ > 1 || *says.attributes.get(spec::Tag::CryptographicUsageMask) == mask);
             }
         }},
         {"common_shortcut_key_derived_refused", [] {
@@ -270,7 +334,8 @@ int main() {
         {"common_shortcut_key_that_is_not_wrapped", [] {
             const std::vector<std::pair<std::string, std::string>> servers{
                 {"in-clear", "without wrapping it"}, {"another-key", "and not with"},
-                  {"another-way", "and not with AESKeyWrapPadding"}};
+                  {"another-way", "and not with AESKeyWrapPadding"},
+                  {"another-algorithm", "and not with AES"}};
             for (const auto& [words, why] : servers) {
                 On on(words);
                 const auto keys = two_keys(on.client);

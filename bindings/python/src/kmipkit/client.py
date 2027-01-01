@@ -55,7 +55,6 @@ from ._core import (
 )
 from ._core import _given as _given_settings
 from ._life import Life, Uncopied, closed_meanwhile, received, taken
-from ._removed import Removed, in_seconds, seconds_of, without
 from ._values import (
     Time,
     buffer,
@@ -113,8 +112,7 @@ def _lib() -> Any:
 # ---------------------------------------------------------------------------
 
 
-@without(**in_seconds("delay", "max_delay"))
-@dataclass(kw_only=True)
+@dataclass(kw_only=True, slots=True, weakref_slot=True)
 class Retry:
     """When to send a request again after the connection failed.
 
@@ -711,12 +709,7 @@ if TYPE_CHECKING:
         def __set__(self, instance: object, value: Sequence[Item | Structure]) -> None: ...
 
 
-@without(
-    require_subject_alt_name="it is what is always done, so take it out; for a certificate with "
-    "only a Common Name, write allow_common_name=True",
-    **in_seconds("timeout", "connect_timeout", "exchange_timeout", "pool_wait"),
-)
-@dataclass(kw_only=True)
+@dataclass(kw_only=True, slots=True, weakref_slot=True)
 class Options:
     """Everything that can be said of a connection. Only `host` is required
     (from 1.6.0 on, not by `check_tls`): what is 0, empty or None is the default of the library
@@ -960,7 +953,7 @@ class Options:
     def __setattr__(self, name: str, value: object) -> None:
         if name == "credentials":
             value = _convert.as_items(value)
-        super().__setattr__(name, value)
+        object.__setattr__(self, name, value)  # super() is of the class without its slots
 
     def __repr__(self) -> str:
         """The options without the secrets, and `https_path` without its query,
@@ -1439,18 +1432,6 @@ def say_tls(transport: object, out: int) -> None:
         _log.error("tls_details of a transport failed", exc_info=error)
 
 
-def in_time(transport: object) -> None:
-    """Refuses a transport whose times are those of before 2.0.0: it would take
-    seconds for milliseconds."""
-    timeout = getattr(transport, "exchange_timeout_ms", None)
-    for old, now in (
-        ("limit_next_exchange", "limit_exchange(seconds)"),
-        ("exchange_timeout_ms", f"{seconds_of('exchange_timeout', timeout)}, in seconds"),
-    ):
-        if hasattr(transport, old):
-            raise TypeError(f"{old} of a transport is gone from 2.0.0 on: write {now}")
-
-
 def _transport_functions(transport: Transport) -> Any:
     fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_transport._fields_}
 
@@ -1506,7 +1487,6 @@ def _transport_functions(transport: Transport) -> Any:
     c.close = fields["close"](close)
     say_carried(c, transport)
     c.tls_details = fields["tls_details"](lambda _user, out: say_tls(transport, out))
-    in_time(transport)
     limiter: Any = getattr(transport, "limit_exchange", None)
     if callable(limiter):
         c.limit_next_exchange = fields["limit_next_exchange"](limit)
@@ -1579,8 +1559,6 @@ class _Changeable(Uncopied):
         from the start."""
         keep = _convert.Keep()
         self._change("add_vendor", byref(_vendor(vendor, keep)))
-
-    set_unreadable_attributes = Removed("write set_settings(Settings(unreadable_attributes=...))")
 
     def set_settings(self, settings: Settings) -> None:
         """Changes the settings from now on: what `settings` says over what
@@ -1691,8 +1669,6 @@ class Client(_Changeable, Operations, InParts):
     function it calls during a call (the trace, a transport, a handler)
     cannot use it or close it: that raises `RuntimeError`.
     """
-
-    send_batch = Removed("write batch.send()")
 
     _CHANGES: ClassVar[dict[str, str]] = {
         "add_credential": "kmip_client_add_credential",
@@ -2556,9 +2532,6 @@ class Pool(Uncopied):
             client.close()
             raise ClosedError("the pool was closed")
         return client
-
-    get = Removed("write acquire()")
-    try_get = Removed("write try_acquire()")
 
     def acquire(self) -> Client:
         """A connection of the pool, waiting for one if all are in use (as

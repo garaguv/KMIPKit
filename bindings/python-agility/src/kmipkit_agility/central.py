@@ -331,7 +331,7 @@ class CentralServer(Owned):
         seconds; negative: for ever); `accept_timeout`, how long each wait
         for a connection lasts before it waits again (None: 5 minutes;
         negative: for as long as it takes); `max_message_size`, in bytes (0:
-        2 MiB; 16 MiB before 1.6.0); and `max_depth`, the deepest nesting accepted (0: 64; at most
+        2 MiB); and `max_depth`, the deepest nesting accepted (0: 64; at most
         128).
 
         From 1.6.0 on, as those of a `kmipkit.Listener`: `crl_file`, `crl_pem`

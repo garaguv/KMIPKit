@@ -26,8 +26,9 @@ server, a name that was moved.
    is destroyed (KMIP 3.0 §6.1.20). Between them the object has to be seen destroyed.
 5. **A step goes on the connection that was looked at**, and does not open another: if it is lost, the
    server and the object are looked at again. A client that waits for a server to come back and then
-   destroys acts on what it read before, or on another server. Where each request has a connection of its
-   own there is a look before each step, and the step opens one, once.
+   destroys acts on what it read before, or on another server. After the third loss nothing else is sent, and
+   a client with a connection for each request is refused: a look on one connection says nothing of who is at the
+   other end of the next.
 6. **`confirmed` only if *Obliterate* went well and the server then says that there is no such object.** Not found
    at any other moment is not taken for destroyed: a server says so of what a client may not see.
 7. **KMIP 3.0 only**, refused before anything is sent in another version.

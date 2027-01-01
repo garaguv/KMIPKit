@@ -33,12 +33,7 @@ let opened: Library<ffi.Functions> | undefined;
  * Not needed: it is loaded the first time it is used. A program calls this first to say which file
  * to use. One of another binary interface is refused, with a `LibraryError`.
  */
-export function loadLibrary(path?: string, ...more: never[]): void {
-  if (more.length > 0) {
-    throw new TypeError(
-      'loadLibrary takes the path alone: the binary interface is always checked, from 2.0.0 on',
-    );
-  }
+export function loadLibrary(path?: string): void {
   if (path !== undefined && typeof path !== 'string') {
     throw new TypeError(`the path of the library is a string, not ${kindOf(path)}`);
   }

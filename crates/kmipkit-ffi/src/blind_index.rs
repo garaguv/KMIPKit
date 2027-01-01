@@ -39,8 +39,7 @@ unsafe fn made(
     unsafe { kmip_buffer::give(sealed_key, made) }
 }
 
-/// A new random key for the fingerprints that opens for any column, as those
-/// of 1.5, sealed by `envelope`, with one *Encrypt* of `client` (none if a data
+/// A new random key for the fingerprints that opens for any column, sealed by `envelope`, with one *Encrypt* of `client` (none if a data
 /// key is reused): `sealed_key`
 /// receives it. For one that several columns share, or that a program older
 /// than 1.6.0 reads; for any other, `kmip_blind_index_new_key`. The program

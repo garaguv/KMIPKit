@@ -544,8 +544,8 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         let Some(flag) = flags().find(|flag| flag.name == name) else {
             // Not its value, which may be a password.
             let option = argument.split('=').next().unwrap_or_default();
-            return Err(Failure::Usage(crate::server::gone(&name).unwrap_or_else(
-                || format!("{option}: no such option (kmipkit --help)"),
+            return Err(Failure::Usage(format!(
+                "{option}: no such option (kmipkit --help)"
             )));
         };
         if flag.value.is_empty() {

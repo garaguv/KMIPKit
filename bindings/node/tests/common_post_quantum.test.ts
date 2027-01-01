@@ -175,6 +175,9 @@ test('common_post_quantum_seed_refused', async () => {
   ]) {
     await said(call, 'KMIP 2.1');
   }
+  const short = (await on('3.0,short-seed')).client;
+  const key = (await short.registerPrivateKeySeed(61, seed, sign)).uniqueIdentifier;
+  await refused(() => short.getPrivateKeySeed(key), k.InvalidResponse, 'has 32 bytes');
 });
 
 test('common_post_quantum_key_in_a_file', async (t) => {

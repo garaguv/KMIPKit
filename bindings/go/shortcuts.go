@@ -143,8 +143,8 @@ func (o AttributeOption) said(list **Attributes) {
 func (o AttributeOption) applyCreate(r *CreateRequest)     { o.said(&r.Attributes) }
 func (o AttributeOption) applyRegister(r *RegisterRequest) { o.said(&r.Attributes) }
 func (o AttributeOption) applyLocate(r *LocateRequest)     { o.to(&r.Attributes) }
-func (o AttributeOption) applyReKey(r *ReKeyRequest)       { o.to(&r.Attributes) }
-func (o AttributeOption) applyCertify(r *CertifyRequest)   { o.to(&r.Attributes) }
+func (o AttributeOption) applyReKey(r *ReKeyRequest)       { o.said(&r.Attributes) }
+func (o AttributeOption) applyCertify(r *CertifyRequest)   { o.said(&r.Attributes) }
 
 // applyCreateKeyPair is said for both keys: a usage takes the place of those that
 // each key has, which would win over it.

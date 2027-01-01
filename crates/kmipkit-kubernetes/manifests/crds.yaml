@@ -152,10 +152,6 @@ spec:
                 description: How often the connection is tried again, in seconds.
                 minimum: 10.0
                 type: integer
-              requireSubjectAltName:
-                description: "Gone from 2.0.0 on, and refused: it is what is always done."
-                nullable: true
-                type: boolean
               secretName:
                 description: |-
                   The Secret of this namespace that says who the client is: `tls.crt`

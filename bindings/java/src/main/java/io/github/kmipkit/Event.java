@@ -77,7 +77,7 @@ public record Event(
     private static final long CALL_USER = Layouts.offset(Structs.KMIP_EVENT, "call_user");
 
     /**
-     * An event with the fields it had before 1.2.0: those of a call are null or 0.
+     * An event without the fields of a call, which are null or 0.
      *
      * @param kind what happened
      * @param text the event as text
@@ -97,7 +97,7 @@ public record Event(
     }
 
     /**
-     * An event with the fields it had before 1.6.0: {@link #nothingWasSent} is false.
+     * An event that does not say whether nothing was sent: {@link #nothingWasSent} is false.
      *
      * @param kind what happened
      * @param text the event as text

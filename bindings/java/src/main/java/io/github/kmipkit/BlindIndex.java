@@ -110,7 +110,7 @@ public final class BlindIndex implements AutoCloseable {
     }
 
     /**
-     * A new random key that opens for any column, as those of 1.5: for one that
+     * A new random key that opens for any column: for one that
      * several columns share, or that a program older than 1.6.0 reads. For any
      * other, {@link #newKey}. From 2.0.0 on.
      *

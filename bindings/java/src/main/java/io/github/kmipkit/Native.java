@@ -5303,6 +5303,10 @@ final class Native {
      * one has. If the pool was freed, the connection was closed with it. Null is
      * accepted. From 1.5.0 on.
      *
+     * Not to be called from the {@code tls_details} of a {@code kmip_async_transport} for the client
+     * whose pool is being asked, nor from its {@code close} for the client being freed: what called
+     * that function still uses the client.
+     *
      * Only in a library built with its feature {@code async} (the default).
      */
     static void kmip_async_client_free(MemorySegment client) {
@@ -5963,9 +5967,7 @@ final class Native {
     /**
      * The bytes of the {@code kmip_handler} that this library knows: less than those of
      * the header, and it does not know the last functions. For a program that may
-     * run with a library older than its header, before it sets {@code on_discover_versions}
-     * or {@code on_set_endpoint_role}: kmipkit_c 1.6.1 and before do not have this function,
-     * and leave those two without a word. From 2.0.0 on the library refuses a
+     * run with a library older than its header: one refuses a {@code kmip_handler} that sets a
      * function that it does not know. From 2.0.0 on.
      */
     static long kmip_handler_size() {
@@ -6909,6 +6911,27 @@ final class Native {
     static int kmip_decrypt_check(long ivLen, long tagLen, MemorySegment error) {
         try {
             return (int) KMIP_DECRYPT_CHECK.invokeExact(ivLen, tagLen, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_AEAD_CHECK =
+        Library.function("kmip_aead_check", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_BOOLEAN, ADDRESS, JAVA_BOOLEAN, JAVA_LONG, JAVA_LONG, ADDRESS));
+
+    /**
+     * Whether a request of {@code kmip_encrypt_request_set_aead} ({@code encrypts}) or of
+     * {@code kmip_decrypt_request_set_aead}, with the same {@code algorithm}, still says what they
+     * filled, after the program changed it: the same <em>Cryptographic Parameters</em>
+     * ({@code parameters}), all the data in one part ({@code in_parts}: whether it has an <em>Init</em>
+     * Indicator*, a <em>Final Indicator</em> or a <em>Correlation Value</em>), and a nonce of {@code iv_len}
+     * bytes and a tag of {@code tag_len}. To encrypt the server makes the nonce, so {@code iv_len} is 0,
+     * and {@code tag_len} is not looked at. If not, it fails with {@code KMIP_STATUS_INVALID_REQUEST}.
+     * From 2.0.0 on.
+     */
+    static int kmip_aead_check(int algorithm, boolean encrypts, MemorySegment parameters, boolean inParts, long ivLen, long tagLen, MemorySegment error) {
+        try {
+            return (int) KMIP_AEAD_CHECK.invokeExact(algorithm, encrypts, parameters, inParts, ivLen, tagLen, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -8059,8 +8082,7 @@ final class Native {
         Library.function("kmip_blind_index_new_key_for_any_column", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * A new random key for the fingerprints that opens for any column, as those
-     * of 1.5, sealed by {@code envelope}, with one <em>Encrypt</em> of {@code client} (none if a data
+     * A new random key for the fingerprints that opens for any column, sealed by {@code envelope}, with one <em>Encrypt</em> of {@code client} (none if a data
      * key is reused): {@code sealed_key}
      * receives it. For one that several columns share, or that a program older
      * than 1.6.0 reads; for any other, {@code kmip_blind_index_new_key}. The program
@@ -9460,7 +9482,7 @@ final class Native {
      * {@code kmip_tls_details_set}: called each time {@code kmip_client_copy_tls_detail}
      * asks, on its thread. The three texts above are then not looked at.
      * Null: they are what is said. From 1.5.0 on, as every field that
-     * follows: an earlier library does not look at them.
+     * follows.
      */
     static final FunctionDescriptor KMIP_TRANSPORT_TLS_DETAILS =
         FunctionDescriptor.ofVoid(ADDRESS, ADDRESS);
@@ -9515,7 +9537,7 @@ final class Native {
      * {@code kmip_async_pool_copy_tls_details} asks while no request is under way, on
      * its thread, and once when the pool is made. As {@code close}, it must not wait for a
      * lock that the thread in {@code kmip_async_pool_free} holds. From 1.5.0 on, as the field
-     * that follows: an earlier library does not look at them.
+     * that follows.
      */
     static final FunctionDescriptor KMIP_ASYNC_TRANSPORT_TLS_DETAILS =
         FunctionDescriptor.ofVoid(ADDRESS, ADDRESS);
@@ -10004,6 +10026,7 @@ final class Native {
         "kmip_encrypted_check",
         "kmip_decrypt_request_set_aead",
         "kmip_decrypt_check",
+        "kmip_aead_check",
         "kmip_decrypted_check",
         "kmip_locate_request_set_name",
         "kmip_located_one",

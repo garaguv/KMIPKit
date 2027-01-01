@@ -447,8 +447,6 @@ def test_common_server_named_by_its_common_name(servers: Servers) -> None:
     with pytest.raises(kmipkit.TlsError, match="Subject Alternative Name"):
         Client(options(servers, **named))
     Client(options(servers, **named, allow_common_name=True)).close()
-    with pytest.raises(TypeError, match=r"is gone from 2\.0\.0 on: .* allow_common_name=True"):
-        options(servers, **named, require_subject_alt_name=True)
 
 
 ENCRYPTED_KEY_PASSPHRASE = "kmipkit test passphrase"

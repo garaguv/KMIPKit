@@ -618,7 +618,7 @@ public:
     }
 
     ReKeyCall& attribute(Item item) {
-        this->present(this->request_.attributes).add_item(std::move(item));
+        this->present(this->request_.attributes).say(std::move(item));
         return *this;
     }
 };
@@ -653,7 +653,7 @@ public:
     }
 
     CertifyCall& attribute(Item item) {
-        this->present(this->request_.attributes).add_item(std::move(item));
+        this->present(this->request_.attributes).say(std::move(item));
         return *this;
     }
 };
@@ -671,7 +671,7 @@ public:
     }
 
     DeriveKeyCall& attribute(Item item) {
-        this->request_.attributes.add(std::move(item));
+        this->request_.attributes.say(std::move(item));
         return *this;
     }
 
@@ -695,7 +695,7 @@ public:
     }
 
     ImportCall& attribute(Item item) {
-        this->request_.attributes.add(std::move(item));
+        this->request_.attributes.say(std::move(item));
         return *this;
     }
 

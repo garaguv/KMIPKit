@@ -2013,7 +2013,7 @@ data KEM,DeriveKey:Refuses:PermissionDenied error -
 case kem_key_refused_before_sending
 row An AES key that two sides have from a KEM
 server test
-do With the key "key", decapsulates as many zeros as the line says, for the bits and the information of the line; and encapsulates for the same, if it says "both". The first is with KMIP 2.1, which has no KEM; the others with 3.0.
+do With the key "key", decapsulates as many zeros as the line says, for the bits and the information of the line; and encapsulates for the same, if it says "both". Then encapsulates for 256 bits and the information `orders` with a usage that is empty, but for C and Go, where 0 is one not given. The first is with KMIP 2.1, which has no KEM; the others with 3.0.
 then Each is an error, and nothing is sent.
 data Streams 256 6f7264657273 1088 both
 data KEM 100 6f7264657273 1088 both
@@ -2061,6 +2061,19 @@ data before 11 16 the_nonce_has_12_bytes
 data before 12 15 the_tag_has_16_bytes
 data before 12 0 the_tag_has_16_bytes
 
+case shortcut_data_with_something_else_said
+row Data encrypted and decrypted in one call
+server test
+do On the server `plain`, with a key of any name, encrypts and decrypts with AES-GCM, and says after the call what each line says, where the language has a way to: a `tag` of 1 byte, a `nonce` (of 11 bytes to decrypt, and of 12 to encrypt), the `parameters` of AES-CBC, or that it is the first of several `parts`. Checks it without sending it, where there is a way to, and sends it, with a client and with an asynchronous pool.
+then Each is an error of an invalid request that says the words of the line, with a space for each `_`, and nothing was sent. A language that has no way to say it takes no such argument.
+data decrypt tag the_tag_has_16_bytes
+data decrypt nonce the_nonce_has_12_bytes
+data decrypt parameters the_Cryptographic_Parameters
+data decrypt parts in_one_part
+data encrypt nonce the_server_makes_the_nonce
+data encrypt parameters the_Cryptographic_Parameters
+data encrypt parts in_one_part
+
 case shortcut_object_by_its_name
 row An object by its name
 server test
@@ -2084,6 +2097,12 @@ data hkdf 0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b - - 256 - 8da4e775a563c18
 data pbkdf2 636f727265637420686f727365206261747465727920737461706c65 000102030405060708090a0b0c0d0e0f - 256 - ef177144eec9420cbc1093d2a8b344a92bc506d0d4ec9c028dd19f8324d8c1e6
 data pbkdf2 636f727265637420686f727365206261747465727920737461706c65 000102030405060708090a0b0c0d0e0f 1000 128 - a69b179e3add3c1e0aaf227a0eb3aa2a
 data pbkdf2 636f727265637420686f727365206261747465727920737461706c65 000102030405060708090a0b0c0d0e0f 210000 256 SHA_512 b5f3fa7459cc14b9bce1eac5142fe1583cdbe9f02300f080b3446f24b8aee716
+
+case shortcut_attributes_said_twice
+row A key, or a pair, of one kind made in one call
+server test
+do On the server `plain`, derives an active AES key with HKDF, and imports a key wrapped with another, active, both to encrypt and decrypt; and says of each, besides, a *Cryptographic Usage Mask* of 8, to decrypt. Makes a pair of P-256 to sign with an *Activation Date* of the second 1, and active besides.
+then Each has one *Cryptographic Usage Mask*, which is 8 in the first two, and one *Activation Date*.
 
 case shortcut_key_derived_refused
 row An AES key derived from another or from a password
@@ -2110,8 +2129,8 @@ data 2
 case shortcut_key_that_is_not_wrapped
 row A key wrapped with another, read, registered and imported
 server test
-do The same as the line 0 on the servers `in-clear`, `another-key` and `another-way`, up to the reading. Then, on `plain`, registers and imports as an AES key of 128 bits wrapped with a key of any name the bytes that each line of `before` has, for the usage that it says, in decimal, and with the length that it says.
-then The first three are of an invalid response, and say `without wrapping it`, `and not with` and `and not with AESKeyWrapPadding`. The others are errors of the kind of the line that say its words, with a space for each `_`, and nothing was sent.
+do The same as the line 0 on the servers `in-clear`, `another-key`, `another-way` and `another-algorithm`, up to the reading. Then, on `plain`, registers and imports as an AES key of 128 bits wrapped with a key of any name the bytes that each line of `before` has, for the usage that it says, in decimal, and with the length that it says.
+then The first four are of an invalid response, and say `without wrapping it`, `and not with`, `and not with AESKeyWrapPadding` and `and not with AES`. The others are errors of the kind of the line that say its words, with a space for each `_`, and nothing was sent.
 data before 16 12 128 Configuration not_a_key_of_128_bits_wrapped
 data before 24 12 100 Configuration whole_bytes
 data before 24 12 512 Configuration no_key_of_64_bytes
@@ -2184,8 +2203,8 @@ data 59 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20212223
 case post_quantum_seed_refused
 row A post-quantum private key by its seed
 server test
-do On the server `3.0` of `shortcuts`, with a seed of as many bytes 171 as each line says: for `pair` and `both`, makes a pair of the algorithm from the seed; for `key` and `both`, registers it and imports it for the usage of the line. Then, with the server `plain`, of KMIP 2.1, makes a pair of ML-DSA (61) from a seed of 32 bytes, registers it and imports it to sign (1), and takes the seed of the key `a`.
-then Each is an error of an invalid request, which was not sent, that says the words of the line, with a space for each `_`; and the last four, `KMIP 2.1`. No error has the seed.
+do On the server `3.0` of `shortcuts`, with a seed of as many bytes 171 as each line says: for `pair` and `both`, makes a pair of the algorithm from the seed; for `key` and `both`, registers it and imports it for the usage of the line. Then, with the server `plain`, of KMIP 2.1, makes a pair of ML-DSA (61) from a seed of 32 bytes, registers it and imports it to sign (1), and takes the seed of the key `a`. Last, on the server `3.0,short-seed`, which gives the seed without its last byte, registers a private key of ML-DSA (61) by its seed and takes the seed out.
+then Each is an error of an invalid request, which was not sent, that says the words of the line, with a space for each `_`; and the four with KMIP 2.1, `KMIP 2.1`. The last one is of an invalid response, and says `has 32 bytes`. No error has the seed.
 data both 61 64 1 has_32_bytes
 data both 58 32 2048 has_64_bytes
 data pair 64 32 1 has_48_bytes

@@ -51,8 +51,9 @@ impl Client {
     /// message of its own: it is [`Error::InvalidRequest`], and nothing is
     /// sent.
     ///
-    /// If the connection is lost after 1, it is done again before the rest, so that
-    /// what was read is of the server that does it.
+    /// If the connection is lost after 1, it is done again before the rest, twice at
+    /// most. It does not ask the server who it is: with a connection for each request,
+    /// or once that one was lost twice, the rest goes to who answers at the address.
     ///
     /// An object whose state the server does not give is destroyed without
     /// revoking it. The first request that fails ends the call with its
@@ -201,7 +202,8 @@ async fn destroyed<C: Sends>(retire: &mut Retire<'_, C>) -> Result<DestroyRespon
     loop {
         let response = retire.client.ask(&request, &options).await?;
         retire.learn(response, told)?;
-        // What was read is of the server at the other end of this connection.
+        // The rest goes where the state was read, but with a connection for each request,
+        // or once that one was lost too many times: then it opens its own.
         let asked = CallOptions {
             opens: after_a_look(retire.client, looked),
             ..CallOptions::new()

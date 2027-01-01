@@ -97,7 +97,7 @@ checks it, by the same rules as the other languages.
 | Rust | The request | The answer |
 |---|---|---|
 | `client.encrypt_aes_gcm(key, data)`, `client.encrypt_chacha20_poly1305(key, data)` | `kmip_encrypt_request_set_aead`, with the algorithm | `kmip_encrypted_check`: the nonce and the tag are there, whole |
-| `client.decrypt_aes_gcm(encrypted)`, `client.decrypt_chacha20_poly1305(encrypted)` | `kmip_decrypt_request_set_aead`, from the response of the *Encrypt*; or `kmip_decrypt_check` and the fields, for a program that kept them | `kmip_decrypted_check` |
+| `client.decrypt_aes_gcm(encrypted)`, `client.decrypt_chacha20_poly1305(encrypted)` | `kmip_decrypt_request_set_aead`, from the response of the *Encrypt*; or `kmip_decrypt_check` and the fields, for a program that kept them. `kmip_aead_check` looks at a request that the program changed, before it is sent | `kmip_decrypted_check` |
 | `client.find_by_name(name)` | `kmip_locate_request_set_name` | `kmip_located_one`: whether the first is the only one |
 | `client.derive_aes_key_hkdf(..)` | `kmip_derive_key_request_set_aes_hkdf` | |
 | `client.derive_aes_key_pbkdf2(..)` | `kmip_derive_key_request_set_aes_pbkdf2` | |
@@ -248,8 +248,8 @@ cannot be added to a batch ([where retire is](../shortcuts.md#where-retire-is)).
 
 ## Destroying an object and all trace of it: `kmip_plan_purge`, `kmip_purge`
 
-From 2.0.0 on, over KMIP 3.0. `kmip_plan_purge` only reads, and says what would be done; `kmip_purge` does it if
-nothing changed.
+From 2.0.0 on, over KMIP 3.0. `kmip_plan_purge` only reads, and says what would be done; `kmip_purge` does it if the server and the object are still those of the plan
+([what it compares](../shortcuts.md#destroying-an-object-and-all-trace-of-it)).
 
 > [!WARNING]
 > **A purge destroys the object for ever**, and the record that it existed: what only that key opens is lost, and

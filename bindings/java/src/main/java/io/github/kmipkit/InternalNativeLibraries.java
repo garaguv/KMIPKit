@@ -172,8 +172,8 @@ public final class InternalNativeLibraries {
                 // It refuses only a null.
                 int status = (int) also.invokeExact(function);
             }
-        } catch (UnsupportedOperationException older) {
-            // A library before 1.6.0, which the program named, gives nothing.
+        } catch (UnsupportedOperationException missing) {
+            // Without that function it gives nothing.
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
