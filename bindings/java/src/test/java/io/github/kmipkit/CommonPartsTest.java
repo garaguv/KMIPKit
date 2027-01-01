@@ -4,6 +4,7 @@ import static io.github.kmipkit.Cases.rows;
 import static io.github.kmipkit.Cases.unhex;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -328,6 +329,7 @@ class CommonPartsTest {
                 CompletableFuture<Void> lost = parts.add(new byte[] {3});
                 Thread.sleep(50);
                 assertTrue(lost.cancel(true));
+                assertTrue(Cases.cancelled(lost).values().orElseThrow().interrupted());
                 asked.join();
                 areClosed(parts);
             }
@@ -393,6 +395,24 @@ class CommonPartsTest {
                 if (lost.cancel(true)) {
                     areClosed(parts);
                 }
+            }
+        }
+    }
+
+    /** With its request in the server, also of a whole file: what was done is told, and not sure. */
+    @Test
+    void whatIsCancelledOnItsWayIsTold() throws Exception {
+        for (boolean file : new boolean[] {false, true}) {
+            try (AsyncPool pool = AsyncPool.open(to(script("Streams,Hash:Silent")), 1);
+                 AsyncClient client = pool.acquire().join()) {
+                AsyncParts<HashResponse> parts = begun(client);
+                CompletableFuture<?> lost = file ? parts.file(Path.of("pom.xml"), 16) : parts.add(new byte[] {2});
+                Thread.sleep(1000);
+                assertTrue(lost.cancel(true));
+                List<Done> done = Cases.cancelled(lost).values().orElseThrow().done();
+                assertEquals(1, done.size());
+                assertFalse(done.get(0).sure());
+                areClosed(parts);
             }
         }
     }

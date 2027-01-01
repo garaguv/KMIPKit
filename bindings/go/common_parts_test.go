@@ -282,7 +282,9 @@ func TestCommonPartsClosedByACancellation(t *testing.T) {
 		}
 		asked := must(client.Go(&kmipkit.QueryRequest{}, nil, nil, nil))
 		soon, cancel := context.WithTimeout(ctx, 100*time.Millisecond)
-		if err := parts.Add(soon, []byte("LOST")); !errors.Is(err, context.DeadlineExceeded) {
+		var lost *kmipkit.Error
+		if err := parts.Add(soon, []byte("LOST")); !errors.Is(err, context.DeadlineExceeded) ||
+			!errors.As(err, &lost) || lost.Values == nil || !lost.Values.Interrupted {
 			t.Fatal(err)
 		}
 		cancel()

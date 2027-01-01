@@ -1868,7 +1868,7 @@ case wait_stopped_keeps_the_value
 row Waiting for the answer of a request that the server performs asynchronously
 server test
 do The same with no limit, and stops each while it waits, as each language does: a function, a token, a context, a signal, an interruption. That of the asynchronous pool, as its other requests.
-then Each ends within five seconds, as what was stopped does in the language. With the client and the pool the error has the value, and it is waited for again. In Rust the asynchronous ones are dropped.
+then Each ends within five seconds, as what was stopped does in the language. The error has the value and says that it was interrupted, and it is waited for again: that of the asynchronous pool, as the cause of the cancellation of the language where it has its own (C#, Java, Python). In Rust the asynchronous ones are dropped.
 data Create:Defers:100000 6465666572726564
 
 case interrupted_says_what_is_left
@@ -1931,7 +1931,7 @@ case parts_closed_by_a_cancellation
 row Data in several requests, one part after another
 server test
 do With a client of an asynchronous pool, adds two pieces to a *Hash* in parts. Sends a *Query*, whose answer takes half a second; meanwhile adds a third piece, which waits for the connection, and cancels it as the language cancels a request. In Rust, whose parts have the client, the third is dropped before it begins. When the *Query* is answered, adds a fourth and finishes.
-then To add and to finish after it is an error, and nothing is sent: no digest lacks a piece. One *Hash* was sent.
+then The cancellation has the error of the library, itself or as its cause, which says that it was interrupted. To add and to finish after it is an error, and nothing is sent: no digest lacks a piece. One *Hash* was sent.
 data Streams,Query:Holds 1
 
 case parts_closed_by_what_was_not_added
@@ -1983,7 +1983,7 @@ case purge_cancelled_says_what_was_done
 row Destroying an object and all trace of it
 server test
 do With an asynchronous pool (in Rust, the asynchronous client), plans the purge of the key, and purges with the plan on the server of the line, which destroys the key and never answers. Once a plan made with another connection says that the key is *Destroyed*, cancels the purge, as the language cancels a request.
-then The purge ends as what is cancelled does in the language. In Rust, C, C++, Go and Node.js, whose error is of the library, it has what was done, each with its number and whether it is sure, as the line, and its text does not say that nothing was sent. A new plan has the state *Destroyed* and the steps of the line: *Obliterate* was not sent.
+then The purge ends as what is cancelled does in the language, with the error of the library: itself, or as the cause of that of the language (C#, Java, Python). It has what was done, each with its number and whether it is sure, as the line, and its text does not say that nothing was sent. A new plan has the state *Destroyed* and the steps of the line: *Obliterate* was not sent.
 data 3.0,Destroy:Silent 64:yes,20:no 61
 
 case purge_refused_by_an_older_version

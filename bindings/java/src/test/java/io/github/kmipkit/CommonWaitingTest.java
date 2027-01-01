@@ -18,7 +18,6 @@ import java.nio.file.Files;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -181,7 +180,9 @@ class CommonWaitingTest {
                 CompletableFuture<PollResponse> future = later.waitFor(value, null).every(often).send();
                 Thread.sleep(30);
                 assertTrue(future.cancel(true));
-                assertThrows(CancellationException.class, future::join);
+                KmipException stopped = Cases.cancelled(future);
+                assertArrayEquals(unhex(row[1]), stopped.correlationValue());
+                assertTrue(stopped.values().orElseThrow().interrupted());
                 assertEquals(ErrorKind.PENDING, assertThrows(KmipException.class,
                     () -> pool.waitFor(value, Duration.ZERO).send()).kind());
             }

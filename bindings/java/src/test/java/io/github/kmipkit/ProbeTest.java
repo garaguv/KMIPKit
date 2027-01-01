@@ -21,9 +21,11 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -385,6 +387,8 @@ class ProbeTest {
     }
 
     private static String output(Process process) throws IOException, InterruptedException {
+        // One that never ends is ended: what it said, and its exit code, tell it.
+        CompletableFuture.delayedExecutor(60, TimeUnit.SECONDS).execute(process::destroyForcibly);
         String said = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertTrue(process.waitFor(60, TimeUnit.SECONDS));
         return said;
@@ -516,7 +520,8 @@ class ProbeTest {
         public static void main(String[] arguments) throws InterruptedException {
             boolean connecting = arguments[3].equals("connecting");
             CountDownLatch measuring = new CountDownLatch(connecting ? 0 : 1);
-            Thread work = new Thread(() -> Probe.run(new ProbeOptions()
+            AtomicBoolean created = new AtomicBoolean(connecting);
+            ProbeOptions options = new ProbeOptions()
                 .tlsPort(Integer.parseInt(arguments[0])).httpsPort(Integer.parseInt(arguments[1]))
                 .connection(new ClientOptions().host("127.0.0.1").serverName("localhost")
                     .caFile(Path.of(arguments[2], "ca.pem"))
@@ -524,14 +529,23 @@ class ProbeTest {
                     .keyFile(Path.of(arguments[2], "client.key")))
                 .progress((number, what) -> {
                     if (what.startsWith("Create")) {
+                        created.set(true);
                         measuring.countDown();
                     }
-                })));
+                });
+            // Whatever ends it: who waits for a request that does not come would wait for ever.
+            Thread work = new Thread(() -> {
+                try {
+                    System.out.println("the run ended by itself: " + Probe.run(options).exit());
+                } finally {
+                    measuring.countDown();
+                }
+            });
             work.setDaemon(true);
             work.start();
             measuring.await();
             Thread.sleep(connecting ? 300 : 100);
-            System.exit(7);
+            System.exit(created.get() ? 7 : 1);
         }
     }
 

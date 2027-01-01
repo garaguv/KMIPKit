@@ -18,8 +18,10 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -194,6 +196,26 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         private volatile Runnable beforeCancelled;
         /** What {@link #wasSent} says, once the library does. */
         private final CompletableFuture<Boolean> sent = new CompletableFuture<>();
+        /** Whether cancelling it waits for {@link #told}, to say what was done. */
+        private volatile boolean tells;
+        /** Whether {@link #cancel}, which waits for {@link #told}, is the one that ends this. */
+        private volatile boolean cancelling;
+        /** Open once the library has ended it, as the two that follow say. */
+        private final CountDownLatch told = new CountDownLatch(1);
+        private T answer;
+        private Throwable failure;
+
+        /** For what is several requests: the exception of its cancellation has what was done as its cause. */
+        InFlight<T> tellsWhatWasDone() {
+            tells = true;
+            return this;
+        }
+
+        private static CancellationException cancelled(KmipException failure) {
+            CancellationException cancelled = new CancellationException(failure.getMessage());
+            cancelled.initCause(failure);
+            return cancelled;
+        }
 
         synchronized void given(MemorySegment pool, MemorySegment user) {
             this.pool = pool;
@@ -202,18 +224,63 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
 
         @Override
         public boolean cancel(boolean mayInterruptIfRunning) {
-            // The library first: what is chained to this future runs in
-            // super.cancel, and may wait for the request (closing the pool).
-            synchronized (this) {
-                if (!isDone() && pool != null) {
-                    Native.kmip_async_pool_cancel(pool, user);
+            cancelling = tells;
+            boolean known = false;
+            try {
+                // The library first: what is chained to this future runs in
+                // super.cancel, and may wait for the request (closing the pool).
+                synchronized (this) {
+                    if (!isDone() && pool != null) {
+                        Native.kmip_async_pool_cancel(pool, user);
+                    }
+                }
+                // It says it at once, but for a request hook or a trace that takes its time; and
+                // never while its own thread waits here.
+                known = tells && !isDone()
+                    && (told.getCount() == 0 || !Upcalls.onLibraryThread() && isTold());
+                if (known && failure == null) {
+                    // It had come: a server gives the answer to a Poll once.
+                    complete(answer);
+                }
+                Runnable before = beforeCancelled;
+                if (before != null && !isDone()) {
+                    before.run();
+                }
+            } finally {
+                if (known && failure instanceof KmipException why) {
+                    completeExceptionally(cancelled(why));
+                }
+                super.cancel(mayInterruptIfRunning);
+            }
+            return isCancelled();
+        }
+
+        void tell(T value, Throwable why) {
+            answer = value;
+            failure = why;
+            told.countDown();
+        }
+
+        /**
+         * Whether the library has ended it, after a second at most. A latch: {@code join} on a thread of a
+         * {@link ForkJoinPool} runs other tasks meanwhile, and one may wait for this future.
+         */
+        private boolean isTold() {
+            long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(1);
+            boolean interrupted = false;
+            try {
+                while (true) {
+                    try {
+                        return told.await(until - System.nanoTime(), TimeUnit.NANOSECONDS);
+                    } catch (InterruptedException again) {
+                        interrupted = true;
+                    }
+                }
+            } finally {
+                if (interrupted) {
+                    Thread.currentThread().interrupt();
                 }
             }
-            Runnable before = beforeCancelled;
-            if (before != null && !isDone()) {
-                before.run();
-            }
-            return super.cancel(mayInterruptIfRunning);
         }
     }
 
@@ -445,11 +512,14 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         Upcalls.Made made = future.made;
         future.made = Upcalls.Made.NOTHING;
         boolean sent = !(failure instanceof KmipException ended && ended.nothingWasSent());
+        future.tell(value, failure);
         Runnable complete = () -> made.run(() -> {
             future.sent.complete(sent);
             if (failure instanceof KmipException refused && refused.kind() == ErrorKind.CANCELLED) {
                 // The library may say it before cancel ends the future.
-                future.completeExceptionally(new CancellationException());
+                if (!future.cancelling) {
+                    future.completeExceptionally(future.tells ? InFlight.cancelled(refused) : new CancellationException());
+                }
             } else if (failure != null) {
                 future.completeExceptionally(failure);
             } else if (!future.complete(value) && value instanceof AsyncClient unwanted) {
@@ -819,7 +889,12 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * <p><strong>What only the object opens is lost</strong>: data, and every key that was
      * wrapped with it, which KMIP does not list. The audit log and the backups of the
      * server stay, and so do the links of other objects to it, the keys derived from it and the copies given out or wrapped.
-     * To cancel the future sends no other step, and what was done stays done.
+     * To cancel the future sends no other step, and what was done stays done: among the
+     * causes of its {@link CancellationException} is the {@link KmipException} that says it,
+     * in {@link ErrorValues#done()}. {@code cancel} waits for it, for a second at most. With
+     * none (it was cancelled on the library's own thread, or a request hook or a trace took
+     * longer) make another plan, which says how the object is. If the purge had just ended
+     * well, {@code cancel} gives false and the future has its answer.
      * From 2.0.0 on.
      *
      * @param plan what {@link #planPurge(String)} gave
@@ -833,7 +908,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         Objects.requireNonNull(plan, "plan");
         return answered(Structs.KMIP_PURGED, Purged::read, user -> (pool, marshal, error) ->
             Native.kmip_async_purge(pool, plan.write(marshal), Call.write(marshal, call),
-                Upcalls.Completions.FUNCTION, user, error));
+                Upcalls.Completions.FUNCTION, user, error)).tellsWhatWasDone();
     }
 
     /**
@@ -842,7 +917,12 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * kind {@link ErrorKind#PENDING}. {@link WaitCall} says how it waits and what
      * its errors are. Each
      * <em>Poll</em> takes a connection of the pool, and gives it back before the
-     * pause. To cancel the future stops the wait. Rust: {@code pool.wait_for(value, up_to)}.
+     * pause. To cancel the future stops the wait, and among the causes of its
+     * {@link CancellationException} is the {@link KmipException} with what was done: a
+     * <em>Poll</em> there may have lost the answer. {@code cancel} waits for it, for a
+     * second at most; with none (it was cancelled on the library's own thread, or a request
+     * hook or a trace took longer) take it as lost. If the answer had just come,
+     * {@code cancel} gives false and the future has it. Rust: {@code pool.wait_for(value, up_to)}.
      *
      * <pre>{@code
      * CompletableFuture<PollResponse> polled = pool.waitFor(value, Duration.ofMinutes(1)).send();
@@ -859,7 +939,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         return new WaitCall<>(wait -> answered(poll.responseLayout(), poll::read,
             user -> (pool, marshal, error) ->
                 Native.kmip_async_wait_for(pool, marshal.cBytes(wait.value), wait.value.length,
-                    wait.write(marshal, null), wait.call(marshal), Upcalls.Completions.FUNCTION, user, error)),
+                    wait.write(marshal, null), wait.call(marshal), Upcalls.Completions.FUNCTION, user, error))
+            .tellsWhatWasDone(),
             value, upTo);
     }
 
@@ -965,7 +1046,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         InFlight<T> added = answered(Structs.KMIP_BYTES, piece -> read.apply(Unwrapped.bytes(Read.bytes(piece, 0))),
             user -> (pool, marshal, error) -> part.call(user, marshal, error));
         added.beforeCancelled = shut;
-        return added;
+        return added.tellsWhatWasDone();
     }
 
     /** The future of what {@code sending} starts, whose response is a structure that {@code read} reads. */

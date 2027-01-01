@@ -1338,7 +1338,9 @@ class AsyncPool(_Changeable, AsyncOperations):
         has the server erase all trace of it, **for ever**, one request after
         the other on one connection of the pool. Read there what it cannot
         guarantee. To cancel the task sends no other step, and what was done
-        stays done: make another plan, which says it. From 2.0.0 on."""
+        stays done: the `__cause__` of the `CancelledError` is the `KmipError`
+        that says it, in `values.done`. With none, make another plan, which says
+        how the object is. From 2.0.0 on."""
         keep = _convert.Keep()
         try:
             told, sent = _planned(plan, call, keep)
@@ -1412,7 +1414,8 @@ class AsyncPool(_Changeable, AsyncOperations):
     ) -> PollResponse:
         """`Client.wait_for` without blocking: each *Poll* takes a connection of
         the pool, and gives it back before the pause. To cancel the task stops
-        the wait. From 2.0.0 on."""
+        the wait, and the `__cause__` of the `CancelledError` has what was
+        done: a *Poll* there may have lost the answer. From 2.0.0 on."""
         from .operations import PollResponse
 
         data, wait, sent, keep = _convert.wait_to_c(value, seconds, every, silence, call)

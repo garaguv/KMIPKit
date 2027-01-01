@@ -134,7 +134,17 @@ public class TransferTest
                 refused[1] = Record.Exception(() => Transfer.Run(b, a, "old", "old.journal", new TransferOptions { Everything = true }));
                 done.Set();
             };
-            Task other = Task.Run(() => clients[1 - inside].Send(new QueryRequest()));
+            Task other = Task.Run(() =>
+            {
+                try
+                {
+                    clients[1 - inside].Send(new QueryRequest());
+                }
+                finally
+                {
+                    held.Set();
+                }
+            });
             held.Wait();
             clients[inside].Send(new QueryRequest());
             await other;

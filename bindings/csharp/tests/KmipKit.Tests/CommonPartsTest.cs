@@ -288,7 +288,8 @@ public sealed class CommonPartsTest
             Task lost = parts.AddAsync([3], stop.Token);
             await Task.Delay(50);
             await stop.CancelAsync();
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => lost);
+            var cancelled = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => lost);
+            Assert.True(Assert.IsAssignableFrom<KmipException>(cancelled.InnerException).Values!.Interrupted);
             await asked;
             await AreClosed(parts);
             // One that is cancelled before it begins.

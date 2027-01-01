@@ -140,8 +140,8 @@ test('common_wait_stopped_keeps_the_value', async () => {
         .waitFor(told, { ...wait, signal: AbortSignal.timeout(30) })
         .catch((thrown: unknown) => thrown);
       assert.ok(performance.now() - began < 5000);
-      assert.ok(error instanceof CancelledError);
-      if (!(waiter instanceof AsyncPool)) assert.deepEqual(error.correlationValue, unhex(value!));
+      assert.ok(error instanceof CancelledError && error.values?.interrupted);
+      assert.deepEqual(error.correlationValue, unhex(value!));
       await assert.rejects(waiter.waitFor(told, { upToMs: 0 }), Pending);
     }
   }

@@ -462,6 +462,8 @@ static void stopped(const row *row)
         times = 0;
         struct end end = waited(&later, way, &wait);
         is_cancelled(&end, row);
+        CHECK(kmip_error_get_values(end.error) != NULL &&
+              kmip_error_get_values(end.error)->interrupted);
         kmip_error_free(end.error);
         /* It is waited for again. */
         kmip_wait once = KMIP_WAIT_INIT;

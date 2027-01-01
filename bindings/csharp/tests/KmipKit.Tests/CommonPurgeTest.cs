@@ -53,6 +53,9 @@ public sealed class CommonPurgeTest
 
     private static string Numbers(IEnumerable<uint> steps) => string.Join(',', steps.Select(s => s.ToString(Plain)));
 
+    private static string Said(ErrorValues values) =>
+        string.Join(',', values.Done.Select(one => $"{one.Operation}:{(one.Sure ? "yes" : "no")}"));
+
     private static async Task Changed(Way way, PurgePlan plan, string said)
     {
         KmipException error = await Assert.ThrowsAnyAsync<KmipException>(() => way.Purge(plan));
@@ -129,7 +132,7 @@ public sealed class CommonPurgeTest
                 Assert.True(values.Interrupted && !values.MayRepeat);
                 Assert.Empty(values.Left);
                 Assert.Equal(uint.Parse(row[1], Plain), values.During);
-                string done = string.Join(',', values.Done.Select(one => $"{one.Operation}:{(one.Sure ? "yes" : "no")}"));
+                string done = Said(values);
                 Assert.Equal(row[2], done.Length == 0 ? "-" : done);
                 Assert.Equal(
                     row[0].Contains("Obliterate:Refuses", StringComparison.Ordinal),
@@ -194,7 +197,10 @@ public sealed class CommonPurgeTest
                     await Task.Delay(5);
                 }
                 stop.Cancel();
-                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ended);
+                var cancelled = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ended);
+                var error = Assert.IsAssignableFrom<KmipException>(cancelled.InnerException);
+                Assert.Equal(row[1], Said(error.Values!));
+                Assert.DoesNotContain("before it was sent", error.Message, StringComparison.Ordinal);
                 PurgePlan after = await way.Plan();
                 Assert.Equal((State.Destroyed, row[2]), (after.State, Numbers(after.Steps)));
             });

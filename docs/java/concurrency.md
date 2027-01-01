@@ -252,7 +252,16 @@ static void createMany(ClientOptions options, CreateRequest request) {
   is Java's own and does not say whether the request had left, because `cancel`
   answers before the library knows it. `AsyncPool.wasSent(future)` (from 1.5.0 on)
   gives a future that says it soon after: `false` is that the server received
-  nothing. Cancel the future that the
+  nothing. **What is several requests says what was done** (from 2.0.0 on): a purge,
+  a `waitFor` and data in parts. There `cancel` waits for the library, for a second at
+  most, and among the causes of the `CancellationException` is the `KmipException` that
+  says it. It is not always the first, because `join` and `get` wrap the exception in
+  the newer versions of Java. What was done is in the `done()` of its `values()`, an
+  `Optional` that is empty if no step had been sent: nothing was changed.
+  There is no such cause if `cancel` was called on the library's own thread, where it
+  does not wait, or if a request hook or a trace took more than that second: take it as
+  sent. If a good answer had just come, `cancel` gives `false` and the future has it;
+  a file whose parts had just ended is cancelled, without a cause. Cancel the future that the
   pool returned: `thenApply` and its like give another, whose `cancel` does not
   reach the request, and `orTimeout` stops the waiting, not the request.
 - **A call's settings.** `pool.send(request, call)` sends one request with

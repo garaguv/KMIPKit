@@ -9,7 +9,10 @@ import java.util.function.Supplier;
  * goes over its connection. The next part is added when the future of the one before has
  * completed; before it, it is refused with {@link ErrorKind#INVALID_ARGUMENT}. What was not
  * added closes the parts: one that is refused or fails, and one whose future is cancelled
- * at any moment. From 2.0.0 on.
+ * at any moment. {@code cancel} waits for the library to say what was done, for a second at
+ * most: the {@link KmipException} with it is among the causes of the
+ * {@link java.util.concurrent.CancellationException}. If the part had just ended well,
+ * {@code cancel} gives false, and the parts go on. From 2.0.0 on.
  *
  * @param <R> the response of the operation
  */
@@ -63,6 +66,7 @@ public final class AsyncParts<R extends Response> extends BegunAsyncParts<R> {
     private static final class Whole<R> extends CompletableFuture<R> {
         private final Runnable shut;
         private CompletableFuture<?> underWay;
+        private boolean stopped;
 
         Whole(CompletableFuture<?> first, Runnable shut) {
             this.underWay = first;
@@ -70,7 +74,7 @@ public final class AsyncParts<R extends Response> extends BegunAsyncParts<R> {
         }
 
         synchronized void goesOn(Supplier<CompletableFuture<R>> next) {
-            if (isDone()) {
+            if (isDone() || stopped) {
                 return;
             }
             try {
@@ -94,9 +98,11 @@ public final class AsyncParts<R extends Response> extends BegunAsyncParts<R> {
             if (!isDone()) {
                 shut.run();
             }
-            boolean cancelled = super.cancel(mayInterruptIfRunning);
+            // The one under way first: its cancellation, which has what was done, is that of this. If it
+            // had ended well, the end does not follow the file.
+            stopped = true;
             underWay.cancel(mayInterruptIfRunning);
-            return cancelled;
+            return super.cancel(mayInterruptIfRunning);
         }
     }
 }

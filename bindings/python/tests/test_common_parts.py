@@ -240,8 +240,11 @@ def test_common_parts_closed_by_a_cancellation(servers: Servers) -> None:
             lost = asyncio.ensure_future(parts.add(b"LOST"))
             await asyncio.sleep(0.05)
             lost.cancel()
-            with pytest.raises(asyncio.CancelledError):
+            with pytest.raises(asyncio.CancelledError) as raised:
                 await lost
+            error = raised.value.__cause__
+            assert isinstance(error, KmipError) and error.values is not None
+            assert error.values.interrupted
             await asked
             await refuses_all_later(parts)
 

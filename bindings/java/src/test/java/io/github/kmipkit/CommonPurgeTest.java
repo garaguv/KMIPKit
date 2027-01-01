@@ -10,7 +10,6 @@ import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.State;
 import java.util.List;
-import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.locks.LockSupport;
@@ -62,6 +61,11 @@ class CommonPurgeTest {
 
     private static String numbers(List<Integer> steps) {
         return steps.stream().map(String::valueOf).collect(Collectors.joining(","));
+    }
+
+    private static String said(ErrorValues values) {
+        return values.done().stream()
+            .map(one -> one.operation() + (one.sure() ? ":yes" : ":no")).collect(Collectors.joining(","));
     }
 
     private static void changed(Way way, PurgePlan plan, String said) {
@@ -127,8 +131,7 @@ class CommonPurgeTest {
                 ErrorValues values = assertThrows(KmipException.class, () -> way.purge(plan)).values().orElseThrow();
                 assertTrue(values.interrupted() && !values.mayRepeat() && values.left().isEmpty());
                 assertEquals(Integer.valueOf(row[1]), values.during());
-                String done = values.done().stream()
-                    .map(one -> one.operation() + (one.sure() ? ":yes" : ":no")).collect(Collectors.joining(","));
+                String done = said(values);
                 assertEquals(row[2], done.isEmpty() ? "-" : done);
                 assertEquals(row[0].contains("Obliterate:Refuses"),
                     values.step().startsWith("the object is destroyed; its record stays"), values.step());
@@ -148,7 +151,9 @@ class CommonPurgeTest {
                     LockSupport.parkNanos(5_000_000);
                 }
                 assertTrue(purged.cancel(true));
-                assertThrows(CancellationException.class, purged::join);
+                KmipException error = Cases.cancelled(purged);
+                assertEquals(row[1], said(error.values().orElseThrow()));
+                assertFalse(error.getMessage().contains("before it was sent"), error.getMessage());
                 PurgePlan left = way.plan();
                 assertEquals(State.DESTROYED, left.state());
                 assertEquals(row[2], numbers(left.steps()));
