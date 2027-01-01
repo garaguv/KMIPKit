@@ -480,10 +480,12 @@ impl RequestBatchItem {
             Tag::UniqueBatchItemId,
             &self.unique_batch_item_id,
         )?;
-        if self
-            .payload
-            .iter()
-            .any(|field| field.tag == Tag::RequestPayload)
+        // A vendor says what the payload of its own operation is.
+        if self.operation.known().is_some()
+            && self
+                .payload
+                .iter()
+                .any(|field| field.tag == Tag::RequestPayload)
         {
             return Err(Error::Invalid {
                 tag: Tag::RequestPayload.into(),

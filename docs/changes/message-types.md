@@ -5,3 +5,5 @@ Added: rust, c, java, csharp, cpp, python, go, node
   is written as an item and read from one, such as the one a request hook is given, in the version that its header says.
   The library writes *Batch Count* and refuses a message whose count is not that of its batch items.
 - In Rust these types are an `Item`, so that each can be written and read on its own.
+- A request of an operation of KMIP whose payload has the *Request Payload* in it again is refused before it is sent, also
+  if it is sent with `send_operation` or in a batch: no server could read it.
