@@ -175,7 +175,7 @@ pub const COMMANDS: &[Command] = &[
         "policy migrate",
         "PATH",
         &[KEY_NAME, RECIPE, YES, DRY_RUN, NO_TRIAL, TIME_LIMIT],
-        "Replaces with a new key every key that is not what its recipe says now: another algorithm, length or usage. It asks first. The old keys stay, for their data.",
+        "Replaces with a new key every key that is not what its recipe says now: another algorithm, length or usage, or whether it may leave the server. It asks first. The old keys stay, for their data.",
         "kmipkit policy migrate policies/ --dry-run",
         Run::Client(migrate),
     ),
