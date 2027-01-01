@@ -110,12 +110,22 @@ pub fn serve_tls(
     pause: std::time::Duration,
     serve: impl Fn(SslStream<TcpStream>) + Clone + Send + 'static,
 ) -> u16 {
+    serve_tls_over(certificates, pause, |tcp| tcp, serve)
+}
+
+/// [`serve_tls`] over what `over` makes of each connection.
+fn serve_tls_over<S: Read + Write + std::fmt::Debug + Send + 'static>(
+    certificates: &Certificates,
+    pause: std::time::Duration,
+    over: impl Fn(TcpStream) -> S + Send + 'static,
+    serve: impl Fn(SslStream<S>) + Clone + Send + 'static,
+) -> u16 {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
     let (port, connections) = listen();
     thread::spawn(move || {
         for tcp in connections {
             thread::sleep(pause);
-            let Ok(stream) = acceptor.accept(tcp) else {
+            let Ok(stream) = acceptor.accept(over(tcp)) else {
                 continue;
             };
             let serve = serve.clone();
@@ -123,6 +133,42 @@ pub fn serve_tls(
         }
     });
     port
+}
+
+/// A connection whose last answer and its end go in one piece, so that whoever has the
+/// answer sees that it is the last.
+#[derive(Debug)]
+struct Ending {
+    tcp: TcpStream,
+    /// What is kept since it began to end.
+    kept: Option<Vec<u8>>,
+}
+
+impl Read for Ending {
+    fn read(&mut self, into: &mut [u8]) -> std::io::Result<usize> {
+        self.tcp.read(into)
+    }
+}
+
+impl Write for Ending {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        match &mut self.kept {
+            Some(kept) => kept.write(bytes),
+            None => self.tcp.write(bytes),
+        }
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.tcp.flush()
+    }
+}
+
+impl Drop for Ending {
+    fn drop(&mut self) {
+        if let Some(kept) = &self.kept {
+            let _ = self.tcp.write_all(kept);
+        }
+    }
 }
 
 /// A server over TLS that is at the end of `line`, and closes the connection where
@@ -135,9 +181,10 @@ pub fn serve_line(certificates: &Certificates, line: &Line) -> u16 {
 /// one there is when it is opened.
 pub fn serve_lines(certificates: &Certificates, current: &Arc<Mutex<Line>>) -> u16 {
     let current = Arc::clone(current);
-    serve_tls(
+    serve_tls_over(
         certificates,
         std::time::Duration::ZERO,
+        |tcp| Ending { tcp, kept: None },
         move |mut stream| {
             let mut line = current.lock().unwrap().clone();
             while let Some(request) = read_message(&mut stream) {
@@ -145,6 +192,9 @@ pub fn serve_lines(certificates: &Certificates, current: &Arc<Mutex<Line>>) -> u
                     break;
                 };
                 let closes = line.closes.load(std::sync::atomic::Ordering::SeqCst);
+                if closes {
+                    stream.get_mut().kept = Some(Vec::new());
+                }
                 if stream.write_all(&answer).is_err() || closes {
                     break;
                 }
@@ -472,7 +522,7 @@ pub fn serve_accepting(
     }
 }
 
-pub fn read_message(stream: &mut SslStream<TcpStream>) -> Option<Vec<u8>> {
+pub fn read_message(stream: &mut impl Read) -> Option<Vec<u8>> {
     let mut header = [0; ttlv::HEADER_LEN];
     stream.read_exact(&mut header).ok()?;
     let length = ttlv::message_length(&header, &crate::fake::limits()).ok()?;

@@ -912,6 +912,57 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
+     * Replaces a key with a new one of the same kind, which takes its name.
+     * {@link Client#rotateKey(Id, Call)} says how. Rust: {@code client.rotate_key(key)}.
+     * From 2.0.0 on.
+     *
+     * @param key the key; of a pair, the private one
+     * @return both keys
+     * @throws KmipException as {@link Client#rotateKey(Id, Call)} says; the
+     *     future fails with it
+     */
+    public CompletableFuture<RotatedKey> rotateKey(String key) {
+        return rotateKey(Id.of(key), null);
+    }
+
+    /**
+     * Replaces a key with a new one of the same kind, which takes its name.
+     * {@link Client#rotateKey(Id, Call)} says how. Rust: {@code client.rotate_key(key)}.
+     * From 2.0.0 on.
+     *
+     * @param key the key; of a pair, the private one, or its {@link Id#name name}
+     * @return both keys
+     * @throws KmipException as {@link Client#rotateKey(Id, Call)} says; the
+     *     future fails with it
+     */
+    public CompletableFuture<RotatedKey> rotateKey(Id key) {
+        return rotateKey(key, null);
+    }
+
+    /**
+     * Replaces a key with a new one of the same kind, which takes its name, over one
+     * connection of the pool. {@link Client#rotateKey(Id, Call)} says how. To cancel the
+     * future sends no other request; if the <em>Re-key</em> had been sent, among the causes of
+     * its {@link CancellationException} is the {@link KmipException} that says how to know
+     * whether there is a new key. {@code cancel} waits for it, for a second at most; if the
+     * rotation had just ended well, it gives false and the future has its answer. Rust:
+     * {@code client.rotate_key(key)}. From 2.0.0 on.
+     *
+     * @param key the key, or its name; of a pair, the private one
+     * @param call settings, a time limit and fields of the header for each request,
+     *     or null
+     * @return both keys
+     * @throws KmipException if there is no new key, or if it is not known whether there is;
+     *     the future fails with it
+     */
+    public CompletableFuture<RotatedKey> rotateKey(Id key, Call call) {
+        Objects.requireNonNull(key, "key");
+        return answered(Structs.KMIP_ROTATED_KEY, RotatedKey::read, user -> (pool, marshal, error) ->
+            Native.kmip_async_rotate_key(pool, marshal.cId(key, "key"), Call.write(marshal, call),
+                Upcalls.Completions.FUNCTION, user, error)).tellsWhatWasDone();
+    }
+
+    /**
      * Waits for the answer of a request that the server performs asynchronously:
      * {@code value} is {@link KmipException#correlationValue()} of an error of the
      * kind {@link ErrorKind#PENDING}. {@link WaitCall} says how it waits and what

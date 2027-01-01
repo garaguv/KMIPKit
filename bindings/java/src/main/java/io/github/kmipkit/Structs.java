@@ -646,6 +646,42 @@ final class Structs {
         Structs.KMIP_LEFT_LIST.withName("left"));
 
     /**
+     * Something that is not as it should be although the new key was made
+     * ({@code kmip_rotated_key.problems}). From 2.0.0 on.
+     */
+    static final StructLayout KMIP_KEY_PROBLEM = Layouts.struct("kmip_key_problem",
+        JAVA_LONG.withName("size"),
+        JAVA_INT.withName("kind"),
+        ADDRESS.withName("message"));
+
+    /**
+     * Several values in a row. {@code items} null: none, not even an empty list;
+     * with a {@code count} that is not 0, the list is refused.
+     */
+    static final StructLayout KMIP_KEY_PROBLEM_LIST = Layouts.struct("kmip_key_problem_list",
+        ADDRESS.withName("items"),
+        JAVA_LONG.withName("count"));
+
+    /**
+     * What {@code kmip_rotate_key} did: the server has the new key, whatever {@code problems} says. It
+     * comes from {@code KMIP_ROTATED_KEY_INIT} and is freed with {@code kmip_response_free}. From 2.0.0
+     * on.
+     */
+    static final StructLayout KMIP_ROTATED_KEY = Layouts.struct("kmip_rotated_key",
+        JAVA_LONG.withName("size"),
+        ADDRESS.withName("owner"),
+        Structs.KMIP_ID.withName("unique_identifier"),
+        JAVA_BOOLEAN.withName("is_pair"),
+        Structs.KMIP_ID.withName("public_key"),
+        JAVA_INT.withName("state"),
+        JAVA_INT.withName("public_state"),
+        Structs.KMIP_ID.withName("replaced"),
+        Structs.KMIP_ID.withName("replaced_public_key"),
+        JAVA_INT.withName("replaced_state"),
+        JAVA_INT.withName("replaced_public_state"),
+        Structs.KMIP_KEY_PROBLEM_LIST.withName("problems"));
+
+    /**
      * A way of the caller's own to carry the messages of an asynchronous pool
      * without blocking a thread: what {@code kmip_transport} is for a client.
      */

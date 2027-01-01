@@ -182,6 +182,23 @@ enum class WrapMode : std::uint32_t {
     OfTheKey = 2u,
 };
 
+/// What is not as it should be after a key was rotated (`KeyProblem::kind`). From 2.0.0 on.
+enum class KeyProblemKind : std::uint32_t {
+    /// The new key has not a name of the one it replaces, or not alone: another program rotated that
+    /// one first, or the server does not move names.
+    NameNotMoved = 1u,
+    /// The new key is not *Active*.
+    NotActive = 2u,
+    /// The *Protect Stop Date* or the *Deactivation Date* of the new key has passed.
+    Dates = 3u,
+    /// Something could not be read, so it is not known to be right.
+    Unread = 4u,
+    /// The new key is not of the type, the algorithm, the length or the usage of the one it replaces;
+    /// or it may leave the server, and that one could not; or the server answered with the one to
+    /// replace. It was not activated.
+    NotAsReplaced = 5u,
+};
+
 /// What a new key is for, which decides its Cryptographic Usage Mask: what that needs, and
 /// nothing else.
 enum class KeyPurpose : std::uint32_t {

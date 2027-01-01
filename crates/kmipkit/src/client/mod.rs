@@ -77,12 +77,13 @@ pub use batch::{Batch, BatchResults, Receipt};
 pub use batch::Requests;
 #[doc(hidden)]
 pub use calls::Machine;
-#[doc(hidden)]
-pub use calls::Purging;
 pub use calls::{
     AesKeyFromKem, Call, CallFor, EncryptedData, Found, InParts, Parts, PoolWaitFor,
-    PostQuantumReadiness, Protection, PurgePlan, Purged, Retire, SharedKey, Unverified, WaitFor,
+    PostQuantumReadiness, Protection, PurgePlan, Purged, Retire, RotateKey, RotatedKey, SharedKey,
+    Unverified, WaitFor,
 };
+#[doc(hidden)]
+pub use calls::{Purging, Rotating};
 // For the C library, whose batches are filled before there is a `Batch`.
 pub(crate) use core::connection_lost;
 #[doc(hidden)]
@@ -99,6 +100,7 @@ pub use kind::{ErrorKind, Origin};
 pub use pool::{Pool, PooledClient};
 #[doc(hidden)]
 pub use pool::{ToldTurn, Turn};
+pub use rotation::{KeyProblem, KeyProblemKind};
 pub use settings::{
     CallOptions, EnumerationNames, ExtensionNames, IdentifierCheck, JsonDateTimes, JsonNumbers,
     MaskNames, Negotiation, Settings, StructureTypes, TagNames, TextReading, UnreadableAttributes,
@@ -328,7 +330,8 @@ pub enum Error {
     PlanChanged(String),
     /// Why a call of several requests stopped, when no request failed: the program said
     /// so, or an object is no longer as it was; and its kind. Inside an
-    /// [`Error::Interrupted`], which says what may have been done. From 2.0.0 on.
+    /// [`Error::Interrupted`], which says what may have been done; alone, of a call that
+    /// changed nothing. From 2.0.0 on.
     #[doc(hidden)]
     Stopped(ErrorKind, String),
     /// Moving the objects of a server to another ([`crate::transfer`]) cannot

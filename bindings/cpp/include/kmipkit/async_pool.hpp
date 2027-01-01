@@ -169,6 +169,16 @@ public:
     [[nodiscard]] std::future<Purged> purge(
         const PurgePlan& plan, const CallOptions& call = {}, std::stop_token stop = {}) const;
 
+    /// `Client::rotate_key` through a connection of the pool. With `stop` no other request is sent, and
+    /// if the *Re-key* had been sent the error has `ErrorValues::interrupted`, and its text says how to
+    /// know whether there is a new key. From 2.0.0 on.
+    [[nodiscard]] std::future<RotatedKey> rotate_key(
+        const Id& key, const CallOptions& call = {}, std::stop_token stop = {}) const;
+    [[nodiscard]] std::future<RotatedKey> rotate_key(
+        std::string_view key, const CallOptions& call = {}, std::stop_token stop = {}) const {
+        return rotate_key(Id::of(std::string(key)), call, std::move(stop));
+    }
+
     /// `Client::encapsulate_aes_key` over one connection of the pool. If `stop` cancels it half way,
     /// what it had made stays in the server: its names begin with `kmipkit-kem-`. From 2.0.0 on.
     [[nodiscard]] std::future<SharedKey> encapsulate_aes_key(const Id& public_key,

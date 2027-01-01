@@ -904,6 +904,79 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
         int send(Marshal marshal, MemorySegment answer, MemorySegment error);
     }
 
+    /**
+     * Replaces a key with a new one of the same kind, which takes its name.
+     * {@link Client#rotateKey(Id, Call)} says how. Rust: {@code client.rotate_key(key)}.
+     * From 2.0.0 on.
+     *
+     * @param key the key; of a pair, the private one
+     * @return both keys
+     * @throws KmipException as {@link Client#rotateKey(Id, Call)} says
+     */
+    public RotatedKey rotateKey(String key) {
+        return rotateKey(Id.of(key), null);
+    }
+
+    /**
+     * Replaces a key with a new one of the same kind, which takes its name.
+     * {@link Client#rotateKey(Id, Call)} says how. Rust: {@code client.rotate_key(key)}.
+     * From 2.0.0 on.
+     *
+     * @param key the key; of a pair, the private one, or its {@link Id#name name}
+     * @return both keys
+     * @throws KmipException as {@link Client#rotateKey(Id, Call)} says
+     */
+    public RotatedKey rotateKey(Id key) {
+        return rotateKey(key, null);
+    }
+
+    /**
+     * Replaces a key with a new one of the same kind, which takes its name: a symmetric key
+     * with <em>Re-key</em>, and a pair, by its private key, with <em>Re-key Key Pair</em>.
+     * Rust: {@code client.rotate_key(key)}. From 2.0.0 on.
+     *
+     * <pre>{@code
+     * RotatedKey rotated = client.rotateKey(Id.name("payments"));
+     * rotated.problems().forEach(problem -> System.err.println(problem.message()));
+     * }</pre>
+     *
+     * <p>With an {@link Id#name} the library looks for the one <em>Active</em> key with that
+     * name, in every version of KMIP, and it is an error if there is none or more than one.
+     *
+     * <p>Before anything changes it reads the key. It is {@link ErrorKind#REFUSED}, and nothing
+     * was done, if it is not <em>Active</em>; if it was replaced already, and then the error
+     * says by which key; if it is neither a symmetric key nor the private key of a pair; or if
+     * the new key could not protect data, since <em>Re-key</em> gives it the <em>Protect Stop
+     * Date</em> and the <em>Deactivation Date</em> of the old one. What the server does not say
+     * and has to be known is {@link ErrorKind#INVALID_RESPONSE}.
+     *
+     * <p><strong>Once the new key is made it does not fail</strong>: what goes wrong then is
+     * in {@link RotatedKey#problems()}. Look at them: with {@link KeyProblemKind#NAME_NOT_MOVED},
+     * say, the new key is not the one that the name leads to. The new key is activated if the
+     * server did not, but not if its algorithm, its length or its usage are others.
+     *
+     * <p><strong>The old key stays</strong> as the server leaves it, neither revoked nor
+     * destroyed: what was encrypted with it needs it. Keep with the data the identifier of the
+     * key that encrypted it, which <em>Encrypt</em> answers with: the name leads to another key
+     * now.
+     *
+     * <p>The <em>Re-key</em> is sent once, on the connection on which the key was read. If it
+     * has no clear answer, the error has {@link ErrorValues#interrupted()}, and its text says
+     * how to know whether there is a new key. Rotate a key from one place: two programs that do
+     * it at once may replace it twice. This looks at no policy.
+     *
+     * @param key the key, or its name; of a pair, the private one
+     * @param call settings, a time limit and fields of the header for each request,
+     *     or null
+     * @return both keys
+     * @throws KmipException if there is no new key, or if it is not known whether there is
+     */
+    public RotatedKey rotateKey(Id key, Call call) {
+        Objects.requireNonNull(key, "key");
+        return filled(Structs.KMIP_ROTATED_KEY, RotatedKey::read, (marshal, rotated, error) ->
+            Native.kmip_rotate_key(pointer(), marshal.cId(key, "key"), Call.write(marshal, call), rotated, error));
+    }
+
     /** What {@code filling} fills, a structure that {@code read} reads. */
     private <T> T filled(StructLayout layout, Function<MemorySegment, T> read, Filling filling) {
         return with(() -> {

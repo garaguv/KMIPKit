@@ -11,12 +11,12 @@ use kmipkit::client::Verdict;
 use kmipkit::protocol::message::{
     RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
 };
-use kmipkit::spec::{Enumeration, Operation, ResultReason, ResultStatus};
+use kmipkit::spec::{Enumeration, Operation, ResultReason, ResultStatus, State};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Value};
 
 use super::wrapping::Wraps;
-use super::{FakeServer, NOW, Shared, failure};
+use super::{FakeServer, NOW, Rekeys, Shared, failure};
 
 /// A server, all that travels to and from it, and where it is cut. A clone is
 /// the same line.
@@ -185,15 +185,20 @@ impl Line {
     /// what happens to each next request of an operation, separated by commas. For
     /// the common tests, whose list has the scripts: `Create:Defers:2`,
     /// `Poll:LostAfter`, `Destroy:Refuses:PermissionDenied`. One that begins with
-    /// `3.0` is of KMIP 3.0, and has *Obliterate*.
+    /// `3.0` is of KMIP 3.0, and has *Obliterate*; `rotates` and `rotates-3.0`, of what
+    /// is rotated, makes pairs for real and lets two objects have one name.
     pub fn script(script: &str) -> Line {
         let mut steps = script.split(',').peekable();
-        let newer = steps.next_if_eq(&"3.0").is_some();
+        let rotates = steps.next_if(|step| step.starts_with("rotates"));
+        let newer = rotates == Some("rotates-3.0") || steps.next_if_eq(&"3.0").is_some();
         let version = if newer { Version::V3_0 } else { Version::V2_1 };
         let mut server = FakeServer::new(&[version]);
         server.units = newer.then_some(0);
         server.wraps = Wraps::Well;
         server.authenticates = true;
+        if rotates.is_some() {
+            (server.computes, server.repeats_names) = (true, true);
+        }
         let line = Line::new(server);
         for step in steps {
             // Its cryptography is real, and it takes data in parts.
@@ -209,10 +214,27 @@ impl Line {
                 (server.post_quantum, server.pretends_kem) = (true, true);
                 continue;
             }
+            if rotates.is_some() && !step.contains(':') {
+                let mut server = line.server.0.lock().unwrap();
+                match step {
+                    "PreActive" => server.rekeyed_state = Some(State::PreActive),
+                    "KeepsNames" => server.keeps_names = true,
+                    "SameKey" => server.rekeys = Some(Rekeys::None),
+                    "OtherKey" => server.rekeys = Some(Rekeys::Shorter),
+                    "Hides" => server.refuses_once_rekeyed = vec![Operation::GetAttributes],
+                    _ => panic!("not a step of a script: {step}"),
+                }
+                continue;
+            }
             let mut words = step.split(':');
             let operation = words.next().and_then(Operation::from_wire_name);
             let how = match (words.next(), words.next()) {
                 (Some("LostAfter"), None) => How::LostAfter,
+                // After so many others.
+                (Some("Closes"), Some(spare)) => {
+                    line.cut(operation.unwrap(), spare.parse().unwrap(), How::Closes);
+                    continue;
+                }
                 (Some("Holds"), None) => How::Holds,
                 (Some("Silent"), None) => How::Silent,
                 (Some("Empty"), None) => How::Empty,

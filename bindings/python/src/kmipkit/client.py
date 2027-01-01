@@ -92,6 +92,7 @@ from .kem import SharedKey
 from .operations import DestroyResponse, Operations, PollResponse, QueryResponse
 from .parts import InParts
 from .purge import Purged, PurgePlan, _asked, _planned
+from .rotate import RotatedKey
 
 if TYPE_CHECKING:
     from ._convert import Structure
@@ -99,7 +100,7 @@ if TYPE_CHECKING:
     from .serve import Handler
 
 _R = TypeVar("_R", bound=Response)
-_P = TypeVar("_P", PurgePlan, Purged, SharedKey)
+_P = TypeVar("_P", PurgePlan, Purged, RotatedKey, SharedKey)
 _log = logging.getLogger("kmipkit")
 
 
@@ -2261,6 +2262,55 @@ class Client(_Changeable, Operations, InParts):
             return self._filled(
                 Purged,
                 lambda c, purged, error: _lib().kmip_purge(c, byref(told), sent, purged, error),
+            )
+        finally:
+            keep.wipe()
+
+    def rotate_key(self, key: str | Id, *, call: Call | None = None) -> RotatedKey:
+        """Replaces a key with a new one of the same kind, which takes its name: a
+        symmetric key with *Re-key*, and a pair, by its private key, with *Re-key
+        Key Pair* (Rust: `client.rotate_key(key)`).
+
+            rotated = client.rotate_key(Id.name("payments"))
+            for problem in rotated.problems:
+                print(problem)
+
+        `key` is an identifier, or an `Id.name`: then the library looks for the
+        one *Active* key with that name, in every version of KMIP, and it is an
+        error if there is none or more than one. `call` says what each request is
+        sent with: settings, a time limit and fields of the header.
+
+        Before anything changes it reads the key. It raises `Refused`, and nothing
+        was done, if it is not *Active*; if it was replaced already, and then the
+        error says by which key; if it is neither a symmetric key nor the private
+        key of a pair; or if the new key could not protect data, since *Re-key*
+        gives it the *Protect Stop Date* and the *Deactivation Date* of the old
+        one. What the server does not say and has to be known is an
+        `InvalidResponse`.
+
+        **Once the new key is made it does not raise**: what goes wrong then is in
+        `RotatedKey.problems`. Look at them: with `KeyProblemKind.NAME_NOT_MOVED`,
+        say, the new key is not the one that the name leads to. The new key is
+        activated if the server did not, but not if its algorithm, its length or
+        its usage are others.
+
+        **The old key stays** as the server leaves it, neither revoked nor
+        destroyed: what was encrypted with it needs it. Keep with the data the
+        identifier of the key that encrypted it, which *Encrypt* answers with: the
+        name leads to another key now.
+
+        The *Re-key* is sent once, on the connection on which the key was read. If
+        it has no clear answer, the error has `values.interrupted`, and its text
+        says how to know whether there is a new key. Rotate a key from one place:
+        two programs that do it at once may replace it twice. This looks at no
+        policy. From 2.0.0 on.
+        """
+        keep = _convert.Keep()
+        try:
+            old, sent = _convert.id_pointer(key, "key"), _convert.call_to_c(call, keep)
+            return self._filled(
+                RotatedKey,
+                lambda c, rotated, error: _lib().kmip_rotate_key(c, old, sent, rotated, error),
             )
         finally:
             keep.wipe()

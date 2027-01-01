@@ -44,6 +44,11 @@ number KMIP_JSON_DATE_TIMES_HEXADECIMAL 2
 number KMIP_JSON_DATE_TIMES_TEXT 1
 number KMIP_JSON_NUMBERS_HEXADECIMAL 2
 number KMIP_JSON_NUMBERS_NUMBER 1
+number KMIP_KEY_PROBLEM_DATES 3
+number KMIP_KEY_PROBLEM_NAME_NOT_MOVED 1
+number KMIP_KEY_PROBLEM_NOT_ACTIVE 2
+number KMIP_KEY_PROBLEM_NOT_AS_REPLACED 5
+number KMIP_KEY_PROBLEM_UNREAD 4
 number KMIP_KEY_PURPOSE_ENCRYPT 1
 number KMIP_KEY_PURPOSE_KEY_AGREEMENT 4
 number KMIP_KEY_PURPOSE_SIGN 3
@@ -376,6 +381,7 @@ function kmip_async_reply_set(kmip_async_reply *, const uint8_t *, size_t) -> vo
 function kmip_async_request_preview(const kmip_async_pool *, uint32_t, const void *, const kmip_call *, char **, kmip_error **) -> kmip_status
 function kmip_async_request_validate(const kmip_async_pool *, uint32_t, const void *, const kmip_call *, kmip_error **) -> kmip_status
 function kmip_async_retire(const kmip_async_pool *, const kmip_id *, const kmip_item *, uint32_t, kmip_completion, void *, kmip_error **) -> kmip_status
+function kmip_async_rotate_key(const kmip_async_pool *, const kmip_id *, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_send(const kmip_async_pool *, uint32_t, const void *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_send_operation(const kmip_async_pool *, uint32_t, const kmip_item *, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_send_raw(const kmip_async_pool *, uint32_t, const void *, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
@@ -1468,6 +1474,13 @@ struct-sized kmip_key_information
     kmip_id unique_identifier
     const kmip_cryptographic_parameters * cryptographic_parameters
     uint32_t tag
+struct-sized kmip_key_problem
+    size_t size
+    uint32_t kind
+    const char * message
+struct kmip_key_problem_list
+    const kmip_key_problem * items
+    size_t count
 struct-sized kmip_key_value_location
     size_t size
     kmip_owner * owner
@@ -2516,11 +2529,25 @@ struct-sized kmip_rng_seed_response
     kmip_item_list extensions
     kmip_item_list unread_attributes
     kmip_item_list message_extensions
+function kmip_rotate_key(kmip_client *, const kmip_id *, const kmip_call *, kmip_rotated_key *, kmip_error **) -> kmip_status
 struct-sized kmip_rotate_name
     size_t size
     kmip_owner * owner
     const char * value
     uint32_t name_type
+struct-sized kmip_rotated_key
+    size_t size
+    kmip_owner * owner
+    kmip_id unique_identifier
+    bool is_pair
+    kmip_id public_key
+    uint32_t state
+    uint32_t public_state
+    kmip_id replaced
+    kmip_id replaced_public_key
+    uint32_t replaced_state
+    uint32_t replaced_public_state
+    kmip_key_problem_list problems
 struct kmip_sealed_info
     char * key
     uint32_t segment_size

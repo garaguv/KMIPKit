@@ -6,6 +6,7 @@
 #include "detail/kem.hpp"
 #include "detail/parts.hpp"
 #include "detail/purge.hpp"
+#include "detail/rotate.hpp"
 #include "detail/state.hpp"
 
 #include <array>
@@ -1146,6 +1147,18 @@ std::future<Purged> AsyncPool::purge(
         [](const void* raw) { return detail::Purging::purged(*static_cast<const kmip_purged*>(raw)); },
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
             return kmip_async_purge(pool, &told, arena.call_options(call), &completion_trampoline, user, err);
+        });
+}
+
+std::future<RotatedKey> AsyncPool::rotate_key(const Id& key, const CallOptions& call, std::stop_token stop) const {
+    detail::Arena arena;
+    return launch_future<RotatedKey>(
+        state_,
+        stop,
+        [](const void* raw) { return detail::get_rotated(*static_cast<const kmip_rotated_key*>(raw)); },
+        [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
+            return kmip_async_rotate_key(pool, arena.id_pointer(key), arena.call_options(call),
+                &completion_trampoline, user, err);
         });
 }
 

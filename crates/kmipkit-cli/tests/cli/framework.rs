@@ -380,6 +380,7 @@ fn a_wrong_identifier_does_not_hide_the_others() {
     assert_eq!((alone.code, alone.out.as_str()), (2, ""), "{}", alone.err);
     for first in [true, false] {
         let key = make(&lab, "one");
+        lab.ok(&["key", "activate", &key, "--json"]);
         let ids = match first {
             true => [public, &key],
             false => [&key, public],
@@ -391,7 +392,8 @@ fn a_wrong_identifier_does_not_hide_the_others() {
         assert_eq!(results[wrong]["error"]["kind"], "usage");
         assert_eq!(results[right]["replaced"], key.as_str());
         let new = results[right]["id"].as_str().unwrap();
-        lab.ok(&["key", "destroy", new, "--yes", "--json"]);
+        let retire = ["key", "retire", new, "--reason", "cessation", "--yes"];
+        assert_eq!(lab.run(&retire).code, 0);
     }
     lab.server.state.lock().unwrap().units = Some(100);
     let signs = make(&lab, "check");
@@ -400,6 +402,24 @@ fn a_wrong_identifier_does_not_hide_the_others() {
         let ran = lab.run_with(&check, ids.join("\n").as_bytes());
         assert_eq!(ran.code, 1, "{ids:?}: {}{}", ran.out, ran.err);
     }
+}
+
+/// A new key that cannot be used is no good end for a scheduled task, and there is one all
+/// the same; and the key that it replaced is not rotated again.
+#[test]
+fn a_rotated_key_that_cannot_be_used_is_told_by_the_exit_status() {
+    let lab = Lab::new("rotated");
+    let key = make(&lab, "one");
+    lab.ok(&["key", "activate", &key, "--json"]);
+    lab.server.state.lock().unwrap().keeps_names = true;
+    let ran = lab.run(&["key", "rotate", &key, "--json"]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    let new = ran.json()["id"].as_str().unwrap().to_string();
+    assert!(!ran.json()["problems"].as_array().unwrap().is_empty());
+    let again = lab.run(&["key", "rotate", &key]);
+    assert_eq!(again.code, 1, "{}{}", again.out, again.err);
+    let said = format!("was already replaced by {new}");
+    assert!(again.err.contains(&said), "{}", again.err);
 }
 
 #[test]

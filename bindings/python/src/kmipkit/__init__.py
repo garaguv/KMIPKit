@@ -188,6 +188,7 @@ from .probe import (
     ProbeStop,
 )
 from .purge import Purged, PurgeLink, PurgePlan
+from .rotate import KeyProblem, RotatedKey
 from .serve import (
     Connection,
     Handler,
@@ -260,6 +261,7 @@ __all__ = [
     "Item",
     "JwsKey",
     "KeyBlock",
+    "KeyProblem",
     "KmipError",
     "KmipLibraryError",
     "KmipServerError",
@@ -307,6 +309,7 @@ __all__ = [
     "Retry",
     "RevocationReason",
     "RewrapReport",
+    "RotatedKey",
     "SealedInfo",
     "SecretData",
     "Send",

@@ -56,6 +56,7 @@ mod parts;
 mod post_quantum;
 mod purge;
 mod retire;
+mod rotate;
 mod server;
 mod wait;
 
@@ -69,6 +70,9 @@ pub use post_quantum::Protection;
 pub use purge::Purging;
 pub use purge::{PurgePlan, Purged};
 pub use retire::Retire;
+#[doc(hidden)]
+pub use rotate::Rotating;
+pub use rotate::{RotateKey, RotatedKey};
 pub use wait::{PoolWaitFor, WaitFor};
 
 use std::time::Duration;

@@ -450,6 +450,35 @@ final class Abi {
     public static final int TLS_DETAIL_GROUP = 3;
 
     /**
+     * The new key has not a name of the one it replaces, or not alone: another program
+     * rotated that one first, or the server does not move names. From 2.0.0 on.
+     */
+    public static final int KEY_PROBLEM_NAME_NOT_MOVED = 1;
+
+    /**
+     * The new key is not <em>Active</em>. From 2.0.0 on.
+     */
+    public static final int KEY_PROBLEM_NOT_ACTIVE = 2;
+
+    /**
+     * The <em>Protect Stop Date</em> or the <em>Deactivation Date</em> of the new key has passed. From
+     * 2.0.0 on.
+     */
+    public static final int KEY_PROBLEM_DATES = 3;
+
+    /**
+     * Something could not be read, so it is not known to be right. From 2.0.0 on.
+     */
+    public static final int KEY_PROBLEM_UNREAD = 4;
+
+    /**
+     * The new key is not of the type, the algorithm, the length or the usage of the one it
+     * replaces; or it may leave the server, and that one could not; or the server answered
+     * with the one to replace. It was not activated. From 2.0.0 on.
+     */
+    public static final int KEY_PROBLEM_NOT_AS_REPLACED = 5;
+
+    /**
      * The server closed the connection.
      */
     public static final int SERVE_END_CLOSED = 1;

@@ -603,6 +603,41 @@ export const kmip_shared_key = {
   },
 } as const;
 
+export const kmip_key_problem = {
+  size: 24,
+  fields: {
+    size: [0, 'z'],
+    kind: [8, 'u'],
+    message: [16, 'p'],
+  },
+} as const;
+
+export const kmip_key_problem_list = {
+  size: 16,
+  fields: {
+    items: [0, 'p'],
+    count: [8, 'z'],
+  },
+} as const;
+
+export const kmip_rotated_key = {
+  size: 120,
+  fields: {
+    size: [0, 'z'],
+    owner: [8, 'p'],
+    unique_identifier: [16, kmip_id],
+    is_pair: [32, 'b'],
+    public_key: [40, kmip_id],
+    state: [56, 'u'],
+    public_state: [60, 'u'],
+    replaced: [64, kmip_id],
+    replaced_public_key: [80, kmip_id],
+    replaced_state: [96, 'u'],
+    replaced_public_state: [100, 'u'],
+    problems: [104, kmip_key_problem_list],
+  },
+} as const;
+
 export const kmip_async_transport = {
   size: 96,
   fields: {
@@ -3764,6 +3799,7 @@ export interface Functions {
   kmip_purge(client: Memory, plan: Memory, call: Memory, purged: Memory, error: Memory): number;
   kmip_encapsulate_aes_key(client: Memory, publicKey: Memory, bits: number, information: Memory, informationLen: number | bigint, usage: number, call: Memory, shared: Memory, error: Memory): number;
   kmip_decapsulate_aes_key(client: Memory, privateKey: Memory, encapsulated: Memory, encapsulatedLen: number | bigint, bits: number, information: Memory, informationLen: number | bigint, usage: number, call: Memory, shared: Memory, error: Memory): number;
+  kmip_rotate_key(client: Memory, key: Memory, call: Memory, rotated: Memory, error: Memory): number;
   kmip_batch_new(client: Memory): Pointer | null;
   kmip_batch_free(batch: Memory): undefined;
   kmip_batch_set_error_continuation(batchPointer: Memory, option: number, error: Memory): number;
@@ -3831,6 +3867,7 @@ export interface Functions {
   kmip_async_parts_free(parts: Memory): undefined;
   kmip_async_plan_purge(poolPointer: Memory, uniqueIdentifier: Memory, reason: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_purge(poolPointer: Memory, plan: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_async_rotate_key(poolPointer: Memory, key: Memory, call: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_detect_profile(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_post_quantum_readiness(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_batch_new(poolPointer: Memory): Pointer | null;
@@ -4066,6 +4103,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_parts_free: 'async',
   kmip_async_plan_purge: 'async',
   kmip_async_purge: 'async',
+  kmip_async_rotate_key: 'async',
   kmip_async_detect_profile: 'async',
   kmip_async_post_quantum_readiness: 'async',
   kmip_async_batch_new: 'async',

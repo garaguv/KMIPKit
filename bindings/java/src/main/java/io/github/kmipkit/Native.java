@@ -4454,6 +4454,60 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ROTATE_KEY =
+        Library.function("kmip_rotate_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Replaces {@code key} with a new key of the same kind, which takes its name: a symmetric key with
+     * <em>Re-key</em>, and a pair, by its private key, with <em>Re-key Key Pair</em>. It fills {@code rotated}, from
+     * {@code KMIP_ROTATED_KEY_INIT} and freed with {@code kmip_response_free}. A convenience of this library
+     * over those operations of KMIP.
+     *
+     * {@code key} is an identifier, or a name ({@code KMIP_ID_NAME}): then the library looks for the one
+     * <em>Active</em> key with that name, in every version of KMIP, and it is an error if there is none
+     * or more than one. {@code call} says what each request is sent with, or null; what is of one
+     * request alone is refused.
+     *
+     * <pre>{@code
+     * kmip_rotated_key rotated = KMIP_ROTATED_KEY_INIT;
+     * const kmip_id key = {.kind = KMIP_ID_NAME, .text = "payments"};
+     * if (kmip_rotate_key(client, &key, NULL, &rotated, &error) == KMIP_STATUS_OK) {
+     *     printf("%s takes the place of %s\n", rotated.unique_identifier.text, rotated.replaced.text);
+     *     for (size_t each = 0; each < rotated.problems.count; each++)
+     *         fprintf(stderr, "%s\n", rotated.problems.items[each].message);
+     * }
+     * kmip_response_free(&rotated);
+     * }</pre>
+     *
+     * Before anything changes it reads the key. It fails with {@code KMIP_STATUS_REFUSED}, and nothing
+     * was done, if it is not <em>Active</em>; if it was replaced already, and then the error says by
+     * which key; if it is neither a symmetric key nor the private key of a pair; or if the new key
+     * could not protect data, since <em>Re-key</em> gives it the <em>Protect Stop Date</em> and the
+     * <em>Deactivation Date</em> of the old one. What the server does not say and has to be known is
+     * {@code KMIP_STATUS_INVALID_RESPONSE}.
+     *
+     * <strong>Once the new key is made it does not fail</strong>: what goes wrong then is in
+     * {@code rotated-&gt;problems}. Look at them: with {@code KMIP_KEY_PROBLEM_NAME_NOT_MOVED}, say, the new key
+     * is not the one that the name leads to. The new key is activated if the server did not, but
+     * not if its algorithm, its length or its usage are others.
+     *
+     * <strong>The old key stays</strong> as the server leaves it, neither revoked nor destroyed: what was
+     * encrypted with it needs it. Keep with the data the identifier of the key that encrypted it,
+     * which <em>Encrypt</em> answers with: the name leads to another key now.
+     *
+     * The <em>Re-key</em> is sent once, on the connection on which the key was read. If it has no clear
+     * answer, the error has {@code interrupted} in {@code kmip_error_get_values}, and its text says how to know
+     * whether there is a new key. Rotate a key from one place: two programs that do it at once may
+     * replace it twice. This looks at no policy. From 2.0.0 on.
+     */
+    static int kmip_rotate_key(MemorySegment client, MemorySegment key, MemorySegment call, MemorySegment rotated, MemorySegment error) {
+        try {
+            return (int) KMIP_ROTATE_KEY.invokeExact(client, key, call, rotated, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_BATCH_NEW =
         Library.function("kmip_batch_new", FunctionDescriptor.of(ADDRESS, ADDRESS));
 
@@ -5831,6 +5885,29 @@ final class Native {
     static int kmip_async_purge(MemorySegment poolPointer, MemorySegment plan, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
         try {
             return (int) KMIP_ASYNC_PURGE.invokeExact(poolPointer, plan, call, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_ROTATE_KEY =
+        Library.function("kmip_async_rotate_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_rotate_key} without waiting: {@code key} and {@code call} are its own, and are read before
+     * this returns. Its requests go one after the other on one connection. {@code completion} is
+     * called with {@code user} on the thread of the pool: if it went well, its {@code response} is a
+     * {@code const kmip_rotated_key *}, lent for the call.
+     *
+     * {@code kmip_async_pool_cancel} stops it: no other request is sent, and it ends with
+     * {@code KMIP_STATUS_CANCELLED}. If the <em>Re-key</em> had been sent the error has {@code interrupted}, and
+     * its text says how to know whether there is a new key. From 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_rotate_key(MemorySegment poolPointer, MemorySegment key, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_ROTATE_KEY.invokeExact(poolPointer, key, call, completion, user, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -9909,6 +9986,7 @@ final class Native {
         "kmip_purge",
         "kmip_encapsulate_aes_key",
         "kmip_decapsulate_aes_key",
+        "kmip_rotate_key",
         "kmip_batch_new",
         "kmip_batch_free",
         "kmip_batch_set_error_continuation",
@@ -9976,6 +10054,7 @@ final class Native {
         "kmip_async_parts_free",
         "kmip_async_plan_purge",
         "kmip_async_purge",
+        "kmip_async_rotate_key",
         "kmip_async_detect_profile",
         "kmip_async_post_quantum_readiness",
         "kmip_async_batch_new",

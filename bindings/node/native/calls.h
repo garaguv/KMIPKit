@@ -1410,6 +1410,30 @@ static void call_kmip_decapsulate_aes_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, const uint8_t *, size_t, int32_t, const uint8_t *, size_t, uint32_t, const kmip_call *, kmip_shared_key *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, (int32_t)a[4].i, a[5].p, (size_t)a[6].u, (uint32_t)a[7].u, a[8].p, a[9].p, a[10].p);
 }
+_Static_assert(sizeof(kmip_key_problem) == 24, "kmip_key_problem");
+_Static_assert(offsetof(kmip_key_problem, size) == 0, "kmip_key_problem.size");
+_Static_assert(offsetof(kmip_key_problem, kind) == 8, "kmip_key_problem.kind");
+_Static_assert(offsetof(kmip_key_problem, message) == 16, "kmip_key_problem.message");
+_Static_assert(sizeof(kmip_key_problem_list) == 16, "kmip_key_problem_list");
+_Static_assert(offsetof(kmip_key_problem_list, items) == 0, "kmip_key_problem_list.items");
+_Static_assert(offsetof(kmip_key_problem_list, count) == 8, "kmip_key_problem_list.count");
+_Static_assert(sizeof(kmip_rotated_key) == 120, "kmip_rotated_key");
+_Static_assert(offsetof(kmip_rotated_key, size) == 0, "kmip_rotated_key.size");
+_Static_assert(offsetof(kmip_rotated_key, owner) == 8, "kmip_rotated_key.owner");
+_Static_assert(offsetof(kmip_rotated_key, unique_identifier) == 16, "kmip_rotated_key.unique_identifier");
+_Static_assert(offsetof(kmip_rotated_key, is_pair) == 32, "kmip_rotated_key.is_pair");
+_Static_assert(offsetof(kmip_rotated_key, public_key) == 40, "kmip_rotated_key.public_key");
+_Static_assert(offsetof(kmip_rotated_key, state) == 56, "kmip_rotated_key.state");
+_Static_assert(offsetof(kmip_rotated_key, public_state) == 60, "kmip_rotated_key.public_state");
+_Static_assert(offsetof(kmip_rotated_key, replaced) == 64, "kmip_rotated_key.replaced");
+_Static_assert(offsetof(kmip_rotated_key, replaced_public_key) == 80, "kmip_rotated_key.replaced_public_key");
+_Static_assert(offsetof(kmip_rotated_key, replaced_state) == 96, "kmip_rotated_key.replaced_state");
+_Static_assert(offsetof(kmip_rotated_key, replaced_public_state) == 100, "kmip_rotated_key.replaced_public_state");
+_Static_assert(offsetof(kmip_rotated_key, problems) == 104, "kmip_rotated_key.problems");
+static void call_kmip_rotate_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, const kmip_call *, kmip_rotated_key *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
+}
 static void call_kmip_batch_new(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((kmip_batch * (*)(kmip_client *))f)(a[0].p);
@@ -1690,6 +1714,10 @@ static void call_kmip_async_plan_purge(void *f, const value *a, value *r) {
 static void call_kmip_async_purge(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_purge_plan *, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (kmip_completion)a[3].p, a[4].p, a[5].p);
+}
+static void call_kmip_async_rotate_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_id *, const kmip_call *, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (kmip_completion)a[3].p, a[4].p, a[5].p);
 }
 static void call_kmip_async_detect_profile(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -5033,6 +5061,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_purge", call_kmip_purge, "ppppp", 'u'},
     {"kmip_encapsulate_aes_key", call_kmip_encapsulate_aes_key, "ppipzuppp", 'u'},
     {"kmip_decapsulate_aes_key", call_kmip_decapsulate_aes_key, "pppzipzuppp", 'u'},
+    {"kmip_rotate_key", call_kmip_rotate_key, "ppppp", 'u'},
     {"kmip_batch_new", call_kmip_batch_new, "p", 'p'},
     {"kmip_batch_free", call_kmip_batch_free, "p", 'v'},
     {"kmip_batch_set_error_continuation", call_kmip_batch_set_error_continuation, "pup", 'u'},
@@ -5100,6 +5129,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_parts_free", call_kmip_async_parts_free, "p", 'v'},
     {"kmip_async_plan_purge", call_kmip_async_plan_purge, "ppppppp", 'u'},
     {"kmip_async_purge", call_kmip_async_purge, "pppppp", 'u'},
+    {"kmip_async_rotate_key", call_kmip_async_rotate_key, "pppppp", 'u'},
     {"kmip_async_detect_profile", call_kmip_async_detect_profile, "pppp", 'u'},
     {"kmip_async_post_quantum_readiness", call_kmip_async_post_quantum_readiness, "pppp", 'u'},
     {"kmip_async_batch_new", call_kmip_async_batch_new, "p", 'p'},

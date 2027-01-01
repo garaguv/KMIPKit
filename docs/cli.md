@@ -330,7 +330,7 @@ The shape of each is in the page of its command. These are of all:
 | Status | Meaning |
 |---|---|
 | 0 | Done. (`run`: once the program runs, the status is the program's.) |
-| 1 | It failed: the server refused, the connection, a file, the standard output unless its reader went away (`\| head`) (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon; in `policy migrate`, a key not migrated; in it and in `policy rotate`, a list of keys that is not complete). Or `not confirmed`. |
+| 1 | It failed: the server refused, the connection, a file, the standard output unless its reader went away (`\| head`) (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon; in `policy migrate`, a key not migrated; in `key rotate`, also a new key that cannot be used or is not found by the name; in it and in `policy rotate`, a list of keys that is not complete). Or `not confirmed`. |
 | 2 | The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done. |
 | 3 | It ran and found something ([what, by command](#what-status-3-says)). Not a rotated key with problems (`policy rotate`): that is 0. |
 

@@ -1797,6 +1797,7 @@ kmip_async_retire	AsyncPool.Retire()
 kmip_async_revoke	AsyncPool.Revoke
 kmip_async_rng_retrieve	AsyncPool.RngRetrieve
 kmip_async_rng_seed	AsyncPool.RngSeed
+kmip_async_rotate_key	AsyncPool.RotateKeyAsync()
 kmip_async_send	AsyncPool.SendAsync()
 kmip_async_send_operation	AsyncPool.SendOperationAsync()
 kmip_async_send_raw	AsyncPool.SendRawAsync()
@@ -2312,6 +2313,9 @@ kmip_join_split_key_request	JoinSplitKeyRequest
 kmip_join_split_key_response	JoinSplitKeyResponse
 kmip_key_block	KeyBlock
 kmip_key_information	KeyInformation
+kmip_key_problem	KeyProblem
+kmip_key_problem.kind	KeyProblem.Kind
+kmip_key_problem.message	KeyProblem.Message
 kmip_key_value_location	KeyValueLocation
 kmip_key_wrapping_data	KeyWrappingData
 kmip_key_wrapping_specification	KeyWrappingSpecification
@@ -2662,7 +2666,18 @@ kmip_rng_retrieve_response	RngRetrieveResponse
 kmip_rng_seed	Client.RngSeed
 kmip_rng_seed_request	RngSeedRequest
 kmip_rng_seed_response	RngSeedResponse
+kmip_rotate_key	Client.RotateKey()
 kmip_rotate_name	RotateName
+kmip_rotated_key	RotatedKey
+kmip_rotated_key.problems	RotatedKey.Problems
+kmip_rotated_key.public_key	RotatedKey.PublicKey
+kmip_rotated_key.public_state	RotatedKey.PublicState
+kmip_rotated_key.replaced	RotatedKey.Replaced
+kmip_rotated_key.replaced_public_key	RotatedKey.ReplacedPublicKey
+kmip_rotated_key.replaced_public_state	RotatedKey.ReplacedPublicState
+kmip_rotated_key.replaced_state	RotatedKey.ReplacedState
+kmip_rotated_key.state	RotatedKey.State
+kmip_rotated_key.unique_identifier	RotatedKey.UniqueIdentifier
 kmip_sealed_info	SealedInfo
 kmip_sealed_info.header_size	SealedInfo.HeaderSize
 kmip_sealed_info.key	SealedInfo.Key

@@ -449,6 +449,35 @@ public static class Abi
     public const uint TlsDetailGroup = 3u;
 
     /// <summary>
+    /// The new key has not a name of the one it replaces, or not alone: another program
+    /// rotated that one first, or the server does not move names. From 2.0.0 on.
+    /// </summary>
+    public const uint KeyProblemNameNotMoved = 1u;
+
+    /// <summary>
+    /// The new key is not *Active*. From 2.0.0 on.
+    /// </summary>
+    public const uint KeyProblemNotActive = 2u;
+
+    /// <summary>
+    /// The *Protect Stop Date* or the *Deactivation Date* of the new key has passed. From
+    /// 2.0.0 on.
+    /// </summary>
+    public const uint KeyProblemDates = 3u;
+
+    /// <summary>
+    /// Something could not be read, so it is not known to be right. From 2.0.0 on.
+    /// </summary>
+    public const uint KeyProblemUnread = 4u;
+
+    /// <summary>
+    /// The new key is not of the type, the algorithm, the length or the usage of the one it
+    /// replaces; or it may leave the server, and that one could not; or the server answered
+    /// with the one to replace. It was not activated. From 2.0.0 on.
+    /// </summary>
+    public const uint KeyProblemNotAsReplaced = 5u;
+
+    /// <summary>
     /// The server closed the connection.
     /// </summary>
     public const uint ServeEndClosed = 1u;

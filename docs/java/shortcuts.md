@@ -440,6 +440,23 @@ sends the requests one after the other on one of its connections
 are). It has no request to put in a batch
 ([where retire is](../shortcuts.md#where-retire-is)).
 
+## Rotating a key or a pair in one call
+
+From 2.0.0 on. `client.rotateKey(key)` replaces a key, or a pair by its private key, with a new one that takes its name
+([what it does and what it does not](../shortcuts.md#rotating-a-key-or-a-pair-in-one-call)).
+
+> [!WARNING]
+> **Keep with the data the identifier of the key that encrypted it**: after this the name leads to the new key. And
+> **look at the problems**: once the new key is made the call does not fail.
+
+```java
+RotatedKey rotated = client.rotateKey(key);
+System.out.println(rotated.uniqueIdentifier() + " takes the place of " + rotated.replaced());
+rotated.problems().forEach(problem -> System.err.println(problem.message()));
+```
+
+The key may be a name too: `Id.name("payments")`. `RotatedKey` has `uniqueIdentifier`, `publicKey`, `state`, `publicState`, `replaced`, `replacedPublicKey`, `replacedState`, `replacedPublicState` (null or 0 for what is not of a pair, or could not be read) and `problems`, a `KeyProblem` each: its `message`, and its `kind`, a `KeyProblemKind`. `rotateKey(key, call)` says what each request is sent with. `AsyncPool` has both, which give a `CompletableFuture`. Cancelled, among the causes of its `CancellationException` is the `KmipException` that says what may have been done.
+
 ## Destroying an object and all trace of it
 
 From 2.0.0 on, over KMIP 3.0. `client.planPurge(id)` only reads, and says what would be done; `client.purge(plan)` does it if the server and the object are still those of the plan

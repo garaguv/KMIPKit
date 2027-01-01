@@ -57,6 +57,7 @@ __all__ = [
     "KemAlgorithm",
     "KeyCompressionType",
     "KeyFormatType",
+    "KeyProblemKind",
     "KeyPurpose",
     "KeyRoleType",
     "KeyValueLocationType",
@@ -502,6 +503,24 @@ class WrapMode(IntEnum):
     #: It is not said, and the server takes what the wrapping key says: for a key that is not
     #: of AES, or a server that refuses the other two.
     OF_THE_KEY = 0x2
+
+class KeyProblemKind(IntEnum):
+    """What is not as it should be after a key was rotated (`KeyProblem.kind`). From 2.0.0 on."""
+
+    #: The new key has not a name of the one it replaces, or not alone: another program
+    #: rotated that one first, or the server does not move names. From 2.0.0 on.
+    NAME_NOT_MOVED = 0x1
+    #: The new key is not *Active*. From 2.0.0 on.
+    NOT_ACTIVE = 0x2
+    #: The *Protect Stop Date* or the *Deactivation Date* of the new key has passed. From
+    #: 2.0.0 on.
+    DATES = 0x3
+    #: Something could not be read, so it is not known to be right. From 2.0.0 on.
+    UNREAD = 0x4
+    #: The new key is not of the type, the algorithm, the length or the usage of the one it
+    #: replaces; or it may leave the server, and that one could not; or the server answered
+    #: with the one to replace. It was not activated. From 2.0.0 on.
+    NOT_AS_REPLACED = 0x5
 
 class KeyPurpose(IntEnum):
     """What a new key is for, which decides its *Cryptographic Usage Mask*: what that

@@ -2052,6 +2052,66 @@ server test
 do Plans the purge of a key over KMIP 2.1.
 then It is an invalid request that says *Obliterate*, nothing was sent, and its hint names what retires an object, as the language writes it.
 
+case rotate_key_takes_the_place_of_the_old
+row Rotating a key or a pair in one call
+server test
+do On the server of the line, makes an *Active* AES key of 256 bits, to encrypt, named `rotated`; rotates it by its identifier; and rotates by the name, `rotated`, the one that came. With a client and with an asynchronous pool, each on a server of its own.
+then Each time there is no problem, the new key is another and is *Active*, and the old one, which is said, is *Active* too. The second time the old one is the one that the first gave.
+data rotates
+data rotates-3.0
+
+case rotate_key_of_a_pair
+row Rotating a key or a pair in one call
+server test
+do On the server of the line, makes an *Active* pair of P-256, to sign, whose keys are named `rotated` and `rotated-public`, and rotates it by its private key.
+then There is no problem. Both new keys are others than the old ones, and both old ones are said. The four are *Active*.
+data rotates
+data rotates-3.0
+
+case rotate_key_says_the_problems
+row Rotating a key or a pair in one call
+server test
+do Rotates the key of the first case by its identifier, on the server of the line: one that leaves the new key *Pre-Active*, and then does not activate it; that does not move the name; that answers with the old key; that makes one of another length; or that refuses to say anything once it has made it.
+then It is no error, also if the connection is closed once the new key was read. The kinds of the problems are those of the line, by their numbers (1, the name; 2, not *Active*; 4, not read; 5, not as the old one; `-`, none), and the state of the new key is that of the line, by its number (`-`, not known). Each text has the identifier of a key.
+data rotates,PreActive - 2
+data rotates,PreActive,GetAttributes:Closes:1 - 2
+data rotates,PreActive,Activate:Refuses:PermissionDenied 2 1
+data rotates,KeepsNames 1,1 2
+data rotates,SameKey 5 -
+data rotates,OtherKey 5 2
+data rotates,Hides 4,4 -
+
+case rotate_key_refused_before
+row Rotating a key or a pair in one call
+server test
+do On the server `rotates`, makes what the line says and rotates it: `pre-active`, a key that was not activated; `stopped`, an *Active* one with a *Protect Stop Date* of the second 1; `public`, the public key of the pair of the second case; `several`, by the name of two *Active* keys; `none`, by a name that no object has; and `replaced`, an *Active* key that was rotated, by its identifier again.
+then Each is an error of the kind *Refused* that says the words of the line, with a space for each `_`; and it does not say that there is a new key: nothing was done, and no *Re-key* was sent (but the one of `replaced` before). That of `replaced` has after its words the identifier of the key that took its place.
+data pre-active only_an_Active_key_is_rotated
+data stopped could_not_protect_data
+data public by_its_private_key
+data several more_than_one_Active_key
+data none no_Active_key_is_named
+data replaced was_already_replaced_by
+
+case rotate_key_without_an_answer
+row Rotating a key or a pair in one call
+row What a call of several requests that stopped had done, and what it left
+server test
+do Rotates the key of the first case by its identifier, or the pair of the second if the line says *ReKeyKeyPair*, on the server of the line, which loses the answer of the *Re-key*: having done it, or to do it later.
+then The error says that it was interrupted, and that it may not be made again. It has the operation during which it was, by its number; what was done, by its number and whether it is sure; and as what is left one key (of a pair, the private one and then the public one), whether each is sure, and whether its identifier is known, as the line.
+data rotates,ReKey:LostAfter 11 4:yes yes yes
+data rotates-3.0,ReKey:LostAfter 11 4:yes yes yes
+data rotates,ReKey:LateAfter:9 4 4:no no no
+data rotates,ReKeyKeyPair:LostAfter 11 29:yes yes yes
+
+case rotate_key_cancelled_says_what_was_done
+row Rotating a key or a pair in one call
+server test
+do With an asynchronous pool (in Rust, the asynchronous client), rotates the key of the first case by its identifier, or the pair of the second if the line says *ReKeyKeyPair*, on the server of the line, which makes the new key and never answers. Once the server has the *Re-key* (it says how many it was sent, or the old key has no name now), cancels it, as the language cancels a request.
+then It ends as what is cancelled does in the language, with the error of the library: itself, or as the cause of that of the language (C#, Java, Python). It has what was done, by its number and whether it is sure, as the line, and one key left, or the two of a pair, with their names, which are not sure; and its text does not say that nothing was sent.
+data rotates,ReKey:Silent 4:no
+data rotates,ReKeyKeyPair:Silent 29:no
+
 case kem_key_the_same_on_both_sides
 row An AES key that two sides have from a KEM
 server test

@@ -102,7 +102,7 @@ test('a text longer than any of the library stays as it is', () => {
 const TYPES = new Map(
   [
     ...['envelope', 'probe', 'serve', 'options', 'core', 'profiles', 'client', 'item', 'errors'],
-    ...['types', 'purge'],
+    ...['types', 'purge', 'rotate'],
   ]
     .map((name) => readFileSync(join(import.meta.dirname, `../src/${name}.ts`), 'utf8'))
     .flatMap((source) =>

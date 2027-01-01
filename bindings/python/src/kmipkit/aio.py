@@ -62,6 +62,7 @@ from .kem import SharedKey
 from .operations import AsyncOperations, DestroyResponse
 from .parts import AsyncInParts
 from .purge import Purged, PurgePlan, _asked, _planned
+from .rotate import RotatedKey
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -106,12 +107,13 @@ _numbers = itertools.count(1)
 
 class AnswerKept(Exception):
     """The `__cause__` of the `CancelledError` of an `AsyncPool.wait_for` or an
-    `AsyncPool.purge` whose answer had come: `answer` has it, since it cannot be asked
-    for again. It is not an error, and is never raised by itself. From 2.0.0 on."""
+    `AsyncPool.purge` or an `AsyncPool.rotate_key` whose answer had come: `answer` has
+    it, since it cannot be asked for again. It is not an error, and is never raised by
+    itself. From 2.0.0 on."""
 
-    answer: PollResponse | Purged
+    answer: PollResponse | Purged | RotatedKey
 
-    def __init__(self, answer: PollResponse | Purged) -> None:
+    def __init__(self, answer: PollResponse | Purged | RotatedKey) -> None:
         super().__init__("the answer had come when its task was cancelled: `answer` has it")
         self.answer = answer
 
@@ -258,7 +260,7 @@ def _on_completion(user: int | None, status: int, response: int | None, error: i
             # Lent for this call too.
             return daily._read_readiness(response or 0)
         c_response = response_class._C.from_address(response)
-        if response_class in (PurgePlan, Purged, SharedKey):
+        if response_class in (PurgePlan, Purged, RotatedKey, SharedKey):
             return response_class._read(c_response)
         # The structure lives only during this call: everything is copied.
         return _convert.payload_from_c(response_class, c_response)
@@ -1373,6 +1375,28 @@ class AsyncPool(_Changeable, AsyncOperations):
             keep.wipe()
         purged: Purged = await _waited(future, keeps=True)
         return purged
+
+    async def rotate_key(self, key: str | Id, *, call: Call | None = None) -> RotatedKey:
+        """`Client.rotate_key` without blocking: replaces a key, or a pair by its
+        private key, with a new one that takes its name, over one connection of the
+        pool. If its task is cancelled no other request is sent, and when the
+        *Re-key* had been sent the `__cause__` of the `CancelledError` is the
+        `KmipError` whose text says how to know whether there is a new key; if it
+        had just ended well it is an `AnswerKept`, which has the answer. From 2.0.0
+        on."""
+        keep = _convert.Keep()
+        try:
+            old, sent = _convert.id_pointer(key, "key"), _convert.call_to_c(call, keep)
+            future = self._submit(
+                RotatedKey,
+                lambda pool, ticket, error: _lib().kmip_async_rotate_key(
+                    pool, old, sent, _COMPLETION, ticket, error
+                ),
+            )
+        finally:
+            keep.wipe()
+        rotated: RotatedKey = await _waited(future, keeps=True)
+        return rotated
 
     async def encapsulate_aes_key(
         self,

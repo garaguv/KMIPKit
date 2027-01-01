@@ -664,6 +664,38 @@ class kmip_shared_key(Structure):
         ("left", kmip_left_list),
     ]
 
+
+class kmip_key_problem(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("kind", c_uint32),
+        ("message", c_char_p),
+    ]
+
+
+class kmip_key_problem_list(Structure):
+    _fields_ = [
+        ("items", POINTER(kmip_key_problem)),
+        ("count", c_size_t),
+    ]
+
+
+class kmip_rotated_key(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("owner", c_void_p),
+        ("unique_identifier", kmip_id),
+        ("is_pair", c_bool),
+        ("public_key", kmip_id),
+        ("state", c_uint32),
+        ("public_state", c_uint32),
+        ("replaced", kmip_id),
+        ("replaced_public_key", kmip_id),
+        ("replaced_state", c_uint32),
+        ("replaced_public_state", c_uint32),
+        ("problems", kmip_key_problem_list),
+    ]
+
 kmip_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
 
 kmip_batch_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
@@ -3610,6 +3642,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_purge": (c_uint32, (c_void_p, POINTER(kmip_purge_plan), POINTER(kmip_call), POINTER(kmip_purged), POINTER(c_void_p))),
     "kmip_encapsulate_aes_key": (c_uint32, (c_void_p, POINTER(kmip_id), c_int32, c_void_p, c_size_t, c_uint32, POINTER(kmip_call), POINTER(kmip_shared_key), POINTER(c_void_p))),
     "kmip_decapsulate_aes_key": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, c_size_t, c_int32, c_void_p, c_size_t, c_uint32, POINTER(kmip_call), POINTER(kmip_shared_key), POINTER(c_void_p))),
+    "kmip_rotate_key": (c_uint32, (c_void_p, POINTER(kmip_id), POINTER(kmip_call), POINTER(kmip_rotated_key), POINTER(c_void_p))),
     "kmip_batch_new": (c_void_p, (c_void_p,)),
     "kmip_batch_free": (None, (c_void_p,)),
     "kmip_batch_set_error_continuation": (c_uint32, (c_void_p, c_uint32, POINTER(c_void_p))),
@@ -3677,6 +3710,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_parts_free": (None, (c_void_p,)),
     "kmip_async_plan_purge": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_purge": (c_uint32, (c_void_p, POINTER(kmip_purge_plan), POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_rotate_key": (c_uint32, (c_void_p, POINTER(kmip_id), POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_detect_profile": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_post_quantum_readiness": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_batch_new": (c_void_p, (c_void_p,)),
@@ -3912,6 +3946,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_parts_free": "async",
     "kmip_async_plan_purge": "async",
     "kmip_async_purge": "async",
+    "kmip_async_rotate_key": "async",
     "kmip_async_detect_profile": "async",
     "kmip_async_post_quantum_readiness": "async",
     "kmip_async_batch_new": "async",
@@ -4046,6 +4081,11 @@ KMIP_VERSION_FROM_SERVER_VERSION = 0x1
 KMIP_TLS_DETAIL_VERSION = 0x1
 KMIP_TLS_DETAIL_CIPHER_SUITE = 0x2
 KMIP_TLS_DETAIL_GROUP = 0x3
+KMIP_KEY_PROBLEM_NAME_NOT_MOVED = 0x1
+KMIP_KEY_PROBLEM_NOT_ACTIVE = 0x2
+KMIP_KEY_PROBLEM_DATES = 0x3
+KMIP_KEY_PROBLEM_UNREAD = 0x4
+KMIP_KEY_PROBLEM_NOT_AS_REPLACED = 0x5
 KMIP_TYPE_PROTOCOL_VERSION = 0x1
 KMIP_TYPE_NAME = 0x2
 KMIP_TYPE_ROTATE_NAME = 0x3

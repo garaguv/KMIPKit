@@ -228,6 +228,12 @@ pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
         "How a key is wrapped with an AES one (`client.get_wrapped_key`). From 2.0.0 on.",
     ),
     (
+        "KMIP_KEY_PROBLEM_",
+        "KeyProblemKind",
+        "",
+        "What is not as it should be after a key was rotated (`KeyProblem.kind`). From 2.0.0 on.",
+    ),
+    (
         "KMIP_KEY_PURPOSE_",
         "KeyPurpose",
         "",
