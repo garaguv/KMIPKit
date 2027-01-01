@@ -175,7 +175,7 @@ fn the_server_sends_requests_on_the_clients_connection() {
     let version = Version::V3_0;
     let certificates = Certificates::new();
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let listener = TcpListener::bind("localhost:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let server = thread::spawn(move || {
         let stream = acceptor.accept(listener.accept().unwrap().0).unwrap();
@@ -290,8 +290,9 @@ fn a_transport_that_only_works_one_way_cannot_serve() {
 
 /// Starts a listener that serves connections one after another, and returns
 /// its port and what each connection ended with. At `localhost`, as its clients
-/// connect: on Windows it is `::1` first, and one that listens at `127.0.0.1`
-/// alone costs them two seconds for each connection.
+/// connect: it may be `::1` first, where another test can have the same port,
+/// and on Windows one that listens at `127.0.0.1` alone costs them two seconds
+/// for each connection.
 fn listen(
     config: ListenerConfig,
     handler: Recorder,
@@ -488,7 +489,7 @@ fn a_listener_key_can_be_encrypted() {
             )
             .ca_pem(certificates.authority.certificate_pem())
     };
-    match Listener::bind("127.0.0.1:0", &encrypted()) {
+    match Listener::bind("localhost:0", &encrypted()) {
         Err(transport::Error::Setting { setting, reason }) => {
             assert_eq!(setting, "key_passphrase");
             assert!(reason.contains("encrypted"), "{reason}");
@@ -514,7 +515,7 @@ fn a_listener_key_can_be_encrypted() {
 fn accept_can_give_up_after_a_time_and_accept_again() {
     let certificates = Certificates::new();
     let config = listener_config(&certificates).accept_timeout(Some(Duration::from_millis(200)));
-    let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+    let listener = Listener::bind("localhost:0", &config).unwrap();
     let port = listener.local_addr().unwrap().port();
 
     let started = Instant::now();
@@ -852,7 +853,7 @@ fn closing_the_listener_interrupts_an_accept_that_waits() {
 fn a_serving_loop_goes_on_after_accept_timeouts_and_stops_when_closed() {
     let certificates = Certificates::new();
     let config = listener_config(&certificates).accept_timeout(Some(Duration::from_millis(50)));
-    let listener = Arc::new(Listener::bind("127.0.0.1:0", &config).unwrap());
+    let listener = Arc::new(Listener::bind("localhost:0", &config).unwrap());
     let port = listener.local_addr().unwrap().port();
     let handler = Recorder::default();
     let (timeouts_seen, timeouts) = mpsc::channel();
@@ -1956,7 +1957,7 @@ fn a_connection_that_is_answering_is_closed_from_another_thread() {
 #[test]
 fn the_client_correlation_value_arrives() {
     let certificates = Certificates::new();
-    let listener = Listener::bind("127.0.0.1:0", &listener_config(&certificates)).unwrap();
+    let listener = Listener::bind("localhost:0", &listener_config(&certificates)).unwrap();
     let port = listener.local_addr().unwrap().port();
     let serving = thread::spawn(move || {
         let mut connection = listener.accept().unwrap();

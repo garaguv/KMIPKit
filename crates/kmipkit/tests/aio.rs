@@ -623,7 +623,7 @@ async fn nothing_is_repeated_when_the_server_is_gone() {
 async fn a_server_that_does_not_answer_is_a_timeout() {
     let certificates = Certificates::new();
     // It accepts the connection and says nothing: not even the handshake.
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let listener = TcpListener::bind("localhost:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let tls = certificates
         .config()
