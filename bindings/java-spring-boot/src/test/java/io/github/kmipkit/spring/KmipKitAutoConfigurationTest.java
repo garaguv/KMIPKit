@@ -233,8 +233,6 @@ class KmipKitAutoConfigurationTest {
             assertThatThrownBy(context.getBean(Pool.class)::acquire).hasMessageContaining("Subject Alternative Name"));
         named.withPropertyValues("kmipkit.allow-common-name=true").run(context ->
             context.getBean(Pool.class).acquire().close());
-        named.withPropertyValues("kmipkit.require-subject-alt-name=false").run(context ->
-            assertThat(context).getFailure().hasStackTraceContaining("kmipkit.allow-common-name=true"));
     }
 
     @Test

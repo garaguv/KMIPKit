@@ -19,8 +19,8 @@ openssl s_client -connect HOST:5696 </dev/null | openssl x509 -noout -ext subjec
 
 If there is no name there, ask for another certificate. Until there is one, `allow_common_name` takes it, in every language
 and program ([its names](tls-recipes.md#the-name-of-the-server)). `require_subject_alt_name` is gone: it is what is always
-done. Take it out: it is an error where a name that is not known is one, and nothing looks at it in ASP.NET Core nor in a
-variable of the command line. A listener that is told the names of its servers follows the same rule, and so does a
+done. Take it out: it is an error where a name that is not known is one, and nothing looks at it in Spring Boot, in ASP.NET
+Core, in Kubernetes nor in a variable of the command line. A listener that is told the names of its servers follows the same rule, and so does a
 central server that is told those of its clients (`server_names`, `--client-name`).
 
 ## The version of the language
