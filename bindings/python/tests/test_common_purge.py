@@ -4,12 +4,14 @@ it: a plan, and a purge that does what it says."""
 from __future__ import annotations
 
 import asyncio
+import time
 from collections.abc import Callable, Iterator
 
 import pytest
 
 from kmipkit import (
     AsyncPool,
+    CancelledWithAnswer,
     Client,
     Done,
     Id,
@@ -163,6 +165,25 @@ def test_common_purge_cancelled_says_what_was_done(servers: Servers) -> None:
             way.run(cancelled(way, pool, plan, done))
             left = way.plan()
             assert (left.state, numbers(left.steps)) == (State.DESTROYED, steps)
+
+
+def test_a_purge_that_had_ended_is_told(servers: Servers) -> None:
+    for way in ways(servers, "3.0"):
+        if way.pool is None:
+            continue
+        plan, pool = way.plan(), way.pool
+
+        async def main(pool: AsyncPool, plan: PurgePlan) -> object:
+            purging = asyncio.ensure_future(pool.purge(plan))
+            await asyncio.sleep(0)
+            time.sleep(0.5)
+            purging.cancel()
+            with pytest.raises(CancelledWithAnswer) as raised:
+                await purging
+            return raised.value.answer
+
+        purged = way.run(main(pool, plan))
+        assert isinstance(purged, Purged) and purged.confirmed
 
 
 def test_common_purge_refused_by_an_older_version(servers: Servers) -> None:

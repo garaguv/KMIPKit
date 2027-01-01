@@ -129,9 +129,9 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A post-quantum private key by its seed: a pair made from it, registered, imported, and taken out (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A post-quantum key, registered from a file and written to one (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A key that says for how many years it has to protect, and what the server keeps of it (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| What a call of several requests that stopped had done, and what it left in the server, as values (from 2.0.0 on) [(35)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Data in several requests, one part after another, with a client and without blocking: checked, and never sent twice (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if nothing changed (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Destroying an object and all trace of it, KMIP 3.0: a plan that only reads, and a purge that does what it says if nothing changed (from 2.0.0 on) [(34)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An AES key that two sides have from a KEM (*Encapsulate*, *Decapsulate* and *Derive Key* in one call), with a client and without blocking; only tried on test servers (from 2.0.0 on) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The answer of *Poll* as the response of the operation polled | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, read in the version of the connection, which the program gives | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -579,6 +579,8 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(31)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is a client like any other, since there is only one library.
 - **(32)** In C and Node.js the fields of a header are a structure and a plain object, and the program joins two of them by itself: field by field in C, and `{ ...others, ...fields }` in Node.js.
 - **(33)** In C a structure is made an item by `kmip_<structure>_to_item`, or by the functions of the common ones (`kmip_item_revocation_reason`).
+- **(34)** Only over a connection that is kept: a client with one for each request is refused before anything is sent, and a server that closes after each answer is not purged. There a program destroys the object, looks at its *State* and asks for *Obliterate* by itself ([destroying an object](shortcuts.md#destroying-an-object-and-all-trace-of-it)).
+- **(35)** One that is cancelled as its good answer comes: in C, C++, C#, Go and Node.js it gives the answer. In Java `cancel` gives `false`, and the future has it. In Python the cancellation always goes up, and for a wait and a purge it has the answer (`CancelledWithAnswer`); a part of data in parts that had ended well is cancelled, and its parts are closed. In Rust a future that is dropped gives nothing.
 
 ## How it is known
 

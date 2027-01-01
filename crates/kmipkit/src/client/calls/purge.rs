@@ -7,11 +7,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use super::of_several;
 use crate::Version;
 use crate::client::flow::{
-    Ending, Sends, after_a_look, is_not_found, looks_again, names_one, now, once, reading,
-    state_of, to_destroy,
+    Ending, Sends, is_not_found, looks_again, names_one, now, once, reading, state_of, to_destroy,
 };
 use crate::client::interrupted::{Done, Interrupted, may_have_been_done};
-use crate::client::{CallOptions, Client, Error, ErrorKind, Opens, Quoted};
+use crate::client::{CallOptions, Client, Error, ErrorKind, Opens, Quoted, core};
 use crate::codec;
 use crate::protocol::attributes::{Attribute, Link, Name, RevocationReason};
 use crate::protocol::operations::{
@@ -22,6 +21,7 @@ use crate::protocol::{self, Enumerated, Identifier, Item};
 use crate::spec::{
     CryptographicAlgorithm, Enumeration, LinkType, ObjectType, Operation, QueryFunction, State, Tag,
 };
+use crate::transport;
 use crate::ttlv::{self, Ttlv, Value};
 
 /// What [`Client::purge`] would do to an object, and all that it compares before:
@@ -103,6 +103,10 @@ macro_rules! purge {
             /// first. An object that is named by its *Name* is the one that the
             /// server identifies now.
             ///
+            /// It needs a connection that is kept: with
+            /// [`Connection::PerRequest`](crate::client::Connection::PerRequest) it is
+            /// refused, and so is the purge, with nothing sent.
+            ///
             /// KMIP 3.0 only: before it there is no *Obliterate*, and it is an
             /// [`Error::InvalidRequest`] with nothing sent; so is a server that does
             /// not list one of the steps in its *Query*. A type, a state, a date or a
@@ -140,7 +144,9 @@ macro_rules! purge {
             /// [`Error::PlanChanged`], and nothing was touched. Every step is sent
             /// once. If one is refused or has no answer no other is sent, and it is
             /// an [`Error::Interrupted`], with what was done and whether it is sure.
-            /// After either, make another plan.
+            /// After either, make another plan. What destroys goes only on the connection
+            /// on which the server and the object were looked at: if that is lost both are
+            /// looked at again on another, twice, and then nothing else is sent.
             ///
             /// **KMIP has no request that compares and destroys.** Between the last
             /// reading and *Destroy* there is a moment in which another program can
@@ -466,7 +472,19 @@ fn steps(state: State, version: Version, reason: Option<&RevocationReason>) -> V
     steps
 }
 
-/// Refuses a version without *Obliterate*.
+/// Refuses, before anything is sent, a version without *Obliterate*, and a client with a
+/// connection for each request: what destroys could go to a server that was not asked
+/// who it is.
+fn can_purge<C: Sends>(client: &C) -> Result<(), Error> {
+    has_obliterate(client.version())?;
+    if client.keeps_connection() {
+        return Ok(());
+    }
+    let why = "a purge needs a connection that is kept: this client opens one for each request, and \
+               what destroys could go to another server than the one that was looked at";
+    Err(transport::Error::Configuration(why.into()).into())
+}
+
 fn has_obliterate(version: Version) -> Result<(), Error> {
     match Operation::Obliterate.is_defined_in(version) {
         true => Ok(()),
@@ -519,7 +537,7 @@ async fn planned<C: Sends>(
     options: &CallOptions,
 ) -> Result<PurgePlan, Error> {
     let version = client.version();
-    has_obliterate(version)?;
+    can_purge(client)?;
     of_several(options)?;
     id.outside_a_batch().map_err(Error::InvalidRequest)?;
     let options = &reading(options);
@@ -710,7 +728,7 @@ struct Purge<'p, C> {
 
 impl<C: Sends> Purge<'_, C> {
     /// Asks who the server is and what there is now, both on one connection, which the
-    /// step that follows goes on ([`after_a_look`]).
+    /// step that follows goes on.
     async fn look_anew(&mut self) -> Result<Now, Error> {
         loop {
             same_server(self.client, self.plan, &self.reads).await?;
@@ -722,13 +740,11 @@ impl<C: Sends> Purge<'_, C> {
         }
     }
 
-    /// Looks on the connection there is; where each request has its own, on another.
+    /// Looks on the connection there is, and opens none: who is at the other end of
+    /// another was not asked who it is.
     async fn look_here(&mut self) -> Now {
         let options = CallOptions {
-            opens: match after_a_look(self.client, self.looked) {
-                Opens::Never => Opens::Never,
-                _ => Opens::Any,
-            },
+            opens: Opens::Never,
             ..self.reads.clone()
         };
         look(self.client, self.plan, &options).await
@@ -736,18 +752,25 @@ impl<C: Sends> Purge<'_, C> {
 
     /// Looks again, and asks who the server is only if the connection is another.
     async fn look_again(&mut self) -> Result<Now, Error> {
-        if self.on_one_connection() {
-            match self.look_here().await {
-                Now::NotKnown(error) if looks_again(&error, self.looked) => self.looked += 1,
-                now => return Ok(now),
-            }
+        match self.look_here().await {
+            Now::NotKnown(error) if looks_again(&error, self.looked) => self.looked += 1,
+            now => return Ok(now),
         }
         self.look_anew().await
     }
 
-    /// Whether what follows a look goes on the connection of that look.
-    fn on_one_connection(&self) -> bool {
-        after_a_look(self.client, self.looked) == Opens::Never
+    /// `error`, or why nothing else is sent if it is that there was no connection to
+    /// send on for the last time.
+    fn lost(&self, error: Error) -> Error {
+        let closed = matches!(&error, Error::Transport(transport::Error::Io(why))
+            if core::is_connection_lost(why));
+        if !closed || self.looked == 0 || looks_again(&error, self.looked) {
+            return error;
+        }
+        let why = "the connection was closed each time after the server was asked who it is, by \
+                   the server or on the way, and what destroys goes only on that one";
+        let why = std::io::Error::new(std::io::ErrorKind::NotConnected, why);
+        Error::Transport(transport::Error::Io(why))
     }
 
     /// Fails if what there is, `now`, is not `wanted`: with nothing touched, or half
@@ -757,6 +780,7 @@ impl<C: Sends> Purge<'_, C> {
         let Err(error) = now.and_then(|now| wanted.check(self.plan, now)) else {
             return Ok(());
         };
+        let error = self.lost(error);
         if self.purging.done().is_empty() {
             return Err(error);
         }
@@ -782,17 +806,13 @@ impl<C: Sends> Purge<'_, C> {
         let mut wanted = Wanted::In(self.plan.state);
         let now = self.look_anew().await;
         self.check(wanted, now)?;
-        // Whether nothing was asked for since the last look.
-        let mut fresh = true;
         for step in &self.plan.steps {
             if *step == Operation::Obliterate {
                 wanted = Wanted::Destroyed;
                 let now = self.look_again().await;
                 self.check(wanted, now)?;
-                fresh = true;
             }
-            self.step(*step, wanted, fresh).await?;
-            fresh = false;
+            self.step(*step, wanted).await?;
             wanted = match step {
                 Operation::Revoke => Wanted::In(State::Compromised),
                 Operation::Deactivate => Wanted::In(State::Deactivated),
@@ -807,15 +827,10 @@ impl<C: Sends> Purge<'_, C> {
         })
     }
 
-    /// Asks for a step, on the connection of the last look; if there is another, once
-    /// it is looked at too.
-    async fn step(&mut self, step: Operation, wanted: Wanted, fresh: bool) -> Result<(), Error> {
-        let mut fresh = fresh || self.on_one_connection();
+    /// Asks for a step, on the connection of the last look. If that one is lost before it
+    /// leaves, both are looked at again on another, and at last it is not sent.
+    async fn step(&mut self, step: Operation, wanted: Wanted) -> Result<(), Error> {
         loop {
-            if !fresh {
-                let now = self.look_anew().await;
-                self.check(wanted, now)?;
-            }
             // Said before it is known: who cancels it now has to be told.
             self.purging.change(|done| {
                 done.push(Done {
@@ -824,7 +839,6 @@ impl<C: Sends> Purge<'_, C> {
                     sure: false,
                 });
             });
-            let holds = self.on_one_connection();
             let Err(error) = self.send(step).await else {
                 self.purging.last_is(true);
                 return Ok(());
@@ -833,22 +847,23 @@ impl<C: Sends> Purge<'_, C> {
                 return Err(self.without_answer(step, error).await);
             }
             self.purging.change(|done| drop(done.pop()));
-            if holds && looks_again(&error, self.looked) {
+            if looks_again(&error, self.looked) {
                 self.looked += 1;
-                fresh = false;
+                let now = self.look_anew().await;
+                self.check(wanted, now)?;
                 continue;
             }
             let what = match error.is_refusal() {
                 true => format!("{} was refused", step.name()),
                 false => format!("{} could not be sent", step.name()),
             };
-            return Err(self.stopped(step, &what, error));
+            return Err(self.stopped(step, &what, self.lost(error)));
         }
     }
 
     async fn send(&mut self, step: Operation) -> Result<(), Error> {
         let options = &CallOptions {
-            opens: after_a_look(self.client, self.looked),
+            opens: Opens::Never,
             ..self.changes.clone()
         };
         let id = &self.plan.unique_identifier;
@@ -906,7 +921,7 @@ async fn purged<C: Sends>(
     purging: &Purging,
 ) -> Result<Purged, Error> {
     let version = client.version();
-    has_obliterate(version)?;
+    can_purge(client)?;
     of_several(options)?;
     if version != plan.version || plan.steps != steps(plan.state, version, plan.reason.as_ref()) {
         return Err(Error::PlanChanged(format!(

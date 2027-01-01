@@ -17,9 +17,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -161,6 +164,33 @@ class CancelTest {
             assertNotNull(future.join());
             delivery.run();
             held.holds = false;
+        }
+    }
+
+    /** What is chained may ask whether it was sent, on the only thread that the executor has. */
+    @Test
+    void whetherItWasSentIsKnownToWhatIsChained() throws Exception {
+        ExecutorService one = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().factory());
+        ClientOptions deferred = to("Create:Defers:0");
+        byte[] value = asked(deferred);
+        try (AsyncPool waits = AsyncPool.open(deferred, 1, one);
+             AsyncPool silent = AsyncPool.open(to("Query:Silent"), 1, one)) {
+            List<Supplier<CompletableFuture<?>>> requests = List.of(
+                () -> waits.waitFor(value, null).every(OFTEN).send(), () -> silent.send(new QueryRequest()));
+            for (Supplier<CompletableFuture<?>> request : requests) {
+                boolean sent = one.submit(() -> {
+                    CompletableFuture<?> future = request.get();
+                    // Until the library has its answer, or the server the request.
+                    Thread.sleep(500);
+                    CompletableFuture<Boolean> told = future.handle((answer, failure) ->
+                        AsyncPool.wasSent(future).completeOnTimeout(false, 10, TimeUnit.SECONDS).join());
+                    future.cancel(true);
+                    return told.join();
+                }).get(30, TimeUnit.SECONDS);
+                assertTrue(sent);
+            }
+        } finally {
+            one.shutdownNow();
         }
     }
 

@@ -374,6 +374,26 @@ async def create(pool: AsyncPool) -> None:
         raise
 ```
 
+From 2.0.0 on, if the answer of `pool.wait_for` or of `pool.purge` had come when the
+task was cancelled, the exception is a `CancelledWithAnswer`, a `CancelledError` that
+has it in `answer`: the server gives the answer to a *Poll* once. Keep it, and let the
+exception go up. Of a task, only the first that awaits it gets this exception; who
+awaits it again gets a plain `CancelledError`.
+
+```python
+from kmipkit import AsyncPool, CancelledWithAnswer
+from kmipkit.operations import PollResponse
+
+
+async def wait(pool: AsyncPool, value: bytes, kept: list[PollResponse]) -> None:
+    try:
+        kept.append(await pool.wait_for(value, seconds=60))
+    except CancelledWithAnswer as cancelled:
+        if isinstance(cancelled.answer, PollResponse):
+            kept.append(cancelled.answer)
+        raise
+```
+
 `asyncio.timeout` and `asyncio.wait_for` raise their `TimeoutError` from that
 `CancelledError`: it is the `__cause__` of theirs.
 

@@ -85,7 +85,7 @@ from . import transfer as transfer  # isort: skip
 from ._core import Call, DataSource, HeaderFields, Id, Receipt, Request, Response, Settings
 from ._library import load_library
 from ._logs import TRACE, disable_logging, enable_logging, logging_level
-from .aio import AsyncClient, AsyncPool, AsyncTransport
+from .aio import AsyncClient, AsyncPool, AsyncTransport, CancelledWithAnswer
 from .attributes import Attributes
 from .batch import AsyncBatch, Batch, BatchResults
 from .blind_index import BlindIndex
@@ -228,6 +228,7 @@ __all__ = [
     "BatchResults",
     "BlindIndex",
     "Call",
+    "CancelledWithAnswer",
     "Certificate",
     "Client",
     "ClosedError",

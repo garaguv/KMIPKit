@@ -106,6 +106,19 @@ _pending_lock = threading.Lock()
 _numbers = itertools.count(1)
 
 
+class CancelledWithAnswer(asyncio.CancelledError):
+    """The cancellation of an `AsyncPool.wait_for` or an `AsyncPool.purge` whose
+    answer had come: `answer` has it, since it cannot be asked for again. It is an
+    `asyncio.CancelledError` like any other, and is to go up like any other. Of a
+    task, the first that awaits it gets this one. From 2.0.0 on."""
+
+    answer: PollResponse | Purged
+
+    def __init__(self, answer: PollResponse | Purged, *args: object) -> None:
+        super().__init__(*args)
+        self.answer = answer
+
+
 class _Answer(asyncio.Future[Any]):
     """The answer of a request. `after` is what became of it if the program
     cancelled this one meanwhile."""
@@ -115,19 +128,26 @@ class _Answer(asyncio.Future[Any]):
         self.after: asyncio.Future[Any] = loop.create_future()
 
 
-async def _waited(answer: _Answer) -> Any:
+async def _waited(answer: _Answer, *, keeps: bool = False) -> Any:
     """The answer. The `CancelledError` of a task that is cancelled has the
     error of the library, which says whether the request had been sent, as its
-    `__cause__`."""
+    `__cause__`. With `keeps`, one whose good answer had come has it
+    (`CancelledWithAnswer`)."""
     try:
         return await answer
     except asyncio.CancelledError as cancelled:
+        came: asyncio.Future[Any] = answer
         if answer.cancelled():
+            came = answer.after
             # At once, but for a request hook that is taking its time.
             with contextlib.suppress(asyncio.CancelledError):
-                await asyncio.wait({answer.after}, timeout=1)
-            if answer.after.done() and isinstance(answer.after.result(), KmipError):
-                raise cancelled from answer.after.result()
+                await asyncio.wait({came}, timeout=1)
+        if came.done():
+            outcome = came.exception() or came.result()
+            if isinstance(outcome, KmipError):
+                raise cancelled from outcome
+            if keeps and not isinstance(outcome, BaseException):
+                raise CancelledWithAnswer(outcome, *cancelled.args) from None
         raise
 
 
@@ -1339,8 +1359,9 @@ class AsyncPool(_Changeable, AsyncOperations):
         the other on one connection of the pool. Read there what it cannot
         guarantee. To cancel the task sends no other step, and what was done
         stays done: the `__cause__` of the `CancelledError` is the `KmipError`
-        that says it, in `values.done`. With none, make another plan, which says
-        how the object is. From 2.0.0 on."""
+        that says it, in `values.done`. If the purge had just ended well it is a
+        `CancelledWithAnswer`, which has what it did. With neither, make another
+        plan, which says how the object is. From 2.0.0 on."""
         keep = _convert.Keep()
         try:
             told, sent = _planned(plan, call, keep)
@@ -1352,7 +1373,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             )
         finally:
             keep.wipe()
-        purged: Purged = await _waited(future)
+        purged: Purged = await _waited(future, keeps=True)
         return purged
 
     async def encapsulate_aes_key(
@@ -1415,7 +1436,9 @@ class AsyncPool(_Changeable, AsyncOperations):
         """`Client.wait_for` without blocking: each *Poll* takes a connection of
         the pool, and gives it back before the pause. To cancel the task stops
         the wait, and the `__cause__` of the `CancelledError` has what was
-        done: a *Poll* there may have lost the answer. From 2.0.0 on."""
+        done: a *Poll* there may have lost the answer. If the answer had just
+        come it is a `CancelledWithAnswer`, which has it: the server gives it
+        once. From 2.0.0 on."""
         from .operations import PollResponse
 
         data, wait, sent, keep = _convert.wait_to_c(value, seconds, every, silence, call)
@@ -1428,7 +1451,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             )
         finally:
             keep.wipe()
-        response: PollResponse = await _waited(future)
+        response: PollResponse = await _waited(future, keeps=True)
         return response
 
     def batch(self) -> AsyncBatch:
@@ -1595,4 +1618,4 @@ class AsyncClient(AsyncPool, AsyncInParts):
         return self
 
 
-__all__ = ["AsyncClient", "AsyncPool", "AsyncTransport"]
+__all__ = ["AsyncClient", "AsyncPool", "AsyncTransport", "CancelledWithAnswer"]

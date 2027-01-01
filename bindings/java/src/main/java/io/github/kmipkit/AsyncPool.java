@@ -258,6 +258,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         void tell(T value, Throwable why) {
             answer = value;
             failure = why;
+            // First, and here: what is chained to this may wait for it on the thread of the executor.
+            sent.complete(!(why instanceof KmipException ended && ended.nothingWasSent()));
             told.countDown();
         }
 
@@ -511,10 +513,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     private <T> void deliver(InFlight<T> future, T value, Throwable failure) {
         Upcalls.Made made = future.made;
         future.made = Upcalls.Made.NOTHING;
-        boolean sent = !(failure instanceof KmipException ended && ended.nothingWasSent());
         future.tell(value, failure);
         Runnable complete = () -> made.run(() -> {
-            future.sent.complete(sent);
             if (failure instanceof KmipException refused && refused.kind() == ErrorKind.CANCELLED) {
                 // The library may say it before cancel ends the future.
                 if (!future.cancelling) {

@@ -421,11 +421,6 @@ person or a program to look at; and a **purge**, which does what the plan says i
 > objects with the same dates. So does another server of the same product that has neither a name nor a serial
 > number, if it has the object: the plan says when that is so. Look at which address the program goes to.
 >
-> **With a connection for each request the moment is as long as it takes to connect**, by default up to 30 seconds
-> for each address of the server. So it is with `Connection::PerRequest`, with an HTTPS server that closes after each
-> answer, and with any connection that is lost twice during the purge. Use a connection that is kept, or a short
-> `connect_timeout`.
->
 > **What changes the connection underneath is not seen**: a transport of your own, or a proxy, that goes to another
 > server without closing the connection. The step then goes where nobody looked. A transport of your own has to fail
 > when it loses its connection, and not open another by itself.
@@ -460,9 +455,12 @@ either, make another plan. **A plan is for now**: purge with it at once, and do 
 key is in use does not show in KMIP, and one that was not when it was planned may be now.
 
 A step goes only on the connection on which the server and the object were looked at. If that one is lost before the
-step leaves, both are looked at again. Where each request has a connection of its own (`Connection::PerRequest`, or an
-HTTPS server that closes after each answer), and once it was lost twice, they are looked at before each step, which
-then opens its own, once.
+step leaves, both are looked at again on another; the third time that it is lost nothing else is sent. So a purge needs
+a connection that is kept: with one for each request (`Connection::PerRequest`) the plan and the purge are refused
+before anything is sent, and a server that closes after each answer is not purged. There a program does it by itself:
+it [retires](#retiring-an-object) the object, looks with *Get Attributes* that its *State* is *Destroyed*, and asks for
+*Obliterate*, whose request every language has. Nothing tells it then that each request went to the same server, so
+it has to know which ones answer at that address.
 
 | What it says | What it means |
 |---|---|
@@ -470,6 +468,8 @@ then opens its own, once.
 | `the server does not list Obliterate...` | The server does not do all the steps, and nothing was touched. |
 | `the server is another: its Server Serial Number...` | Another server answers at that address, or another node of a cluster whose nodes have a number each. Make the plan and purge on one node. |
 | `... is not found, which is not that it is destroyed` | The server says so too of an object that this client may not see. Nothing was touched. |
+| `a purge needs a connection that is kept...` | The client opens one for each request. Nothing was sent. Use the default, `Connection::Persistent`. |
+| `the connection was closed each time...` | The server closes after each answer, or something on the way does. A step goes only where the server was asked who it is. |
 | `Deactivate was refused` | The server takes no reason there (keytend 0.10.0-rc.1): make the plan without one. Nothing was touched. |
 | `the object is destroyed; its record stays` | The server refused *Obliterate* after *Destroy*. Utimaco ESKM 8.54.9 refuses it, and *Deactivate* too, so that there an *Active* object is not touched. |
 
