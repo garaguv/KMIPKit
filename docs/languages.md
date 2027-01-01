@@ -406,7 +406,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A request sent by the blocking pool itself: `pool_sends_by_itself`.
 - Each common request from the few values it needs: `shortcut_of_each_operation`.
 - *Cryptographic Parameters* ready to use: `parameters_ready_to_use`, `parameters_in_a_request`.
-- A key, or a pair, of one kind made in one call: `keys_made_for_one_thing`, `usage_and_date_said_again`.
+- A key, or a pair, of one kind made in one call: `keys_made_for_one_thing`, `usage_and_date_said_again`, `shortcut_attributes_said_twice`.
 - A structure by its fields where an item is asked for: `structure_where_an_item_is_asked`, `structure_that_is_registered`.
 - A key or a certificate that a file has in PEM or DER: `keys_and_certificates_registered`, `objects_as_files`.
 - Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_names_by_index`, `batch_that_is_empty`.
@@ -420,7 +420,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`.
 - A time limit of zero for one call never sends a request that has no time for its answer: `request_with_limits_of_zero`.
 - Waiting for the answer of a request that the server performs asynchronously: `wait_gives_the_answer`, `wait_ends_with_the_value`, `wait_says_a_lost_answer`, `wait_of_zero`, `wait_stopped_keeps_the_value`.
-- Data encrypted and decrypted in one call: `shortcut_data_in_one_call`, `shortcut_data_of_a_vector`, `shortcut_data_that_is_not_whole`.
+- Data encrypted and decrypted in one call: `shortcut_data_in_one_call`, `shortcut_data_of_a_vector`, `shortcut_data_that_is_not_whole`, `shortcut_data_with_something_else_said`.
 - An object by its name: `shortcut_object_by_its_name`.
 - An AES key derived from another or from a password: `shortcut_key_derived`, `shortcut_key_derived_refused`.
 - A key wrapped with another, read, registered and imported: `shortcut_key_wrapped_with_another`, `shortcut_key_that_is_not_wrapped`.

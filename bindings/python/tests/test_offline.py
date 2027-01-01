@@ -76,6 +76,7 @@ NOT_WRAPPED = {
     "kmip_register_request_set_object": "Client.register",
     "kmip_encrypt_request_set_aead": "Client.encrypt_aes_gcm",
     "kmip_decrypt_request_set_aead": "Client.decrypt_aes_gcm",
+    "kmip_aead_check": "Client.encrypt_aes_gcm and its kind take nothing that changes the request",
     "kmip_locate_request_set_name": "Client.find_by_name",
     "kmip_import_request_set_wrapped_key": "Client.import_wrapped_key",
     "kmip_import_request_set_private_key_seed": "Client.import_private_key_seed",

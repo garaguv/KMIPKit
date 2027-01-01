@@ -6912,6 +6912,27 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_AEAD_CHECK =
+        Library.function("kmip_aead_check", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_BOOLEAN, ADDRESS, JAVA_BOOLEAN, JAVA_LONG, JAVA_LONG, ADDRESS));
+
+    /**
+     * Whether a request of {@code kmip_encrypt_request_set_aead} ({@code encrypts}) or of
+     * {@code kmip_decrypt_request_set_aead}, with the same {@code algorithm}, still says what they
+     * filled, after the program changed it: the same <em>Cryptographic Parameters</em>
+     * ({@code parameters}), all the data in one part ({@code in_parts}: whether it has an <em>Init</em>
+     * Indicator*, a <em>Final Indicator</em> or a <em>Correlation Value</em>), and a nonce of {@code iv_len}
+     * bytes and a tag of {@code tag_len}. To encrypt the server makes the nonce, so {@code iv_len} is 0,
+     * and {@code tag_len} is not looked at. If not, it fails with {@code KMIP_STATUS_INVALID_REQUEST}.
+     * From 2.0.0 on.
+     */
+    static int kmip_aead_check(int algorithm, boolean encrypts, MemorySegment parameters, boolean inParts, long ivLen, long tagLen, MemorySegment error) {
+        try {
+            return (int) KMIP_AEAD_CHECK.invokeExact(algorithm, encrypts, parameters, inParts, ivLen, tagLen, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_DECRYPTED_CHECK =
         Library.function("kmip_decrypted_check", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_LONG, ADDRESS));
 
@@ -10001,6 +10022,7 @@ final class Native {
         "kmip_encrypted_check",
         "kmip_decrypt_request_set_aead",
         "kmip_decrypt_check",
+        "kmip_aead_check",
         "kmip_decrypted_check",
         "kmip_locate_request_set_name",
         "kmip_located_one",

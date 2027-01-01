@@ -124,7 +124,9 @@ use kmipkit::protocol::message::{
     EphemeralSetting, RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseHeader,
     ResponseMessage,
 };
-use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
+use kmipkit::protocol::objects::{
+    Certificate, KeyBlock, KeyMaterial, KeyValue, ManagedObject, SecretData,
+};
 use kmipkit::protocol::operations::{
     ActivateRequest, ActivateResponse, AddAttributeRequest, AddAttributeResponse,
     AttributeReference, CertifyRequest, CertifyResponse, CreateKeyPairRequest,
@@ -173,6 +175,8 @@ pub struct FakeServer {
     /// What becomes of *Protection Period*, *Protection Level* and *Quantum Safe* in
     /// a *Create*: kept if it is `None`.
     pub protection: Option<daily::NoProtection>,
+    /// The seed of a private key comes without its last byte.
+    pub shortens_seeds: bool,
     /// What it leaves out of what it encrypts and decrypts.
     pub leaves_out: Option<daily::LeavesOut>,
     /// What it says that it is, in the *Quantum Safe Capability*.
@@ -577,6 +581,7 @@ impl FakeServer {
             listed: 0,
             derives: false,
             protection: None,
+            shortens_seeds: false,
             leaves_out: None,
             quantum_safe: None,
             quantum_safe_profile: false,
@@ -1341,6 +1346,15 @@ impl FakeServer {
                 ResultReason::KeyFormatTypeNotSupported,
                 format!("{id} is not in that format"),
             ));
+        }
+        if self.shortens_seeds
+            && let ManagedObject::PrivateKey(block) = &mut object
+            && let Some(KeyValue::Plain { key_material, .. }) = &mut block.key_value
+            && let KeyMaterial::SeedPrivateKey { seed, .. } = key_material
+        {
+            *seed = seed
+                .take()
+                .map(|seed| seed[..seed.len() - 1].to_vec().into());
         }
         let response = GetResponse::new(object.object_type(), id, object);
         response.encode(version).map_err(invalid)

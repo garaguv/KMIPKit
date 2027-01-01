@@ -97,7 +97,7 @@ checks it, by the same rules as the other languages.
 | Rust | The request | The answer |
 |---|---|---|
 | `client.encrypt_aes_gcm(key, data)`, `client.encrypt_chacha20_poly1305(key, data)` | `kmip_encrypt_request_set_aead`, with the algorithm | `kmip_encrypted_check`: the nonce and the tag are there, whole |
-| `client.decrypt_aes_gcm(encrypted)`, `client.decrypt_chacha20_poly1305(encrypted)` | `kmip_decrypt_request_set_aead`, from the response of the *Encrypt*; or `kmip_decrypt_check` and the fields, for a program that kept them | `kmip_decrypted_check` |
+| `client.decrypt_aes_gcm(encrypted)`, `client.decrypt_chacha20_poly1305(encrypted)` | `kmip_decrypt_request_set_aead`, from the response of the *Encrypt*; or `kmip_decrypt_check` and the fields, for a program that kept them. `kmip_aead_check` looks at a request that the program changed, before it is sent | `kmip_decrypted_check` |
 | `client.find_by_name(name)` | `kmip_locate_request_set_name` | `kmip_located_one`: whether the first is the only one |
 | `client.derive_aes_key_hkdf(..)` | `kmip_derive_key_request_set_aes_hkdf` | |
 | `client.derive_aes_key_pbkdf2(..)` | `kmip_derive_key_request_set_aes_pbkdf2` | |

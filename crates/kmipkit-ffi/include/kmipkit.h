@@ -7911,6 +7911,25 @@ kmip_status kmip_decrypt_request_set_aead(
 kmip_status kmip_decrypt_check(size_t iv_len, size_t tag_len, kmip_error **error);
 
 /**
+ * Whether a request of `kmip_encrypt_request_set_aead` (`encrypts`) or of
+ * `kmip_decrypt_request_set_aead`, with the same `algorithm`, still says what they
+ * filled, after the program changed it: the same *Cryptographic Parameters*
+ * (`parameters`), all the data in one part (`in_parts`: whether it has an *Init
+ * Indicator*, a *Final Indicator* or a *Correlation Value*), and a nonce of `iv_len`
+ * bytes and a tag of `tag_len`. To encrypt the server makes the nonce, so `iv_len` is 0,
+ * and `tag_len` is not looked at. If not, it fails with `KMIP_STATUS_INVALID_REQUEST`.
+ * From 2.0.0 on.
+ */
+kmip_status kmip_aead_check(
+    uint32_t algorithm,
+    bool encrypts,
+    const kmip_item *parameters,
+    bool in_parts,
+    size_t iv_len,
+    size_t tag_len,
+    kmip_error **error);
+
+/**
  * Whether an answer of `data_len` bytes to a request of
  * `kmip_decrypt_request_set_aead` has all of the `encrypted_len` that were encrypted.
  * If not, it fails with `KMIP_STATUS_INVALID_RESPONSE`. From 2.0.0 on.

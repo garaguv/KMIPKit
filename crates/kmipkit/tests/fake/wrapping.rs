@@ -40,6 +40,8 @@ pub enum Wraps {
     WithAnotherKey,
     /// Without padding, whatever it was asked for, which it says.
     AnotherWay,
+    /// Well, and it says that it was with RSA.
+    SaysRsa,
     /// Well, and it says with which key as a *Reference* (KMIP 3.0).
     SaysReference,
     /// Only with an AES key: it refuses an RSA one, as ESKM 8.54.9 does.
@@ -131,6 +133,11 @@ impl FakeServer {
         if let (Wraps::AnotherWay, Some(with)) = (self.wraps, &mut with) {
             let how = CryptographicParameters::aes_key_wrap(false);
             with.cryptographic_parameters = Some(how);
+        }
+        if let (Wraps::SaysRsa, Some(with)) = (self.wraps, &mut with) {
+            let rsa = CryptographicAlgorithm::Rsa;
+            with.cryptographic_parameters =
+                Some(CryptographicParameters::new().cryptographic_algorithm(rsa));
         }
         if let (Wraps::SaysReference, Some(with)) = (self.wraps, &mut with) {
             with.unique_identifier = Identifier::Reference(wrapping_id);

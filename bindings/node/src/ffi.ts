@@ -3774,6 +3774,7 @@ export interface Functions {
   kmip_encrypted_check(ivLen: number | bigint, tagLen: number | bigint, encryptedLen: number | bigint, dataLen: number | bigint, error: Memory): number;
   kmip_decrypt_request_set_aead(request: Memory, parameters: Memory, algorithm: number, encrypted: Memory, additional: Memory, additionalLen: number | bigint, error: Memory): number;
   kmip_decrypt_check(ivLen: number | bigint, tagLen: number | bigint, error: Memory): number;
+  kmip_aead_check(algorithm: number, encrypts: boolean, parameters: Memory, inParts: boolean, ivLen: number | bigint, tagLen: number | bigint, error: Memory): number;
   kmip_decrypted_check(dataLen: number | bigint, encryptedLen: number | bigint, error: Memory): number;
   kmip_locate_request_set_name(request: Memory, attributes: Memory, name: Memory, error: Memory): number;
   kmip_located_one(count: number | bigint, locatedItems: Memory, one: Memory, error: Memory): number;

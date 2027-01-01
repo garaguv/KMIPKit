@@ -20,6 +20,7 @@ var noWrapper = map[string]string{
 	// The calls that programs use most.
 	"kmip_encrypt_request_set_aead":            "the request is made in Go: EncryptAESGCM",
 	"kmip_decrypt_request_set_aead":            "the request is made in Go: DecryptAESGCM",
+	"kmip_decrypt_check":                       "kmip_aead_check looks at the same of the whole request",
 	"kmip_locate_request_set_name":             "the request is made in Go: FindByName",
 	"kmip_import_request_set_wrapped_key":      "NewWrappedKeyImportRequest has what the Register has",
 	"kmip_import_request_set_private_key_seed": "NewPrivateKeySeedImportRequest has what the Register has",

@@ -229,6 +229,13 @@ fn common_post_quantum_seed_refused() {
     let made = client.import_private_key_seed("a", of, seed(), Usage::SIGN);
     is_refused(made.unwrap().send(), "KMIP 2.1");
     is_refused(client.get_private_key_seed("a").send(), "KMIP 2.1");
+    let mut client = on("3.0,short-seed");
+    let made = client.register_private_key_seed(of, seed(), Usage::SIGN);
+    let key = made.unwrap().send().unwrap().unique_identifier;
+    let error = client.get_private_key_seed(key).send().unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::InvalidResponse, "{error}");
+    let said = format!("{error} {error:?}");
+    assert!(said.contains("has 32 bytes") && !said.contains("171, 171"));
 }
 
 #[test]

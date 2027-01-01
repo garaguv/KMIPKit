@@ -1196,6 +1196,7 @@ fn the_common_tests_of_the_shortcuts_pass_from_c() {
         "in-clear",
         "another-key",
         "another-way",
+        "another-algorithm",
         "one-alone",
         "none-given",
         "safe",
@@ -1218,6 +1219,7 @@ fn the_common_tests_of_post_quantum_keys_pass_from_c() {
         ("drops-protection", 1),
         ("refuses-protection", 1),
         ("another-type", 1),
+        ("3.0,short-seed", 1),
     ];
     let mut more = Vec::new();
     if fake::post_quantum::available() {

@@ -2,6 +2,8 @@ package io.github.kmipkit;
 
 import java.util.concurrent.CompletableFuture;
 
+import io.github.kmipkit.spec.CryptographicAlgorithm;
+
 /**
  * The shortcuts of the Rust client on an {@link AsyncPool}: the same as
  * {@link Shortcuts}, whose {@code send()} returns at once with a
@@ -1025,8 +1027,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      * @return the shortcut, to refine and {@code send()}
      */
     default EncryptCall<CompletableFuture<EncryptedData>> encryptAesGcm(Id key, byte[] data) {
-        return new EncryptCall<>(Daily.encrypt(Parameters.aesGcm(true), key, data),
-            Daily.readsLater(via(), Daily.encrypted(key, data)));
+        return Daily.encryptLater(via(), CryptographicAlgorithm.AES, Parameters.aesGcm(true), key, data);
     }
 
     /**
@@ -1041,8 +1042,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      *     or the tag not of 16; nothing is sent
      */
     default DecryptCall<CompletableFuture<byte[]>> decryptAesGcm(EncryptedData encrypted) {
-        return new DecryptCall<>(Daily.decrypt(Parameters.aesGcm(false), encrypted),
-            Daily.readsLater(via(), Daily.decrypted(encrypted)));
+        return Daily.decryptLater(via(), CryptographicAlgorithm.AES, Parameters.aesGcm(false), encrypted);
     }
 
     /**
@@ -1066,8 +1066,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      * @return the shortcut, to refine and {@code send()}
      */
     default EncryptCall<CompletableFuture<EncryptedData>> encryptChaCha20Poly1305(Id key, byte[] data) {
-        return new EncryptCall<>(Daily.encrypt(Parameters.chacha20Poly1305(true), key, data),
-            Daily.readsLater(via(), Daily.encrypted(key, data)));
+        return Daily.encryptLater(via(), CryptographicAlgorithm.CHACHA20POLY1305, Parameters.chacha20Poly1305(true), key, data);
     }
 
     /**
@@ -1081,8 +1080,7 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
      *     or the tag not of 16; nothing is sent
      */
     default DecryptCall<CompletableFuture<byte[]>> decryptChaCha20Poly1305(EncryptedData encrypted) {
-        return new DecryptCall<>(Daily.decrypt(Parameters.chacha20Poly1305(false), encrypted),
-            Daily.readsLater(via(), Daily.decrypted(encrypted)));
+        return Daily.decryptLater(via(), CryptographicAlgorithm.CHACHA20POLY1305, Parameters.chacha20Poly1305(false), encrypted);
     }
 
     /**

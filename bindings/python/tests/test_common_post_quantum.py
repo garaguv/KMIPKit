@@ -15,6 +15,7 @@ from kmipkit import (
     CryptographicParameters,
     Id,
     InvalidRequest,
+    InvalidResponse,
     Options,
     Protection,
     ServerError,
@@ -172,6 +173,10 @@ def test_common_post_quantum_seed_refused(servers: Servers) -> None:
         is_refused("KMIP 2.1", client.register_private_key_seed, *given)
         is_refused("KMIP 2.1", client.import_private_key_seed, "a", *given)
         is_refused("KMIP 2.1", client.get_private_key_seed, "a")
+    with on(servers, "3.0,short-seed") as client:
+        seeded = client.register_private_key_seed(*given).unique_identifier
+        with pytest.raises(InvalidResponse, match="has 32 bytes"):
+            client.get_private_key_seed(seeded)
 
 
 def test_common_post_quantum_key_in_a_file(servers: Servers) -> None:

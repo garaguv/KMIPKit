@@ -1,5 +1,7 @@
 package io.github.kmipkit;
 
+import io.github.kmipkit.spec.CryptographicAlgorithm;
+
 /**
  * The shortcuts of the Rust client on a {@link Client}: one method for each
  * of the requests programs write most, which takes what the operation always
@@ -1032,8 +1034,7 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      * @return the shortcut, to refine and {@code send()}
      */
     default EncryptCall<EncryptedData> encryptAesGcm(Id key, byte[] data) {
-        return new EncryptCall<>(Daily.encrypt(Parameters.aesGcm(true), key, data),
-            Daily.reads(via(), Daily.encrypted(key, data)));
+        return Daily.encrypt(via(), CryptographicAlgorithm.AES, Parameters.aesGcm(true), key, data);
     }
 
     /**
@@ -1048,8 +1049,7 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      *     or the tag not of 16; nothing is sent
      */
     default DecryptCall<byte[]> decryptAesGcm(EncryptedData encrypted) {
-        return new DecryptCall<>(Daily.decrypt(Parameters.aesGcm(false), encrypted),
-            Daily.reads(via(), Daily.decrypted(encrypted)));
+        return Daily.decrypt(via(), CryptographicAlgorithm.AES, Parameters.aesGcm(false), encrypted);
     }
 
     /**
@@ -1073,8 +1073,7 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      * @return the shortcut, to refine and {@code send()}
      */
     default EncryptCall<EncryptedData> encryptChaCha20Poly1305(Id key, byte[] data) {
-        return new EncryptCall<>(Daily.encrypt(Parameters.chacha20Poly1305(true), key, data),
-            Daily.reads(via(), Daily.encrypted(key, data)));
+        return Daily.encrypt(via(), CryptographicAlgorithm.CHACHA20POLY1305, Parameters.chacha20Poly1305(true), key, data);
     }
 
     /**
@@ -1088,8 +1087,7 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      *     or the tag not of 16; nothing is sent
      */
     default DecryptCall<byte[]> decryptChaCha20Poly1305(EncryptedData encrypted) {
-        return new DecryptCall<>(Daily.decrypt(Parameters.chacha20Poly1305(false), encrypted),
-            Daily.reads(via(), Daily.decrypted(encrypted)));
+        return Daily.decrypt(via(), CryptographicAlgorithm.CHACHA20POLY1305, Parameters.chacha20Poly1305(false), encrypted);
     }
 
     /**

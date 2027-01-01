@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import io.github.kmipkit.spec.CertificateRequestType;
@@ -75,12 +76,12 @@ final class Daily {
         return bytes == null ? NONE : bytes;
     }
 
-    static EncryptRequest encrypt(CryptographicParameters parameters, Id key, byte[] data) {
+    private static EncryptRequest encrypt(CryptographicParameters parameters, Id key, byte[] data) {
         return new EncryptRequest().uniqueIdentifier(Objects.requireNonNull(key, "key"))
             .cryptographicParameters(parameters).data(Starts.data(data));
     }
 
-    static Function<EncryptResponse, EncryptedData> encrypted(Id key, byte[] data) {
+    private static Function<EncryptResponse, EncryptedData> encrypted(Id key, byte[] data) {
         long given = data.length;
         return answer -> {
             byte[] iv = orNone(answer.ivCounterNonce());
@@ -92,7 +93,7 @@ final class Daily {
         };
     }
 
-    static DecryptRequest decrypt(CryptographicParameters parameters, EncryptedData encrypted) {
+    private static DecryptRequest decrypt(CryptographicParameters parameters, EncryptedData encrypted) {
         Objects.requireNonNull(encrypted, "encrypted");
         check(error -> Native.kmip_decrypt_check(encrypted.iv().length, encrypted.tag().length, error));
         return new DecryptRequest().uniqueIdentifier(encrypted.key()).cryptographicParameters(parameters)
@@ -100,7 +101,78 @@ final class Daily {
             .authenticatedEncryptionTag(encrypted.tag());
     }
 
-    static Function<DecryptResponse, byte[]> decrypted(EncryptedData encrypted) {
+    /** {@code via}, which looks last at what is sent: what was said after the call too. */
+    private static <Q, T> Shortcut.Via<Q, T> looking(
+            Shortcut.Via<Q, T> via, Consumer<Q> look, Function<KmipException, T> failed) {
+        return new Shortcut.Via<>((request, call) -> {
+            try {
+                look.accept(request);
+            } catch (KmipException refused) {
+                return failed.apply(refused);
+            }
+            return via.send().apply(request, call);
+        }, (request, call) -> {
+            look.accept(request);
+            via.validate().accept(request, call);
+        }, (request, call) -> {
+            look.accept(request);
+            return via.preview().apply(request, call);
+        });
+    }
+
+    private static void look(int algorithm, boolean encrypts, Item parameters, boolean inParts, byte[] iv, byte[] tag) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment error = marshal.pointer();
+            MemorySegment sent = parameters == null ? MemorySegment.NULL : marshal.cItem(parameters);
+            KmipException.check(Native.kmip_aead_check(algorithm, encrypts, sent, inParts, orNone(iv).length,
+                orNone(tag).length, error), error);
+        }
+    }
+
+    private static EncryptRequest lookAt(EncryptRequest sent, int algorithm) {
+        look(algorithm, true, sent.cryptographicParameters(), sent.initIndicator() != null
+            || sent.finalIndicator() != null || sent.correlationValue() != null, sent.ivCounterNonce(), null);
+        return sent;
+    }
+
+    private static DecryptRequest lookAt(DecryptRequest sent, int algorithm) {
+        look(algorithm, false, sent.cryptographicParameters(), sent.initIndicator() != null
+            || sent.finalIndicator() != null || sent.correlationValue() != null, sent.ivCounterNonce(),
+            sent.authenticatedEncryptionTag());
+        return sent;
+    }
+
+    private static <T> T thrown(KmipException failure) {
+        throw failure;
+    }
+
+    static EncryptCall<EncryptedData> encrypt(Shortcut.Via<EncryptRequest, EncryptResponse> via, int algorithm,
+            CryptographicParameters parameters, Id key, byte[] data) {
+        return new EncryptCall<>(encrypt(parameters, key, data), looking(reads(via, encrypted(key, data)),
+            sent -> lookAt(sent, algorithm), Daily::thrown));
+    }
+
+    static EncryptCall<CompletableFuture<EncryptedData>> encryptLater(
+            Shortcut.Via<EncryptRequest, CompletableFuture<EncryptResponse>> via, int algorithm,
+            CryptographicParameters parameters, Id key, byte[] data) {
+        return new EncryptCall<>(encrypt(parameters, key, data), looking(readsLater(via, encrypted(key, data)),
+            sent -> lookAt(sent, algorithm), CompletableFuture::failedFuture));
+    }
+
+    static DecryptCall<byte[]> decrypt(Shortcut.Via<DecryptRequest, DecryptResponse> via, int algorithm,
+            CryptographicParameters parameters, EncryptedData encrypted) {
+        return new DecryptCall<>(decrypt(parameters, encrypted), looking(reads(via, decrypted(encrypted)),
+            sent -> lookAt(sent, algorithm), Daily::thrown));
+    }
+
+    static DecryptCall<CompletableFuture<byte[]>> decryptLater(
+            Shortcut.Via<DecryptRequest, CompletableFuture<DecryptResponse>> via, int algorithm,
+            CryptographicParameters parameters, EncryptedData encrypted) {
+        return new DecryptCall<>(decrypt(parameters, encrypted), looking(readsLater(via, decrypted(encrypted)),
+            sent -> lookAt(sent, algorithm), CompletableFuture::failedFuture));
+    }
+
+    private static Function<DecryptResponse, byte[]> decrypted(EncryptedData encrypted) {
         long size = encrypted.data().length;
         return answer -> {
             byte[] data = orNone(answer.data());

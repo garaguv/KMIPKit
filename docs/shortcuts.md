@@ -196,10 +196,11 @@ in its memory; and the envelope for the rest.
   an invalid response, since the data could never be decrypted; and so is one of another size, which
   `encrypt` and `decrypt` take. The additional data is not kept in
   the result: it is given again to decrypt. Nor is the algorithm: the program knows which of the two
-  calls it was. A nonce or a tag of another size is refused before
-  anything is sent. If the server refuses to decrypt, the hint of the error says that the key, the
-  data, the nonce, the tag and the additional data have to be the same; the server does not say
-  which was not.
+  calls it was. In the languages where more can be said after the call, what is sent is looked at
+  last: other *Cryptographic Parameters*, data in parts, a nonce to encrypt with, and a nonce or a tag
+  of another size are refused before anything is sent. If the server refuses to decrypt, the hint of
+  the error says that the key, the data, the nonce, the tag and the additional data have to be the
+  same; the server does not say which was not.
 - **Find by name.** A *Locate* of every type of object, on-line or archived. A certificate, or a
   key of a pair, may have the name of a key. The answer has *one* only if exactly one was found; if
   it has not, *all* says whether there is none or there are several. A server may have more than it

@@ -14,12 +14,12 @@ use cases::{hex, rows};
 use fake::Shared;
 use kmipkit::client::{EncryptedData, WithAttributes};
 use kmipkit::protocol::Identifier;
-use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{KeyPurpose, WrapMode};
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, Mask, ObjectType,
-    ResultReason, SecretDataType,
+    RecommendedCurve, ResultReason, SecretDataType, Tag,
 };
 use kmipkit::{Client, Error, ErrorKind, Secret, Version};
 
@@ -183,6 +183,35 @@ fn common_shortcut_data_that_is_not_whole() {
 }
 
 #[test]
+fn common_shortcut_data_with_something_else_said() {
+    for row in rows("shortcut_data_with_something_else_said") {
+        let (mut client, shared) = on("plain");
+        let cbc = || CryptographicParameters::aes_cbc_pkcs5(false);
+        let error = if row[0] == "decrypt" {
+            let given = EncryptedData::new("a-key", [1; 12], [1, 2, 3], [1; 16]);
+            let call = client.decrypt_aes_gcm(&given).unwrap();
+            let call = call.call(|call| match row[1] {
+                "tag" => call.tag([1]),
+                "nonce" => call.iv([1; 11]),
+                "parameters" => call.parameters(cbc()),
+                _ => call.first_part(),
+            });
+            call.send().unwrap_err()
+        } else {
+            let call = client.encrypt_aes_gcm("a-key", b"a text");
+            let call = call.call(|call| match row[1] {
+                "nonce" => call.iv([1; 12]),
+                "parameters" => call.parameters(cbc()),
+                _ => call.first_part(),
+            });
+            call.send().unwrap_err()
+        };
+        is_said(&error, ErrorKind::InvalidRequest, row[2]);
+        assert_eq!(sent(&shared), 0);
+    }
+}
+
+#[test]
 fn common_shortcut_object_by_its_name() {
     for row in rows("shortcut_object_by_its_name") {
         let (mut client, _) = on(row[0]);
@@ -296,6 +325,41 @@ fn pbkdf2_gives_the_keys_of_rfc_7914() {
 }
 
 #[test]
+fn common_shortcut_attributes_said_twice() {
+    let (mut client, _) = on("plain");
+    let (with, key) = two_keys(&mut client, false);
+    let wrapped = client.get_wrapped_key(key, &with, None).send().unwrap();
+    let call = client.create_aes_key(256, KeyPurpose::Encrypt).unwrap();
+    let from = call.usage(Usage::DERIVE_KEY).active().send().unwrap();
+    let (from, encrypt) = (from.unique_identifier, KeyPurpose::Encrypt);
+    let call = client.derive_aes_key_hkdf(from, 256, encrypt, b"", b"a", None);
+    let call = call.unwrap().cryptographic_usage_mask(Usage::DECRYPT);
+    let derived = call.active().send().unwrap().unique_identifier;
+    let aes = CryptographicAlgorithm::Aes;
+    let call = client.import_wrapped_key("an", aes, 128, wrapped, with, uses(), None);
+    let call = call.unwrap().cryptographic_usage_mask(Usage::DECRYPT);
+    let imported = call.active().send().unwrap().unique_identifier;
+    let call = client.create_ec_key_pair(RecommendedCurve::P256, KeyPurpose::Sign);
+    let pair = call.unwrap().activation_date(1).active().send().unwrap();
+    for (id, mask) in [
+        (derived, Some(Usage::DECRYPT)),
+        (imported, Some(Usage::DECRYPT)),
+        (pair.private_key_unique_identifier, None),
+        (pair.public_key_unique_identifier, None),
+    ] {
+        let call = client.get_attributes(id);
+        let call = call.attribute(Tag::CryptographicUsageMask);
+        let says = call.attribute(Tag::ActivationDate).send().unwrap();
+        let of = |tag| says.attributes.iter().filter(move |each| each.tag() == tag);
+        assert_eq!(of(Tag::ActivationDate).count(), 1, "{says:?}");
+        let masks: Vec<&Attribute> = of(Tag::CryptographicUsageMask).collect();
+        assert_eq!(masks.len(), 1, "{says:?}");
+        let wanted = mask.map(Attribute::CryptographicUsageMask);
+        assert!(wanted.is_none_or(|mask| *masks[0] == mask), "{masks:?}");
+    }
+}
+
+#[test]
 fn common_shortcut_key_derived_refused() {
     for row in rows("shortcut_key_derived_refused") {
         let (mut client, shared) = on("plain");
@@ -385,6 +449,7 @@ fn common_shortcut_key_that_is_not_wrapped() {
         ("in-clear", "without wrapping it"),
         ("another-key", "and not with"),
         ("another-way", "and not with AESKeyWrapPadding"),
+        ("another-algorithm", "and not with AES"),
     ] {
         let (mut client, _) = on(words);
         let (with, key) = two_keys(&mut client, false);

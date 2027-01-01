@@ -288,7 +288,7 @@ pub(crate) mod get {
     }
 
     pub(crate) fn optional_masks<T: Mask>(c: &kmip_list<u32>, _: Context) -> Get<Option<Vec<T>>> {
-        if c.is_none() {
+        if c.is_none() && c.count == 0 {
             return Ok(None);
         }
         // SAFETY: a list of the caller (kmipkit.h).
@@ -1112,3 +1112,25 @@ macro_rules! every_response {
 pub(crate) use {
     every_response, if_needed, read_field, read_fields, started, structure, write_field,
 };
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn masks_with_a_count_and_no_items_are_refused() {
+        let context = Context {
+            version: Version::LATEST,
+        };
+        let read = |count| {
+            let items = std::ptr::null();
+            get::optional_masks::<kmipkit::spec::ProtectionStorageMask>(
+                &kmip_list { items, count },
+                context,
+            )
+        };
+        assert!(read(0).unwrap().is_none());
+        let why = format!("{:?}", read(1).err());
+        assert!(why.contains("its pointer is null"), "{why}");
+    }
+}

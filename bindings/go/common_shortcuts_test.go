@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
@@ -185,6 +186,26 @@ func TestCommonShortcutDataThatIsNotWhole(t *testing.T) {
 	}
 }
 
+func TestCommonShortcutDataWithSomethingElseSaid(t *testing.T) {
+	s, ctx := needServer(t), t.Context()
+	_, senders, _ := s.shortcutsOf(t, "plain", "")
+	cbc := must(kmipkit.AESCBCPKCS5Parameters(false).ToItem())
+	for _, row := range commonRows(t, "shortcut_data_with_something_else_said") {
+		for _, sender := range senders {
+			var err error
+			if row[0] == "decrypt" {
+				given := &kmipkit.EncryptedData{Key: kmipkit.TextID("a-key"), IV: make([]byte, 12), Data: []byte("abc"), Tag: make([]byte, 16)}
+				_, err = sender.DecryptAESGCM(ctx, given, map[string]kmipkit.DecryptOption{"tag": kmipkit.WithTag([]byte{1}),
+					"nonce": kmipkit.WithIV(make([]byte, 11)), "parameters": kmipkit.WithParameters(cbc), "parts": kmipkit.WithFirstPart()}[row[1]])
+			} else {
+				_, err = sender.EncryptAESGCM(ctx, kmipkit.TextID("a-key"), []byte("a text"), map[string]kmipkit.EncryptOption{
+					"nonce": kmipkit.WithIV(make([]byte, 12)), "parameters": kmipkit.WithParameters(cbc), "parts": kmipkit.WithFirstPart()}[row[1]])
+			}
+			isSaid(t, err, kmipkit.StatusInvalidRequest, row[2])
+		}
+	}
+}
+
 func TestCommonShortcutObjectByItsName(t *testing.T) {
 	s, ctx := needServer(t), t.Context()
 	for _, row := range commonRows(t, "shortcut_object_by_its_name") {
@@ -258,6 +279,30 @@ func TestCommonShortcutKeyDerived(t *testing.T) {
 	}
 }
 
+func TestCommonShortcutAttributesSaidTwice(t *testing.T) {
+	s, ctx := needServer(t), t.Context()
+	client, _, _ := s.shortcutsOf(t, "plain", "")
+	wrapping, key := twoKeys(t, client, kmipkit.WrapModePadded)
+	wrapped := must(client.GetWrappedKey(ctx, key, wrapping, kmipkit.WrapModePadded))
+	from := must(client.CreateAESKey(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithUsage(kmipkit.CryptographicUsageMaskDeriveKey), kmipkit.WithActive())).UniqueIdentifier
+	mask := kmipkit.WithAttribute(kmipkit.Mask(kmipkit.TagCryptographicUsageMask, decrypts))
+	derived := must(client.DeriveAESKeyHKDF(ctx, from, 256, kmipkit.KeyPurposeEncrypt, nil, []byte("a"), 0, mask, kmipkit.WithActive()))
+	imported := must(client.ImportWrappedKey(ctx, kmipkit.TextID("an"), kmipkit.CryptographicAlgorithmAES, 128, wrapped, wrapping,
+		encrypts|decrypts, kmipkit.WrapModePadded, mask, kmipkit.WithActive()))
+	date := kmipkit.WithAttribute(kmipkit.DateTime(kmipkit.TagActivationDate, time.Unix(1, 0)))
+	pair := must(client.CreateECKeyPair(ctx, kmipkit.RecommendedCurveP256, kmipkit.KeyPurposeSign, date, kmipkit.WithActive()))
+	for n, id := range []kmipkit.ID{derived.UniqueIdentifier, imported.UniqueIdentifier, pair.PrivateKeyUniqueIdentifier, pair.PublicKeyUniqueIdentifier} {
+		says := must(client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(id,
+			kmipkit.WithAttributeReference(kmipkit.TagCryptographicUsageMask), kmipkit.WithAttributeReference(kmipkit.TagActivationDate))))
+		said, _ := says.Attributes.Get(kmipkit.TagCryptographicUsageMask).AsInteger()
+		expect(t, len(says.Attributes.All(kmipkit.TagCryptographicUsageMask)) == 1 && len(says.Attributes.All(kmipkit.TagActivationDate)) == 1, fmt.Sprint(n, says.Attributes))
+		expect(t, n > 1 || said == int32(decrypts), fmt.Sprint(n, said))
+	}
+	// What renews an object too.
+	expect(t, kmipkit.NewReKeyRequest(from, date, date).Attributes.Len() == 1, "Re-key")
+	expect(t, kmipkit.NewCertifyRequest(from, date, date).Attributes.Len() == 1, "Certify")
+}
+
 func TestCommonShortcutKeyDerivedRefused(t *testing.T) {
 	s, ctx := needServer(t), t.Context()
 	client, _, _ := s.shortcutsOf(t, "plain", "")
@@ -323,7 +368,7 @@ func TestCommonShortcutKeyWrappedWithAnother(t *testing.T) {
 
 func TestCommonShortcutKeyThatIsNotWrapped(t *testing.T) {
 	s, ctx := needServer(t), t.Context()
-	for words, why := range map[string]string{"in-clear": "without wrapping it", "another-key": "and not with", "another-way": "and not with AESKeyWrapPadding"} {
+	for words, why := range map[string]string{"in-clear": "without wrapping it", "another-key": "and not with", "another-way": "and not with AESKeyWrapPadding", "another-algorithm": "and not with AES"} {
 		client, senders, _ := s.shortcutsOf(t, words, "")
 		wrapping, key := twoKeys(t, client, kmipkit.WrapModePadded)
 		for _, sender := range senders {

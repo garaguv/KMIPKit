@@ -1158,6 +1158,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_decrypt_check(nuint ivLen, nuint tagLen, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_aead_check(uint algorithm, [MarshalAs(UnmanagedType.U1)] bool encrypts, nint parameters, [MarshalAs(UnmanagedType.U1)] bool inParts, nuint ivLen, nuint tagLen, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_decrypted_check(nuint dataLen, nuint encryptedLen, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1919,6 +1922,7 @@ internal static unsafe partial class Native
         "kmip_encrypted_check",
         "kmip_decrypt_request_set_aead",
         "kmip_decrypt_check",
+        "kmip_aead_check",
         "kmip_decrypted_check",
         "kmip_locate_request_set_name",
         "kmip_located_one",

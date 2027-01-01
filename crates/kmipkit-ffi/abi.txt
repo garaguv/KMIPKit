@@ -289,6 +289,7 @@ struct-sized kmip_adjust_attribute_response
     kmip_item_list extensions
     kmip_item_list unread_attributes
     kmip_item_list message_extensions
+function kmip_aead_check(uint32_t, bool, const kmip_item *, bool, size_t, size_t, kmip_error **) -> kmip_status
 function kmip_algorithm_ml_dsa(int32_t, bool, uint32_t *, kmip_error **) -> kmip_status
 function kmip_algorithm_ml_kem(int32_t, uint32_t *, kmip_error **) -> kmip_status
 function kmip_algorithm_slh_dsa(int32_t, bool, bool, bool, uint32_t *, kmip_error **) -> kmip_status

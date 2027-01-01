@@ -35,10 +35,11 @@ pub enum NoProtection {
 /// A server that does all of it, and then what each of `words` says, which are
 /// separated by commas: `plain` (nothing), `3.0` (it speaks KMIP 3.0, and 2.1 if
 /// it is not said), `no-iv`, `no-tag`, `half-tag`, `no-data`, `in-clear`,
-/// `another-key` and `another-way` (it wraps a key so), `one-alone` (a *Locate* gives one object at
+/// `another-key`, `another-way` and `another-algorithm` (it wraps a key so, or says it), `one-alone` (a *Locate* gives one object at
 /// most, and says how many there are), `none-given` (it gives none), `safe` and
 /// `not-safe` (what it says of itself), `profile` (it says it with the profile),
 /// `drops-protection` and `refuses-protection` (how long a key has to protect),
+/// `short-seed` (it gives a seed without its last byte),
 /// `another-type` (it says the *Protection Period* as a *Long Integer*),
 /// `post-quantum` (its keys are post-quantum too, `post_quantum.rs`, and it speaks KMIP
 /// 3.0).
@@ -67,6 +68,8 @@ pub fn server(words: &str) -> FakeServer {
             "in-clear" => server.wraps = wrapping::Wraps::InClear,
             "another-key" => server.wraps = wrapping::Wraps::WithAnotherKey,
             "another-way" => server.wraps = wrapping::Wraps::AnotherWay,
+            "another-algorithm" => server.wraps = wrapping::Wraps::SaysRsa,
+            "short-seed" => server.shortens_seeds = true,
             "one-alone" => server.longest_page = 1,
             "none-given" => server.longest_page = 0,
             "safe" => server.quantum_safe = Some(true),

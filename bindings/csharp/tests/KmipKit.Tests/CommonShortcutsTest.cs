@@ -188,6 +188,54 @@ public sealed class CommonShortcutsTest
     }
 
     [Fact]
+    public async Task CommonShortcutDataWithSomethingElseSaid()
+    {
+        using var on = new On("plain");
+        var given = new EncryptedData("a-key", new byte[12], Text("abc"), new byte[16]);
+        foreach (string[] row in Rows("shortcut_data_with_something_else_said"))
+        {
+            Func<Task>[] ways;
+            if (row[0] == "decrypt")
+            {
+                var call = SomethingElse(on.Client.DecryptAesGcm(given), row[1]);
+                ways =
+                [
+                    () => Task.Run(call.Validate), () => Task.FromResult(call.Send()),
+                    () => SomethingElse(on.Pool.DecryptAesGcm(given), row[1]).Send(),
+                ];
+            }
+            else
+            {
+                var call = SomethingElse(on.Client.EncryptAesGcm("a-key", Text("a text")), row[1]);
+                ways =
+                [
+                    () => Task.Run(call.Validate), () => Task.FromResult(call.Send()),
+                    () => SomethingElse(on.Pool.EncryptAesGcm("a-key", Text("a text")), row[1]).Send(),
+                ];
+            }
+            foreach (Func<Task> way in ways)
+            {
+                await Refused(ErrorKind.InvalidRequest, row[2], way);
+            }
+        }
+    }
+
+    private static DecryptCall<T> SomethingElse<T>(DecryptCall<T> call, string what) => what switch
+    {
+        "tag" => call.WithTag(new byte[1]),
+        "nonce" => call.WithIv(new byte[11]),
+        "parameters" => call.WithParameters(Parameters.AesCbcPkcs5(false)),
+        _ => call.FirstPart(),
+    };
+
+    private static EncryptCall<T> SomethingElse<T>(EncryptCall<T> call, string what) => what switch
+    {
+        "nonce" => call.WithIv(new byte[12]),
+        "parameters" => call.WithParameters(Parameters.AesCbcPkcs5(false)),
+        _ => call.FirstPart(),
+    };
+
+    [Fact]
     public async Task CommonShortcutObjectByItsName()
     {
         foreach (string[] row in Rows("shortcut_object_by_its_name"))
@@ -258,6 +306,35 @@ public sealed class CommonShortcutsTest
             Assert.Equal(Unhex(row[6]), Kmip.ObjectKeyBytes(on.Client.Get(made).Send().Object, KmipVersion.V2_1));
             EncryptedData encrypted = on.Client.EncryptAesGcm(made, Text("a text")).Send();
             Assert.Equal(Text("a text"), on.Client.DecryptAesGcm(encrypted).Send());
+        }
+    }
+
+    [Fact]
+    public void CommonShortcutAttributesSaidTwice()
+    {
+        using var on = new On("plain");
+        var (wrapping, key) = TwoKeys(on.Client);
+        byte[] wrapped = on.Client.GetWrappedKey(key, wrapping).Send();
+        Id from = on.Client.CreateAesKey(256, KeyPurpose.Encrypt).WithUsage(CryptographicUsageMask.DeriveKey).WithActive()
+            .Send().UniqueIdentifier!;
+        Item mask = Item.Mask(Tag.CryptographicUsageMask, CryptographicUsageMask.Decrypt);
+        Id derived = on.Client.DeriveAesKeyHkdf(from, 256, KeyPurpose.Encrypt, info: Text("a")).WithAttribute(mask)
+            .WithActive().Send().UniqueIdentifier!;
+        Id imported = on.Client.ImportWrappedKey("an", CryptographicAlgorithm.Aes, 128, wrapped, wrapping, Uses)
+            .WithAttribute(mask).WithActive().Send().UniqueIdentifier!;
+        CreateKeyPairResponse pair = on.Client.CreateEcKeyPair(RecommendedCurve.P256, KeyPurpose.Sign)
+            .WithAttribute(Item.DateTime(Tag.ActivationDate, 1)).WithActive().Send();
+        Id[] all = [derived, imported, pair.PrivateKeyUniqueIdentifier!, pair.PublicKeyUniqueIdentifier!];
+        foreach (Id id in all)
+        {
+            Item[] says = on.Client.GetAttributes(id).WithAttribute(Tag.CryptographicUsageMask)
+                .WithAttribute(Tag.ActivationDate).Send().Attributes!.ToArray();
+            Item said = Assert.Single(says, item => item.Tag == Tag.CryptographicUsageMask);
+            Assert.Single(says, item => item.Tag == Tag.ActivationDate);
+            if (Array.IndexOf(all, id) < 2)
+            {
+                Assert.Equal(mask, said);
+            }
         }
     }
 
@@ -340,6 +417,7 @@ public sealed class CommonShortcutsTest
             ("in-clear", "without wrapping it"),
             ("another-key", "and not with"),
             ("another-way", "and not with AESKeyWrapPadding"),
+            ("another-algorithm", "and not with AES"),
         })
         {
             using var other = new On(words);
