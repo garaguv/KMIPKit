@@ -198,7 +198,9 @@ in its memory; and the envelope for the rest.
   the result: it is given again to decrypt. Nor is the algorithm: the program knows which of the two
   calls it was. In the languages where more can be said after the call, what is sent is looked at
   last: other *Cryptographic Parameters*, data in parts, a nonce to encrypt with, and a nonce or a tag
-  of another size are refused before anything is sent. If the server refuses to decrypt, the hint of
+  of another size are refused before anything is sent. A request taken out of the
+  call with `request()` (Java, C#, C++), to put it in a batch, goes as the program left it: nothing
+  looks at it again, nor at what the server answers. If the server refuses to decrypt, the hint of
   the error says that the key, the data, the nonce, the tag and the additional data have to be the
   same; the server does not say which was not.
 - **Find by name.** A *Locate* of every type of object, on-line or archived. A certificate, or a
