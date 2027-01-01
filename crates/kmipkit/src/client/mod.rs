@@ -65,6 +65,9 @@ mod identifiers;
 mod interrupted;
 mod kind;
 mod pool;
+// For the keys of a policy too: `kmipkit-agility`.
+#[doc(hidden)]
+pub mod rotation;
 mod settings;
 mod trace;
 

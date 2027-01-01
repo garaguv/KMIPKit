@@ -13,6 +13,9 @@ use kmipkit::spec::{self, Enumeration, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
 use openssl::bn::BigNum;
 
+// A value as a policy writes it, and the number or the text that it is.
+pub use kmipkit::client::rotation::{number, show, text};
+
 /// The largest value of an enumeration of the specification that is looked
 /// for by name, but for the tags, which *Attribute Reference* has as its
 /// values and are looked for apart ([`numbers`]). The largest the tables have is `0x12C`; extensions (from
@@ -202,34 +205,6 @@ pub fn value_names(tag: Tag) -> Vec<&'static str> {
     }
 }
 
-/// A value of a request as a policy writes it: the name of an enumeration
-/// value, the names of the bits of a mask, a number, a text.
-pub fn show(tag: Tag, value: &Value) -> String {
-    match (kind(tag), value) {
-        (_, Value::Enumeration(number)) => {
-            spec::value_name(tag, *number).map_or_else(|| format!("{number:#x}"), str::to_string)
-        }
-        (Kind::Mask, Value::Integer(bits)) => {
-            let bits = *bits as u32;
-            let names: Vec<String> = (0..32)
-                .map(|shift| 1u32 << shift)
-                .filter(|bit| bits & bit != 0)
-                .map(|bit| {
-                    spec::value_name(tag, bit).map_or_else(|| format!("{bit:#x}"), str::to_string)
-                })
-                .collect();
-            format!("[{}]", names.join(", "))
-        }
-        (_, Value::Boolean(flag)) => flag.to_string(),
-        (_, Value::Structure(_)) => "a structure".to_string(),
-        (_, value) => match (number(value), text(value)) {
-            (Some(number), _) => number.to_string(),
-            (_, Some(text)) => text.to_string(),
-            _ => "a value".to_string(),
-        },
-    }
-}
-
 /// [`show`], for what people read and for logs, on one line: a value the
 /// library hides there (a password, any bytes) is not said.
 pub fn told(tag: Tag, value: &Value) -> String {
@@ -255,17 +230,6 @@ pub fn one_line(text: &str) -> String {
         }
     }
     line
-}
-
-/// The number of a value that is one: an Integer, Long Integer, Interval or
-/// Date-Time.
-pub fn number(value: &Value) -> Option<i64> {
-    match value {
-        Value::Integer(number) => Some(i64::from(*number)),
-        Value::LongInteger(number) | Value::DateTime(number) => Some(*number),
-        Value::Interval(number) => Some(i64::from(*number)),
-        _ => None,
-    }
 }
 
 /// Whether `written`, of a policy, is the bytes of a Byte String or a Big
@@ -297,19 +261,6 @@ pub fn is_bytes(written: &str, value: &Value) -> bool {
             number.is_ok_and(|number| number.to_vec() == bytes[zeros..])
         }
         _ => false,
-    }
-}
-
-/// The text of a value written as text: a Text String, or one of the
-/// Identifier, Reference and Name Reference of KMIP 3.0, in which 3.0
-/// writes the *Unique Identifier* and the links that 2.x write as text.
-pub fn text(value: &Value) -> Option<&str> {
-    match value {
-        Value::TextString(text)
-        | Value::Identifier(text)
-        | Value::Reference(text)
-        | Value::NameReference(text) => Some(text),
-        _ => None,
     }
 }
 
