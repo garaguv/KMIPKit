@@ -4,6 +4,37 @@ A client library for **KMIP** ([what KMIP is](docs/kmip.md)), the OASIS Key Mana
 
 Implemented once in **Rust**, with native bindings (zero third-party runtime dependencies) for **C**, **Java**, **C#**, **C++**, **Python**, **Go**, and **Node.js**.
 
+## KMIP Profiles
+
+Mandatory OASIS test cases passing per client profile across *KMIP Profiles* 2.0, 2.1, and 3.0 (tested with [profile-compliant TLS settings](docs/client-profiles.md#the-tls-settings); project self-assessment, not an external certification):
+
+<!-- The table below is written by `cargo xtask client-profiles`. -->
+
+| Client profile | KMIP 2.0 | KMIP 2.1 | KMIP 3.0 |
+|---|---|---|---|
+| Baseline Client | 13/13 | 13/13 | 21/21 |
+| HTTPS Client | 1/1 | 1/1 | 1/1 |
+| XML Client | 1/1 | 1/1 | 1/1 |
+| JSON Client | 1/1 | 1/1 | 1/1 |
+| Symmetric Key Lifecycle Client | 3/3 | 3/3 | 3/3 |
+| Basic Symmetric Key Foundry Client | 4/4 | 4/4 | 4/4 |
+| Intermediate Symmetric Key Foundry Client | 4/4 | 4/4 | 4/4 |
+| Advanced Symmetric Key Foundry Client | 4/4 | 4/4 | 4/4 |
+| Asymmetric Key Lifecycle Client | 3/3 | 3/3 | 3/3 |
+| Basic Cryptographic Client | 21/21 | 21/21 | 22/22 |
+| Advanced Cryptographic Client | 18/18 | 18/18 | 18/18 |
+| RNG Cryptographic Client | 1/1 | 1/1 | 1/1 |
+| Opaque Managed Object Store Client | 1/1 | 1/1 | 1/1 |
+| Storage Array with Self-Encrypting Drives Client | 3/3 | 3/3 | 3/3 |
+| Tape Library Client ([with the attributes of tapes](docs/client-profiles.md#tape-library-client)) | 3/3 | 3/3 | 3/3 |
+| AES XTS Client | 2/2 | 2/2 | 2/2 |
+| Quantum Safe Client | 2/2 | 2/2 | 2/2, with OpenSSL 3.5 or later |
+| PKCS#11 Client ([in part](docs/client-profiles.md#what-is-not-claimed)) | 1/1 | 1/1 | 1/1 |
+
+<!-- End of the table of the client profiles. -->
+
+See [The KMIP client profiles](docs/client-profiles.md) for the clause-by-clause breakdown and test links.
+
 ## Languages
 
 | Language | Install | Guide |
@@ -68,37 +99,6 @@ Equivalent quickstarts and runnable examples are available for [Rust](crates/kmi
 | **Observability** | Structured errors & hints · pre-send validation · redacted traces ([diagnostics](docs/diagnostics.md)) · [OpenTelemetry](docs/telemetry.md) |
 
 KMIPKit is strictly a client library (not a KMIP server or proxy): keys stay on the KMS and TLS uses OpenSSL ([scope](docs/evaluating/adoption.md)).
-
-## KMIP Profiles
-
-Mandatory OASIS test cases passing per client profile across *KMIP Profiles* 2.0, 2.1, and 3.0 (tested with [profile-compliant TLS settings](docs/client-profiles.md#the-tls-settings); project self-assessment, not an external certification):
-
-<!-- The table below is written by `cargo xtask client-profiles`. -->
-
-| Client profile | KMIP 2.0 | KMIP 2.1 | KMIP 3.0 |
-|---|---|---|---|
-| Baseline Client | 13/13 | 13/13 | 21/21 |
-| HTTPS Client | 1/1 | 1/1 | 1/1 |
-| XML Client | 1/1 | 1/1 | 1/1 |
-| JSON Client | 1/1 | 1/1 | 1/1 |
-| Symmetric Key Lifecycle Client | 3/3 | 3/3 | 3/3 |
-| Basic Symmetric Key Foundry Client | 4/4 | 4/4 | 4/4 |
-| Intermediate Symmetric Key Foundry Client | 4/4 | 4/4 | 4/4 |
-| Advanced Symmetric Key Foundry Client | 4/4 | 4/4 | 4/4 |
-| Asymmetric Key Lifecycle Client | 3/3 | 3/3 | 3/3 |
-| Basic Cryptographic Client | 21/21 | 21/21 | 22/22 |
-| Advanced Cryptographic Client | 18/18 | 18/18 | 18/18 |
-| RNG Cryptographic Client | 1/1 | 1/1 | 1/1 |
-| Opaque Managed Object Store Client | 1/1 | 1/1 | 1/1 |
-| Storage Array with Self-Encrypting Drives Client | 3/3 | 3/3 | 3/3 |
-| Tape Library Client ([with the attributes of tapes](docs/client-profiles.md#tape-library-client)) | 3/3 | 3/3 | 3/3 |
-| AES XTS Client | 2/2 | 2/2 | 2/2 |
-| Quantum Safe Client | 2/2 | 2/2 | 2/2, with OpenSSL 3.5 or later |
-| PKCS#11 Client ([in part](docs/client-profiles.md#what-is-not-claimed)) | 1/1 | 1/1 | 1/1 |
-
-<!-- End of the table of the client profiles. -->
-
-See [The KMIP client profiles](docs/client-profiles.md) for the clause-by-clause breakdown and test links.
 
 ## Documentation
 
