@@ -14,6 +14,8 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [Glossary](../glossary.md)
 - [Platforms and requirements](../platforms.md)
 - [What each language has](../languages.md)
+- [Release notes (2.0.x)](../release-notes/README.md)
+  - [2.0.0](../release-notes/2.0.0.md)
 
 # Programming with it
 

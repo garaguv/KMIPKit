@@ -8,13 +8,15 @@ them in nine other languages too: the menu of the bar changes from one to
 another ([translating](translating.md)). English is the source, and its pages are the ones
 that count: no native reader has reviewed the translations yet.
 
-These pages describe the branch `main`, which can be ahead of the last
-release: the changelog of each package says, under *Unreleased*, what is not
-in a release yet, with [the files of `docs/changes`](releases.md#writing-down-a-change), which
-the website shows there too. For the pages of a release, open its tag on GitHub
-(`rust-v1.6.1`, `c-v1.6.1`, `java-v1.6.1`, `csharp-v1.6.1`, `cpp-v1.6.1`,
-`python-v1.6.1`, `bindings/go/v1.6.1`, `node-v1.6.1`, `probe-v1.6.1`, `cli-v1.6.1`; for crypto-agility,
-`rust-agility-v1.6.1` and so on; [all of them](releases.md#each-package-has-its-own-version)).
+From `2.0.0` onwards, the website keeps each `MAJOR.MINOR` line at its own
+address (`/KMIPKit/v2.0/`, `/KMIPKit/v2.1/`, ...), serves the latest stable
+line at `/KMIPKit/` as well, and publishes `main` at `/KMIPKit/dev/`, with a
+version menu in the top bar of every page. Within each `vX.Y` line, its
+[release notes](release-notes/README.md) cover every `X.Y.Z` patch release of
+that line, while pending unreleased changes on `main` live in the changelogs and
+in [the files of `docs/changes`](releases.md#writing-down-a-change). For pre-2.0
+releases (`1.6.1` and earlier), open their tags on GitHub
+([all of them](releases.md#each-package-has-its-own-version)).
 
 The website has the same order: **Introduction**, a guide for each language
 (with its own introduction, the **basic** tasks, a page for each

@@ -52,10 +52,15 @@
 .language-menu a[aria-current] {
     font-weight: bold;
 }
-.translation-notice {
+.translation-notice,
+.version-notice {
     padding: 4px 12px;
     border-inline-start: 4px solid var(--links);
     font-size: 0.9em;
+}
+.version-notice-outdated {
+    border-inline-start-color: var(--quote-border);
+    background: var(--quote-bg);
 }
 /* Korean has spaces: its lines are cut there, and not inside a word. */
 :lang(ko) {
