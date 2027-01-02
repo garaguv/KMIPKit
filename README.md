@@ -85,7 +85,7 @@ let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).sen
 
 Equivalent quickstarts and runnable examples are available for [Rust](crates/kmipkit/examples/README.md), [C](crates/kmipkit-ffi/examples/README.md), [Java](bindings/java/examples/README.md), [C#](bindings/csharp/examples/README.md), [C++](bindings/cpp/examples/README.md), [Python](bindings/python/examples/README.md), [Go](bindings/go/examples/README.md), and [Node.js](bindings/node/examples/README.md).
 
-## Key Features
+## Additional features
 
 | Area | Capabilities |
 |---|---|
