@@ -21,16 +21,16 @@
 //! diagrams, is downloaded once at the version and SHA-256 below and kept
 //! in `target/site-cache`.
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use sha2::{Digest, Sha256};
 
 use crate::changelog;
-use crate::release::PACKAGES;
+use crate::release::{self, PACKAGES};
 use crate::search;
 use crate::translations::{self, Catalogue};
 
@@ -53,10 +53,19 @@ const MERMAID_SHA256: &str = "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f
 const REPOSITORY: &str = "https://github.com/garaguv/KMIPKit";
 const BRANCH: &str = "main";
 
+/// The first major version published as a versioned documentation line on the
+/// website (`/KMIPKit/vX.Y/`).
+const MIN_VERSIONED_MAJOR: u64 = 2;
+
+/// Title of the version selector in the top bar.
+const VERSION_TITLE: &str = "Version of the documentation";
+
 /// The configuration of the site, from the root of the repository.
 pub(crate) const WEBSITE: &str = "docs/website";
 /// Where the site is built, from the root of the repository.
 const OUT: &str = "target/site";
+/// The URL path prefix of the site on GitHub Pages.
+const SITE_PATH: &str = "/KMIPKit/";
 /// Where the site is published.
 const ADDRESS: &str = "https://garaguv.github.io/KMIPKit/";
 
@@ -113,26 +122,177 @@ fn languages(root: &Path, args: &[String]) -> Result<Vec<Language>, String> {
     Ok(languages)
 }
 
+/// A released `MAJOR.MINOR` documentation line (`v2.0`, `v2.1`, ...), built
+/// from the highest released patch tag `vX.Y.Z` of that line.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ReleaseLine {
+    /// Directory and version identifier (`v2.0`).
+    id: String,
+    /// Short label shown in the top bar (`2.0`).
+    label: String,
+    /// Highest patch version in this line (`2.0.1`).
+    patch: String,
+    /// Git tag of that patch (`v2.0.1`).
+    tag: String,
+    /// Commit SHA the tag points to.
+    sha: String,
+}
+
+/// Options for building one version of the documentation book.
+struct BuildOptions {
+    version_id: String,
+    version_label: String,
+    git_ref: String,
+    out: PathBuf,
+    languages: Vec<String>,
+}
+
 pub(crate) fn run(root: &Path, args: &[String]) -> Result<(), String> {
-    let languages = languages(root, args)?;
-    let out = root.join(OUT);
-    let pages = markdown_files(root)?;
-    let summary = summary(root, &pages)?;
-    let mermaid = mermaid(root)?;
+    match args.first().map(String::as_str) {
+        Some("lines") => {
+            if args.len() > 1 {
+                return Err("usage: cargo xtask site lines".into());
+            }
+            for line in release_lines(root)? {
+                println!("{}\t{}\t{}", line.id, line.tag, line.sha);
+            }
+            Ok(())
+        }
+        Some("publish") => publish(root, &args[1..]),
+        _ => {
+            let options = parse_build_options(root, args)?;
+            build_book(root, root, &options)?;
+            let manifest = if options.version_id == "dev" {
+                versions_manifest(&[])?
+            } else {
+                serde_json::to_string_pretty(&serde_json::json!({
+                    "latest": options.version_id,
+                    "versions": [
+                        {
+                            "id": options.version_id,
+                            "label": options.version_label,
+                            "patch": serde_json::Value::Null,
+                            "latest": true,
+                        },
+                        {
+                            "id": "dev",
+                            "label": "dev",
+                            "patch": serde_json::Value::Null,
+                            "latest": false,
+                        }
+                    ]
+                }))
+                .map_err(|e| e.to_string())?
+            };
+            write(&options.out.join("versions.json"), &format!("{manifest}\n"))
+        }
+    }
+}
+
+fn parse_build_options(root: &Path, args: &[String]) -> Result<BuildOptions, String> {
+    let mut version_id = "dev".to_string();
+    let mut version_label: Option<String> = None;
+    let mut git_ref = BRANCH.to_string();
+    let mut out = root.join(OUT).join("book");
+    let mut languages = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--version" => {
+                i += 1;
+                version_id = args
+                    .get(i)
+                    .ok_or_else(|| {
+                        "`--version` expects a version identifier (e.g. `v2.0` or `dev`)"
+                            .to_string()
+                    })?
+                    .clone();
+            }
+            "--label" => {
+                i += 1;
+                version_label = Some(
+                    args.get(i)
+                        .ok_or_else(|| "`--label` expects a label".to_string())?
+                        .clone(),
+                );
+            }
+            "--git-ref" => {
+                i += 1;
+                git_ref = args
+                    .get(i)
+                    .ok_or_else(|| "`--git-ref` expects a branch or tag".to_string())?
+                    .clone();
+            }
+            "--out" => {
+                i += 1;
+                let dir = args
+                    .get(i)
+                    .ok_or_else(|| "`--out` expects a directory".to_string())?;
+                out = if Path::new(dir).is_absolute() {
+                    PathBuf::from(dir)
+                } else {
+                    root.join(dir)
+                };
+            }
+            flag if flag.starts_with('-') => {
+                return Err(format!(
+                    "unknown option `{flag}`; usage: cargo xtask site [--version <id>] [--label <label>] \
+                     [--git-ref <ref>] [--out <dir>] [en] [<language>...] | lines | publish ..."
+                ));
+            }
+            lang => languages.push(lang.to_string()),
+        }
+        i += 1;
+    }
+    let version_label = version_label.unwrap_or_else(|| {
+        if version_id == "dev" {
+            "dev".to_string()
+        } else {
+            version_id.trim_start_matches('v').to_string()
+        }
+    });
+    Ok(BuildOptions {
+        version_id,
+        version_label,
+        git_ref,
+        out,
+        languages,
+    })
+}
+
+/// Builds one documentation book from `source_root` into `options.out`, using
+/// `cache_root` for the Mermaid cache and scratch build files.
+fn build_book(source_root: &Path, cache_root: &Path, options: &BuildOptions) -> Result<(), String> {
+    let languages = languages(source_root, &options.languages)?;
+    let pages = markdown_files(source_root)?;
+    let summary = summary(source_root, &pages)?;
+    let mermaid = mermaid(cache_root)?;
     mdbook_version()?;
 
-    // What each language is built from, and in: target/site/build/<code>.
-    let build = out.join("build");
-    let book = out.join("book");
-    for path in [&build, &book] {
+    // Scratch build directory: target/site/build/<code>.
+    let build = cache_root.join(OUT).join("build");
+    let book = &options.out;
+    for path in [&build, book] {
         if path.exists() {
             fs::remove_dir_all(path)
                 .map_err(|e| format!("cannot remove {}: {e}", path.display()))?;
         }
     }
+    if let Some(parent) = book.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
+    }
+    fs::create_dir_all(book).map_err(|e| format!("cannot create {}: {e}", book.display()))?;
     for language in &languages {
         let to = build.join(language.code);
-        sources(root, language, &pages, &summary, &to)?;
+        sources(
+            source_root,
+            language,
+            &pages,
+            &summary,
+            &options.git_ref,
+            &to,
+        )?;
         fs::copy(&mermaid, to.join("mermaid.min.js"))
             .map_err(|e| format!("cannot copy Mermaid: {e}"))?;
     }
@@ -153,11 +313,18 @@ pub(crate) fn run(root: &Path, args: &[String]) -> Result<(), String> {
             language,
             &pages,
             &build.join(language.code).join("book"),
-            &book,
+            book,
         )?;
     }
 
-    let report = links(root, &book, &languages)?;
+    let report = links(
+        source_root,
+        book,
+        &languages,
+        &options.version_id,
+        &options.version_label,
+        &options.git_ref,
+    )?;
     if !report.broken.is_empty() {
         for problem in &report.broken {
             eprintln!("{problem}");
@@ -169,8 +336,9 @@ pub(crate) fn run(root: &Path, args: &[String]) -> Result<(), String> {
         ));
     }
     println!(
-        "site: ok ({} pages, in {}; {} links checked, {} of them to files of the repository on \
+        "site ({}): ok ({} pages, in {}; {} links checked, {} of them to files of the repository on \
          GitHub) in {}",
+        options.version_id,
         pages.len(),
         languages
             .iter()
@@ -184,12 +352,338 @@ pub(crate) fn run(root: &Path, args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Discovers every released `vX.Y` line (`X >= 2`) from Git tags `vX.Y.Z`,
+/// selecting the highest patch `Z` per `X.Y` and ordering newest first.
+fn release_lines(root: &Path) -> Result<Vec<ReleaseLine>, String> {
+    let output = Command::new("git")
+        .args([
+            "for-each-ref",
+            "--format=%(refname:short)\t%(if)%(*objectname)%(then)%(*objectname)%(else)%(objectname)%(end)",
+            "refs/tags/v*",
+        ])
+        .current_dir(root)
+        .output()
+        .map_err(|e| format!("cannot run git for-each-ref: {e}"))?;
+    if !output.status.success() {
+        return Err(format!(
+            "git for-each-ref failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    let text =
+        String::from_utf8(output.stdout).map_err(|_| "tag output is not UTF-8".to_string())?;
+    Ok(select_release_lines(&text))
+}
+
+fn select_release_lines(raw_refs: &str) -> Vec<ReleaseLine> {
+    let mut per_minor: BTreeMap<(u64, u64), (u64, String, String)> = BTreeMap::new();
+    for row in raw_refs.lines() {
+        let Some((tag, sha)) = row.trim().split_once('\t') else {
+            continue;
+        };
+        let Some(version) = tag.strip_prefix('v').filter(|v| release::is_version(v)) else {
+            continue;
+        };
+        let Some((major, minor, patch)) = release::numbers(version) else {
+            continue;
+        };
+        if major < MIN_VERSIONED_MAJOR || sha.is_empty() {
+            continue;
+        }
+        let replace = per_minor
+            .get(&(major, minor))
+            .is_none_or(|(best_patch, _, _)| patch > *best_patch);
+        if replace {
+            per_minor.insert((major, minor), (patch, tag.to_string(), sha.to_string()));
+        }
+    }
+    per_minor
+        .into_iter()
+        .rev()
+        .map(|((major, minor), (patch, tag, sha))| ReleaseLine {
+            id: format!("v{major}.{minor}"),
+            label: format!("{major}.{minor}"),
+            patch: format!("{major}.{minor}.{patch}"),
+            tag,
+            sha,
+        })
+        .collect()
+}
+
+/// JSON content of `/KMIPKit/versions.json`.
+fn versions_manifest(lines: &[ReleaseLine]) -> Result<String, String> {
+    let latest = lines.first().map(|line| line.id.as_str());
+    let mut entries = Vec::with_capacity(lines.len() + 1);
+    for (index, line) in lines.iter().enumerate() {
+        entries.push(serde_json::json!({
+            "id": line.id,
+            "label": line.label,
+            "patch": line.patch,
+            "latest": index == 0,
+        }));
+    }
+    entries.push(serde_json::json!({
+        "id": "dev",
+        "label": "dev",
+        "patch": serde_json::Value::Null,
+        "latest": false,
+    }));
+    serde_json::to_string_pretty(&serde_json::json!({
+        "latest": latest,
+        "versions": entries,
+    }))
+    .map_err(|e| e.to_string())
+}
+
+/// Builds any uncached `vX.Y` release lines (`X >= 2`) from their Git tags and
+/// assembles the complete GitHub Pages directory:
+/// - `/` serves the latest stable `vX.Y` line (or `dev` before `v2.0.0` exists)
+/// - `/vX.Y/` serves each released `MAJOR.MINOR` line
+/// - `/dev/` serves `main`
+/// - `/versions.json` lists all available versions for the top-bar selector.
+fn publish(root: &Path, args: &[String]) -> Result<(), String> {
+    let mut dev: Option<PathBuf> = None;
+    let mut cache: Option<PathBuf> = None;
+    let mut out: Option<PathBuf> = None;
+    let mut langs = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        let resolve_arg = |dir: &str| {
+            if Path::new(dir).is_absolute() {
+                PathBuf::from(dir)
+            } else {
+                root.join(dir)
+            }
+        };
+        match args[i].as_str() {
+            "--dev" => {
+                i += 1;
+                dev = Some(resolve_arg(args.get(i).ok_or_else(|| {
+                    "`--dev` expects a built dev book directory".to_string()
+                })?));
+            }
+            "--cache" => {
+                i += 1;
+                cache =
+                    Some(resolve_arg(args.get(i).ok_or_else(|| {
+                        "`--cache` expects a cache directory".to_string()
+                    })?));
+            }
+            "--out" => {
+                i += 1;
+                out = Some(resolve_arg(args.get(i).ok_or_else(|| {
+                    "`--out` expects an output directory".to_string()
+                })?));
+            }
+            flag if flag.starts_with('-') => {
+                return Err(format!(
+                    "unknown option `{flag}`; usage: cargo xtask site publish --dev <dir> \
+                     --cache <dir> --out <dir> [en] [<language>...]"
+                ));
+            }
+            lang => langs.push(lang.to_string()),
+        }
+        i += 1;
+    }
+    let dev = dev.ok_or("usage: cargo xtask site publish --dev <dir> --cache <dir> --out <dir>")?;
+    let cache =
+        cache.ok_or("usage: cargo xtask site publish --dev <dir> --cache <dir> --out <dir>")?;
+    let out = out.ok_or("usage: cargo xtask site publish --dev <dir> --cache <dir> --out <dir>")?;
+    if !dev.join("index.html").is_file() {
+        return Err(format!(
+            "{}: no `index.html`; build `dev` first with `cargo xtask site --version dev --out {}`",
+            dev.display(),
+            dev.display()
+        ));
+    }
+
+    let lines = release_lines(root)?;
+    fs::create_dir_all(&cache).map_err(|e| format!("cannot create {}: {e}", cache.display()))?;
+
+    // Remove stale cached patch builds that were superseded by newer tags.
+    let active: HashSet<String> = lines
+        .iter()
+        .map(|line| format!("{}-{}", line.id, line.sha))
+        .collect();
+    for entry in
+        fs::read_dir(&cache).map_err(|e| format!("cannot read {}: {e}", cache.display()))?
+    {
+        let path = entry.map_err(|e| e.to_string())?.path();
+        let keep = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|name| active.contains(name));
+        if !keep {
+            if path.is_dir() {
+                fs::remove_dir_all(&path)
+                    .map_err(|e| format!("cannot remove {}: {e}", path.display()))?;
+            } else {
+                fs::remove_file(&path)
+                    .map_err(|e| format!("cannot remove {}: {e}", path.display()))?;
+            }
+        }
+    }
+
+    for line in &lines {
+        let cached = cache.join(format!("{}-{}", line.id, line.sha));
+        if cached.join("index.html").is_file() {
+            println!(
+                "site ({}): using cached build of {} ({})",
+                line.id, line.tag, line.sha
+            );
+            continue;
+        }
+        build_tag_in_worktree(root, line, &langs, &cached)?;
+    }
+
+    assemble_site(&dev, &cache, &lines, &out)
+}
+
+fn build_tag_in_worktree(
+    root: &Path,
+    line: &ReleaseLine,
+    langs: &[String],
+    cached: &Path,
+) -> Result<(), String> {
+    let worktree = root.join(OUT).join("worktree");
+    if worktree.exists() {
+        let _ = Command::new("git")
+            .args(["worktree", "remove", "--force"])
+            .arg(&worktree)
+            .current_dir(root)
+            .status();
+        if worktree.exists() {
+            fs::remove_dir_all(&worktree)
+                .map_err(|e| format!("cannot remove {}: {e}", worktree.display()))?;
+        }
+    }
+    let status = Command::new("git")
+        .args(["worktree", "add", "--force", "--detach"])
+        .arg(&worktree)
+        .arg(&line.tag)
+        .current_dir(root)
+        .status()
+        .map_err(|e| format!("cannot run git worktree add for {}: {e}", line.tag))?;
+    if !status.success() {
+        return Err(format!("git worktree add failed for {}", line.tag));
+    }
+    let options = BuildOptions {
+        version_id: line.id.clone(),
+        version_label: line.label.clone(),
+        git_ref: line.tag.clone(),
+        out: cached.to_path_buf(),
+        languages: langs.to_vec(),
+    };
+    let result = build_book(&worktree, root, &options);
+    let _ = Command::new("git")
+        .args(["worktree", "remove", "--force"])
+        .arg(&worktree)
+        .current_dir(root)
+        .status();
+    result
+}
+
+/// Copies the root version, `/dev/` and every `/vX.Y/` into `out`, and writes
+/// `versions.json`.
+fn assemble_site(
+    dev: &Path,
+    cache: &Path,
+    lines: &[ReleaseLine],
+    out: &Path,
+) -> Result<(), String> {
+    if out.exists() {
+        fs::remove_dir_all(out).map_err(|e| format!("cannot remove {}: {e}", out.display()))?;
+    }
+    fs::create_dir_all(out).map_err(|e| format!("cannot create {}: {e}", out.display()))?;
+
+    let root_source = match lines.first() {
+        Some(latest) => cache.join(format!("{}-{}", latest.id, latest.sha)),
+        None => dev.to_path_buf(),
+    };
+    copy_book(&root_source, out, "")?;
+    copy_book(dev, &out.join("dev"), "dev/")?;
+    for line in lines {
+        let cached = cache.join(format!("{}-{}", line.id, line.sha));
+        copy_book(&cached, &out.join(&line.id), &format!("{}/", line.id))?;
+    }
+    let manifest = versions_manifest(lines)?;
+    write(&out.join("versions.json"), &format!("{manifest}\n"))?;
+    println!(
+        "site publish: ok (root: {}, {} release line(s), dev) in {}",
+        lines.first().map_or("dev", |line| line.id.as_str()),
+        lines.len(),
+        out.display()
+    );
+    Ok(())
+}
+
+/// Copies a built book directory `from` to `to`, adjusting root-anchored
+/// `<base href="/KMIPKit/...">` in `404.html` and `<link rel="alternate">`
+/// addresses when `subprefix` is non-empty (`"dev/"`, `"v2.0/"`).
+fn copy_book(from: &Path, to: &Path, subprefix: &str) -> Result<(), String> {
+    fs::create_dir_all(to).map_err(|e| format!("cannot create {}: {e}", to.display()))?;
+    let mut files = Vec::new();
+    files_in(from, "", &mut files)?;
+    for relative in files {
+        if relative == "versions.json" {
+            continue;
+        }
+        let src = from.join(&relative);
+        let dst = to.join(&relative);
+        if let Some(parent) = dst.parent() {
+            fs::create_dir_all(parent)
+                .map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
+        }
+        if !subprefix.is_empty() && relative.ends_with(".html") {
+            let html = fs::read_to_string(&src)
+                .map_err(|e| format!("cannot read {}: {e}", src.display()))?;
+            let rewritten = rewrite_html_prefix(&html, relative.ends_with("404.html"), subprefix);
+            write(&dst, &rewritten)?;
+        } else {
+            fs::copy(&src, &dst)
+                .map_err(|e| format!("cannot copy {} to {}: {e}", src.display(), dst.display()))?;
+        }
+    }
+    Ok(())
+}
+
+fn rewrite_html_prefix(html: &str, is_404: bool, subprefix: &str) -> String {
+    let mut out = if is_404 {
+        html.replace(
+            &format!("<base href=\"{SITE_PATH}"),
+            &format!("<base href=\"{SITE_PATH}{subprefix}"),
+        )
+    } else {
+        html.to_string()
+    };
+    let old_alt = format!("href=\"{ADDRESS}");
+    let new_alt = format!("href=\"{ADDRESS}{subprefix}");
+    if out.contains("<link rel=\"alternate\"") && out.contains(&old_alt) {
+        out = out
+            .lines()
+            .map(|line| {
+                if line.contains("<link rel=\"alternate\"") {
+                    line.replace(&old_alt, &new_alt)
+                } else {
+                    line.to_string()
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        if html.ends_with('\n') {
+            out.push('\n');
+        }
+    }
+    out
+}
+
 /// Writes in `to` what mdBook makes the pages of a language from.
 fn sources(
     root: &Path,
     language: &Language,
     pages: &[String],
     summary: &str,
+    git_ref: &str,
     to: &Path,
 ) -> Result<(), String> {
     let read = |file: &str| {
@@ -227,7 +721,7 @@ fn sources(
             ("/KMIPKit/\"", format!("/KMIPKit/{code}/\"")),
             (
                 "/edit/main/{path}",
-                format!("/tree/{BRANCH}/{}/{code}", translations::DIR),
+                format!("/tree/{git_ref}/{}/{code}", translations::DIR),
             ),
         ] {
             if book.matches(english).count() != 1 {
@@ -238,8 +732,17 @@ fn sources(
     }
     write(&to.join("src/SUMMARY.md"), &sidebar)?;
     write(&to.join("book.toml"), &book)?;
-    for file in ["mermaid-init.js", "languages.js", "languages.css"] {
-        fs::copy(root.join(WEBSITE).join(file), to.join(file))
+    for file in [
+        "mermaid-init.js",
+        "languages.js",
+        "languages.css",
+        "versions.js",
+    ] {
+        let asset = root.join(WEBSITE).join(file);
+        if file == "versions.js" && !asset.is_file() {
+            continue;
+        }
+        fs::copy(&asset, to.join(file))
             .map_err(|e| format!("cannot copy {WEBSITE}/{file}: {e}"))?;
     }
     if language.catalogue.is_some() {
@@ -355,6 +858,7 @@ fn markdown_files(root: &Path) -> Result<Vec<String>, String> {
             || path.starts_with(".claude/")
             || path.starts_with(translations::DIR)
             || path.starts_with(changelog::CHANGES)
+            || path == "docs/languages.md"
             || path == summary
             || !root.join(path).is_file()
         {
@@ -528,11 +1032,18 @@ struct Links {
     broken: Vec<String>,
 }
 
-/// Puts in every page of `book` what it has for the languages, and goes over
-/// its links: rewrites those that lead to a `README`, to a page that is only
-/// in English or to a file of the repository that is not a page, and reports
-/// those that lead nowhere.
-fn links(root: &Path, book: &Path, languages: &[Language]) -> Result<Links, String> {
+/// Puts in every page of `book` what it has for the versions and the languages,
+/// and goes over its links: rewrites those that lead to a `README`, to a page
+/// that is only in English or to a file of the repository that is not a page,
+/// and reports those that lead nowhere.
+fn links(
+    root: &Path,
+    book: &Path,
+    languages: &[Language],
+    version_id: &str,
+    version_label: &str,
+    git_ref: &str,
+) -> Result<Links, String> {
     let mut files = Vec::new();
     files_in(book, "", &mut files)?;
     // mdBook's page for a missing address is linked from the root of the site
@@ -567,7 +1078,7 @@ fn links(root: &Path, book: &Path, languages: &[Language]) -> Result<Links, Stri
                 language.code
             ));
         }
-        let text = with_languages(&text, page, language, languages);
+        let text = with_menus(&text, page, language, languages, version_id, version_label);
         let dir = file.rsplit_once('/').map_or("", |(dir, _)| dir);
         let mut out = String::with_capacity(text.len());
         let mut last = 0;
@@ -578,8 +1089,17 @@ fn links(root: &Path, book: &Path, languages: &[Language]) -> Result<Links, Stri
         found.sort_by_key(|(at, _)| *at);
         for (at, raw) in found {
             let value = unescape(raw);
-            let Some(new) = check(root, book, &ids, &file, language, dir, &value, &mut report)
-            else {
+            let Some(new) = check(
+                root,
+                book,
+                &ids,
+                &file,
+                language,
+                dir,
+                &value,
+                git_ref,
+                &mut report,
+            ) else {
                 continue;
             };
             out.push_str(&text[last..at]);
@@ -611,19 +1131,42 @@ fn links(root: &Path, book: &Path, languages: &[Language]) -> Result<Links, Stri
     Ok(report)
 }
 
-/// The page `page` of `language` with the menu that leads to the same page in
-/// the other languages, the links that say it to search engines and, if it
-/// is a translation, the notice of it and what mdBook writes in its language.
-fn with_languages(text: &str, page: &str, language: &Language, languages: &[Language]) -> String {
+/// The page `page` of `language` with the version selector, and (when more than
+/// one language is built) the language menu, search-engine alternate links and
+/// translation notice.
+fn with_menus(
+    text: &str,
+    page: &str,
+    language: &Language,
+    languages: &[Language],
+    version_id: &str,
+    version_label: &str,
+) -> String {
     const BAR: &str = "<div class=\"right-buttons\">";
     // The sidebar for a browser without JavaScript is not in a page.
-    if languages.len() == 1 || !text.contains(BAR) {
+    if !text.contains(BAR) {
         return text.to_string();
     }
     let depth = format!("{}{page}", language.directory())
         .matches('/')
         .count();
     let up = "../".repeat(depth);
+    let of = |text: &'static str| match &language.catalogue {
+        Some(catalogue) => escape(catalogue.text(text)),
+        None => text.to_string(),
+    };
+    let version_title = of(VERSION_TITLE);
+    let escaped_id = escape(version_id);
+    let escaped_label = escape(version_label);
+    let version_menu = format!(
+        "<details class=\"language-menu version-menu\" id=\"kmipkit-versions\" \
+         data-root=\"{up}\" data-version=\"{escaped_id}\">\
+         <summary title=\"{version_title}\" aria-label=\"{version_title}: {escaped_label}\">{escaped_label}</summary>\
+         <ul><li><a href=\"{up}index.html\" aria-current=\"page\">{escaped_label}</a></li></ul></details>"
+    );
+    if languages.len() == 1 {
+        return text.replacen(BAR, &format!("{BAR}\n{version_menu}"), 1);
+    }
     let translated = !translations::english_only(&source_of(page));
     let mut menu = String::new();
     let mut alternates = String::new();
@@ -659,18 +1202,15 @@ fn with_languages(text: &str, page: &str, language: &Language, languages: &[Lang
             }
         }
     }
-    let of = |text: &'static str| match &language.catalogue {
-        Some(catalogue) => escape(catalogue.text(text)),
-        None => text.to_string(),
-    };
-    let menu = format!(
-        "{BAR}\n<details class=\"language-menu\" id=\"kmipkit-languages\" data-root=\"{up}\">\
+    let menus = format!(
+        "{BAR}\n{version_menu}\n\
+         <details class=\"language-menu\" id=\"kmipkit-languages\" data-root=\"{up}\">\
          <summary title=\"{0}\" aria-label=\"{0}: {1}\">{1}</summary><ul>{menu}</ul></details>",
         of(translations::LANGUAGE),
         language.name
     );
     let mut text =
-        text.replacen(BAR, &menu, 1)
+        text.replacen(BAR, &menus, 1)
             .replacen("</head>", &format!("{alternates}</head>"), 1);
     if language.catalogue.is_some() {
         for label in translations::LABELS {
@@ -706,6 +1246,7 @@ fn check(
     language: &Language,
     dir: &str,
     link: &str,
+    git_ref: &str,
     report: &mut Links,
 ) -> Option<String> {
     // The link to edit the page on GitHub: mdBook names the file from the
@@ -718,7 +1259,11 @@ fn check(
                 source_of(file)
             ));
         }
-        return Some(format!("{REPOSITORY}/edit/{BRANCH}/{page}"));
+        return Some(if git_ref == BRANCH {
+            format!("{REPOSITORY}/edit/{BRANCH}/{page}")
+        } else {
+            format!("{REPOSITORY}/blob/{git_ref}/{page}")
+        });
     }
     // Another site, an address of this one from its root, or nothing.
     let scheme = link
@@ -822,7 +1367,7 @@ fn check(
     } else {
         "blob"
     };
-    let mut new = format!("{REPOSITORY}/{kind}/{BRANCH}/{in_repo}");
+    let mut new = format!("{REPOSITORY}/{kind}/{git_ref}/{in_repo}");
     if let Some((_, fragment)) = link.split_once('#') {
         new.push('#');
         new.push_str(fragment);
@@ -995,5 +1540,61 @@ mod tests {
         assert_eq!(source_of("index.html"), "README.md");
         assert_eq!(source_of("docs/index.html"), "docs/README.md");
         assert_eq!(source_of("docs/rust.html"), "docs/rust.md");
+    }
+
+    #[test]
+    fn selects_highest_patch_per_minor_from_2_0_on() {
+        let refs = "\
+v1.6.1\t1111111111111111111111111111111111111111
+v2.0.0\t2000000000000000000000000000000000000000
+v2.0.2\t2002000000000000000000000000000000000000
+v2.0.1\t2001000000000000000000000000000000000000
+v2.1.0\t2100000000000000000000000000000000000000
+vscode-v2.2.0\t9999999999999999999999999999999999999999
+";
+        let lines = select_release_lines(refs);
+        assert_eq!(
+            lines,
+            vec![
+                ReleaseLine {
+                    id: "v2.1".into(),
+                    label: "2.1".into(),
+                    patch: "2.1.0".into(),
+                    tag: "v2.1.0".into(),
+                    sha: "2100000000000000000000000000000000000000".into(),
+                },
+                ReleaseLine {
+                    id: "v2.0".into(),
+                    label: "2.0".into(),
+                    patch: "2.0.2".into(),
+                    tag: "v2.0.2".into(),
+                    sha: "2002000000000000000000000000000000000000".into(),
+                },
+            ]
+        );
+        let json: serde_json::Value =
+            serde_json::from_str(&versions_manifest(&lines).unwrap()).unwrap();
+        assert_eq!(json["latest"], "v2.1");
+        assert_eq!(json["versions"].as_array().unwrap().len(), 3);
+        assert_eq!(json["versions"][0]["id"], "v2.1");
+        assert_eq!(json["versions"][0]["latest"], true);
+        assert_eq!(json["versions"][1]["id"], "v2.0");
+        assert_eq!(json["versions"][1]["patch"], "2.0.2");
+        assert_eq!(json["versions"][2]["id"], "dev");
+    }
+
+    #[test]
+    fn rewrites_404_base_and_hreflang_for_subpaths_only() {
+        let html_404 = "<head>\n  <base href=\"/KMIPKit/\">\n</head>\n";
+        assert_eq!(
+            rewrite_html_prefix(html_404, true, "v2.0/"),
+            "<head>\n  <base href=\"/KMIPKit/v2.0/\">\n</head>\n"
+        );
+        let page = "<head>\n<link rel=\"alternate\" hreflang=\"es\" href=\"https://garaguv.github.io/KMIPKit/es/docs/rust.html\">\n</head>\n<body><a href=\"https://garaguv.github.io/KMIPKit/\">site</a></body>\n";
+        let rewritten = rewrite_html_prefix(page, false, "dev/");
+        assert!(
+            rewritten.contains("href=\"https://garaguv.github.io/KMIPKit/dev/es/docs/rust.html\"")
+        );
+        assert!(rewritten.contains("<a href=\"https://garaguv.github.io/KMIPKit/\">site</a>"));
     }
 }

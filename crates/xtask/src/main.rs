@@ -94,9 +94,11 @@
 //! - `openssl`: whether the OpenSSL that the packages carry has support and is the
 //!   newest of its line, by OpenSSL's page (`supply_chain.rs`). The network can
 //!   make it fail, so `check` does not run it: `.github/workflows/openssl.yml` does.
-//! - `site [en] [<language>...]`: builds the website of the documentation in
-//!   `target/site/book`, in English and in the languages named, or in all, and
-//!   fails on a link that leads nowhere (see `docs/website/README.md`).
+//! - `site [options] [en] [<language>...] | lines | publish ...`: builds the
+//!   website of the documentation in `target/site/book` (or `--out`), in
+//!   English and in the languages named, or in all, failing on a link that
+//!   leads nowhere; `publish` assembles the versioned GitHub Pages site from
+//!   `v2.0.0` onwards (see `docs/website/README.md`).
 //! - `translations update | check | status | todo | fill`: the catalogues of
 //!   the documentation in other languages (see `docs/translating.md`).
 
@@ -327,8 +329,9 @@ fn print_help() {
          common-tests             write in docs/languages.md which common tests hold each row\n  \
          changelog --since <rev>  every package whose code changed since <rev> has a line more for its changelog\n  \
          changelog gather         move the changes of docs/changes to the changelogs, to prepare a release\n  \
-         site [en] [<language>...]\n                           \
-         build the website of the documentation in target/site/book, in English and in those languages, or in all, checking every link\n  \
+         site [--version ID] [--out DIR] [en] [<language>...]\n                           \
+         build one version of the documentation website, checking every link;\n                           \
+         `site lines` lists released vX.Y lines (>= 2.0); `site publish` assembles `/`, `/vX.Y/` and `/dev/`\n  \
          translations update [<language>...]\n                           \
          bring the catalogues of the documentation in other languages to the English of today\n  \
          translations check | status\n                           \

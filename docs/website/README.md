@@ -8,9 +8,14 @@ are: nothing is written for the site only, and a link that works on one
 works on the other. Why this way, and why mdBook:
 [decision 0030](../decisions/0030-the-documentation-website.md).
 
-It is in English and in other languages, each in a directory of the site
-(`/KMIPKit/es/`), with a menu in the bar of every page that leads to the
-same page in another. English is the source: no native reader has reviewed the
+It is versioned by `MAJOR.MINOR` line from `2.0.0` onwards:
+<https://garaguv.github.io/KMIPKit/> serves the latest stable line, each
+released line stays available permanently at `/KMIPKit/vX.Y/` (built from its
+highest `vX.Y.Z` tag, with every patch documented under
+[release notes](../release-notes/README.md)), and `main` is published at
+`/KMIPKit/dev/`. A menu in the bar of every page switches between versions
+(reading `/KMIPKit/versions.json`), beside the menu of languages (`/KMIPKit/es/`,
+`/KMIPKit/v2.0/es/`). English is the source: no native reader has reviewed the
 translations yet. They are kept apart from the pages:
 [translating the documentation](../translating.md),
 [decision 0091](../decisions/0091-the-documentation-in-several-languages.md).
@@ -22,7 +27,8 @@ translations yet. They are kept apart from the pages:
 | [`SUMMARY.md`](SUMMARY.md) | The sidebar: every page, once, in the order a reader looks for it. Its links are relative to itself, as on GitHub. |
 | [`book.toml`](book.toml) | mdBook's settings: the title, the address, the link to edit a page on GitHub, the search. |
 | [`mermaid-init.js`](mermaid-init.js) | Draws the ```` ```mermaid ```` blocks with Mermaid, in the colours of the theme the reader chose. |
-| [`languages.js`](languages.js), [`languages.css`](languages.css) | The menu of the languages: remembers the one that was chosen, and how it looks. |
+| [`languages.js`](languages.js), [`languages.css`](languages.css) | The menu of the languages: remembers the one that was chosen, and how the menus and notices look. |
+| [`versions.js`](versions.js) | The menu of the versions, and the notice shown on `dev` or on an older `vX.Y` line, driven by `/KMIPKit/versions.json`. |
 | [`docs/translations/`](../translations) | The catalogues of each language, and its glossary. |
 | [`crates/xtask/src/site.rs`](../../crates/xtask/src/site.rs) | `cargo xtask site`: copies the pages, builds them, checks every link. It holds the versions of mdBook and of Mermaid. |
 | [`.github/workflows/docs.yml`](../../.github/workflows/docs.yml) | Builds the site on every change and publishes it from `main`. |
@@ -118,9 +124,11 @@ and every push to `main`, `release/*` and `hotfix/*`, and by hand
 `--locked` at the version above and runs `cargo xtask site`: a broken link
 fails it. A pull request builds only what it can break: nothing if it changes no
 page and takes no file away, English if it changes a page, a language if
-it changes its catalogues, and all if it changes how the site is made. On `main`, not on a pull request, it keeps the site as the
-artifact of GitHub Pages, and the job `deploy` publishes it, in the
-environment `github-pages`. Only `deploy` may write anything: `pages:
+it changes its catalogues, and all if it changes how the site is made. On `main`, not on a pull request, it builds `dev` from `main` and assembles
+each released `vX.Y` line (`2.0` and later, from its highest `vX.Y.Z` tag) together with
+`versions.json` as the artifact of GitHub Pages, and the job `deploy` publishes
+it, in the environment `github-pages` (serving the latest stable line at both
+`/KMIPKit/` and `/KMIPKit/vX.Y/`, and `main` at `/KMIPKit/dev/`). Only `deploy` may write anything: `pages:
 write` to publish, and `id-token: write`, which GitHub Pages requires to
 know which run publishes. The repository's Pages are set to be published
 by GitHub Actions; nothing is pushed to a branch.
@@ -128,8 +136,7 @@ by GitHub Actions; nothing is pushed to a branch.
 ## The API references
 
 The site has the guides. The reference of every type and function is
-where each language keeps it: the [table of the documentation's
-index](../README.md#api-references) links each.
+where each language keeps it, linked from [each language's guide](../../README.md#languages).
 
 ## The versions of its tools
 

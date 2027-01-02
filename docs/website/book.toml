@@ -21,7 +21,7 @@ git-repository-url = "https://github.com/garaguv/KMIPKit"
 edit-url-template = "https://github.com/garaguv/KMIPKit/edit/main/{path}"
 # Mermaid, at the version and SHA-256 of crates/xtask/src/site.rs, and
 # what draws the diagrams with it.
-additional-js = ["mermaid.min.js", "mermaid-init.js", "languages.js"]
+additional-js = ["mermaid.min.js", "mermaid-init.js", "languages.js", "versions.js"]
 # The menu of the languages (docs/translating.md), which `cargo xtask site`
 # puts in the bar of every page.
 additional-css = ["languages.css"]

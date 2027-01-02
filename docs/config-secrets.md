@@ -64,7 +64,7 @@ says so (*Located Items*), or it does not, and gives the same ones again when it
 - **It is text, whatever it says.** Spring Boot has a case of its own, a text with `#{`:
   [what it does](java/spring-boot.md#secrets-from-the-kms).
 - **Keys are refused.** A key is not text, and has no need to leave the KMS: the
-  [library](README.md) uses it there.
+  [library](../README.md) uses it there.
 
 ## When it cannot be read
 

@@ -14,6 +14,11 @@ on:
     # A pull request with the file of a vendor and nothing else is not merged as
     # it is: it has a workflow of its own (vendors.yml; docs/vendors.md).
     paths-ignore: ['vendors/*/vendor.yaml']
+  # zizmor: ignore[dangerous-triggers] It checks out main, never the commit of
+  # the run that started it, has no secret and only publishes from main.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
   # By hand: on main, builds and publishes again.
   workflow_dispatch:
 
@@ -27,8 +32,39 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # The workflow of a release also runs, and ends, when there is nothing to release.
+  released:
+    name: whether a release was tagged
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      published: ${{ steps.jobs.outputs.published }}
+    steps:
+      - id: jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          published=false
+          if [ "$CONCLUSION" = success ]; then
+            jobs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" \
+              --jq '.jobs[] | select(.conclusion == "success") | .name')"
+            if grep -qx 'tag and release' <<< "$jobs"; then
+              published=true
+            fi
+          fi
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+
   build:
     name: build the website, check its links
+    needs: released
+    if: >-
+      !cancelled() &&
+      (github.event_name != 'workflow_run' ||
+       (needs.released.result == 'success' && needs.released.outputs.published == 'true'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -36,16 +72,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # A pull request is checked out joined to its base, the first parent.
-          fetch-depth: 2
+          # A pull request is checked out joined to its base, the first parent;
+          # publishing from main reads the release tags vX.Y.Z as well.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
       # A push builds every language. A pull request builds nothing if it
       # changes no page and takes away no file, which a page could link to; the
       # pages in English if it does; a language too if it changes its catalogues;
       # and every one if it changes how the site is made.
       - name: What this change can break
         id: what
+        env:
+          REF: ${{ github.ref }}
         run: |
           languages=
+          publish=
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             changed=$(git diff --name-status --no-renames HEAD^1 HEAD)
             if ! grep -qE 'docs/website/|xtask/(Cargo\.toml|src/(search|site|translations))|workflows/docs\.yml' <<< "$changed"; then
@@ -55,8 +95,11 @@ jobs:
               fi
               languages="en $(sed -nE 's|^[AM]\s+docs/translations/([^/]+)/.*|\1|p' <<< "$changed" | sort -u | tr '\n' ' ')"
             fi
+          elif [ "$REF" = refs/heads/main ]; then
+            publish=yes
           fi
           echo "languages=$languages" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
           echo 'build=yes' >> "$GITHUB_OUTPUT"
       - name: Install Rust
         if: steps.what.outputs.build
@@ -70,28 +113,35 @@ jobs:
         run: cargo install --locked mdbook@0.5.4
       # Copies the pages, builds them with mdBook, and fails on a page
       # missing from the sidebar, a link to no page or file, or an anchor
-      # that is not on the page it points to. Mermaid is downloaded and
-      # checked against its SHA-256.
+      # that is not on the page it points to. On main, also builds every
+      # released vX.Y line (2.0 and later) from its highest vX.Y.Z tag and
+      # assembles /, /vX.Y/, /dev/ and /versions.json.
       - name: Build the website and check every link
         if: steps.what.outputs.build
         env:
           LANGUAGES: ${{ steps.what.outputs.languages }}
+          PUBLISH: ${{ steps.what.outputs.publish }}
         # None named is all of them.
         run: |
           read -ra languages <<< "$LANGUAGES"
-          cargo xtask site "${languages[@]}"
+          if [ "$PUBLISH" = yes ]; then
+            cargo xtask site --version dev --out target/site/dev "${languages[@]}"
+            cargo xtask site publish --dev target/site/dev --cache target/site/releases --out target/site/pages "${languages[@]}"
+          else
+            cargo xtask site "${languages[@]}"
+          fi
       - name: Keep the website for publishing
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: steps.what.outputs.publish == 'yes'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: target/site/book
+          path: target/site/pages
 
   # Only from main, and only what the job above built and checked. The
   # environment github-pages accepts main alone.
   deploy:
     name: publish to GitHub Pages
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       pages: write # to publish the site

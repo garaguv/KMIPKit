@@ -14,7 +14,7 @@ The documents are *KMIP Profiles* 2.0 and 2.1, which are OASIS Standards, and
 *KMIP Profiles* 3.0, **which is not a standard**: it is the Committee
 Specification Draft 02, of 21 May 2026. The specification of KMIP 3.0 is a draft
 too. A later one may change what is claimed for 3.0. [The table of the
-documents](README.md#the-documents-that-define-kmip) has the rest.
+documents](kmip.md#the-documents-that-define-kmip) has the rest.
 
 ## What is claimed
 
@@ -45,7 +45,7 @@ not list.
 
 *Yes* is a claim: the clauses of the profile are met, and **all** its mandatory test cases pass.
 *In part* is none: [what is missing](#what-is-not-claimed). The table of the
-[README](../README.md#the-kmip-profiles-it-covers) is made of this one by
+[README](../README.md#kmip-profiles) is made of this one by
 `cargo xtask client-profiles`, which counts the cases.
 
 The tests are of the Rust library. The other seven languages use that same

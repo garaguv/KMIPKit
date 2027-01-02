@@ -58,19 +58,39 @@ fn readme(root: &Path) -> Result<(String, String), String> {
 }
 
 /// The table of the README: that of the page, with the cases counted in place
-/// of a `yes`.
+/// of a `yes`, keeping the version columns compact so the table fits without
+/// horizontal scrolling.
 fn table(page: &str, cases: &[String]) -> Result<String, String> {
     let mut lines = page.lines().skip_while(|line| *line != HEADER);
     lines.next().ok_or_else(|| format!("no table `{HEADER}`"))?;
     let mut out =
         String::from("| Client profile | KMIP 2.0 | KMIP 2.1 | KMIP 3.0 |\n|---|---|---|---|");
     let rows = lines.skip(1).take_while(|line| line.starts_with('|'));
+    let fix_links = |s: &str| s.replace("](#", "](docs/client-profiles.md#");
     for row in rows.map(crate::server_pages::cells) {
         let [name, claims @ .., pass, _] = row.as_slice() else {
             return Err(format!("a row without its columns: {row:?}"));
         };
         let patterns: Vec<&str> = pass.split('`').skip(1).step_by(2).collect();
-        out += &format!("\n| {name} |");
+        let same_claim = claims.windows(2).all(|pair| pair[0] == pair[1]);
+        let shared_note = if same_claim {
+            claims.first().and_then(|claim| {
+                if let Some(condition) = claim.strip_prefix("yes") {
+                    let note = condition.trim().trim_start_matches(',').trim();
+                    (!note.is_empty()).then(|| fix_links(note))
+                } else if claim.starts_with("[in part](") {
+                    Some(fix_links(claim))
+                } else {
+                    None
+                }
+            })
+        } else {
+            None
+        };
+        match &shared_note {
+            Some(note) => out += &format!("\n| {name} ({note}) |"),
+            None => out += &format!("\n| {name} |"),
+        }
         for (claim, version) in claims.iter().zip(VERSIONS) {
             let all = cases.iter().filter(|case| {
                 patterns
@@ -85,14 +105,16 @@ fn table(page: &str, cases: &[String]) -> Result<String, String> {
                 return Err(format!("{name}: no mandatory case of {version}"));
             }
             let passed = if pass.starts_with("none of ") { 0 } else { all };
-            let count = format!("{passed} of {all}");
+            let count = format!("{passed}/{all}");
             let cell = match claim.strip_prefix("yes") {
+                Some(_) if passed == all && shared_note.is_some() => count,
                 Some(condition) if passed == all => format!("{count}{condition}"),
+                None if claim.starts_with("[in part](") && shared_note.is_some() => count,
                 None if claim.starts_with("[in part](") => format!("in part, {count}"),
                 _ => return Err(format!("{name}: `{claim}` with {count} cases")),
             };
             // A link of the page to itself is one to the page.
-            out += &format!(" {} |", cell.replace("](#", "](docs/client-profiles.md#"));
+            out += &format!(" {} |", fix_links(&cell));
         }
     }
     Ok(out)
@@ -230,14 +252,14 @@ mod tests {
         let good =
             page("| Baseline Client | yes | yes | yes, [with X](#x) | `BL-M-*` | [`b`](b.rs) |");
         assert!(table(&good, &cases).unwrap().ends_with(
-            "\n| Baseline Client | 2 of 2 | 1 of 1 | 2 of 2, [with X](docs/client-profiles.md#x) |"
+            "\n| Baseline Client | 2/2 | 1/1 | 2/2, [with X](docs/client-profiles.md#x) |"
         ));
         let part =
             page("| Tape | [in part](#w) | [in part](#w) | [in part](#w) | none of `BL-M-1` | |");
         assert!(
             table(&part, &cases)
                 .unwrap()
-                .ends_with("\n| Tape | in part, 0 of 1 | in part, 0 of 1 | in part, 0 of 1 |")
+                .ends_with("\n| Tape ([in part](docs/client-profiles.md#w)) | 0/1 | 0/1 | 0/1 |")
         );
         // A claim with no case that passes, or of cases that do not exist.
         for row in [

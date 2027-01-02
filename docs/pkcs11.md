@@ -7,7 +7,7 @@ their configuration and not their code. The private and the secret keys never le
 the KMS: each signature is a request.
 
 A program of yours that can call a library does not need this: it needs
-[the library](README.md), which has all of KMIP. Why the module is as it is:
+[the library](../README.md), which has all of KMIP. Why the module is as it is:
 [decision 0055](decisions/0055-pkcs11-module.md).
 
 The same file is also a [provider of OpenSSL](#as-a-provider-of-openssl), from 1.4.0 on: a TLS
@@ -551,7 +551,7 @@ the least that the OpenSSL in use verifies.
 **The random bytes of `C_GenerateRandom` are not of the KMS**: the OpenSSL that the module uses makes them, in the
 program's machine. KMIP has an operation for it, *RNG Retrieve*, but not every server has the
 operation, and it would be one more request for each IV. A program that has to use the
-generator of the KMS asks for it with [the library](README.md).
+generator of the KMS asks for it with [the library](../README.md).
 
 An operation takes up to 15 MiB of data. What is encrypted or decrypted in parts is
 kept until the last one, and comes out then.

@@ -199,7 +199,7 @@ has before you call it again. It does not go on with one that was revoked.
 
 Revoking it is not enough: names are unique in a server, and it has one. With its
 identifier, `NEW`, and that of the old one, `OLD`, from any of the
-[languages](README.md) (the command line has nothing for attributes):
+[languages](../README.md#languages) (the command line has nothing for attributes):
 
 1. *Delete Attribute* of each *Name* of `NEW`: after a *Certify*, `NAME-renewing`;
    after a *Re-certify*, those of `OLD`.
