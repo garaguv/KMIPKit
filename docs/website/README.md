@@ -136,8 +136,7 @@ by GitHub Actions; nothing is pushed to a branch.
 ## The API references
 
 The site has the guides. The reference of every type and function is
-where each language keeps it: the [table of the documentation's
-index](../README.md#api-references) links each.
+where each language keeps it, linked from [each language's guide](../../README.md#languages).
 
 ## The versions of its tools
 

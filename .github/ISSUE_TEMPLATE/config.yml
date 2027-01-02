@@ -5,7 +5,7 @@ contact_links:
     url: https://github.com/garaguv/KMIPKit/security/advisories/new
     about: Report it privately, never in an issue. What counts and what to expect are in SECURITY.md.
   - name: The documentation
-    url: https://github.com/garaguv/KMIPKit/blob/main/docs/README.md
+    url: https://garaguv.github.io/KMIPKit/
     about: Every guide, by language and by task, and the pages for evaluators.
   - name: Contributing
     url: https://github.com/garaguv/KMIPKit/blob/main/CONTRIBUTING.md

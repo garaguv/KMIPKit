@@ -11,7 +11,7 @@ uses. Install one or both:
 | [The CSI provider](#files-in-a-pod) | Mounts objects of the KMS as files of a pod, through the [Secrets Store CSI Driver](https://secrets-store-csi-driver.sigs.k8s.io/) | The program reads a file. The value is in no Secret, so not in etcd either |
 
 A program that uses a key without taking it out of the KMS (to encrypt, to
-sign) needs neither: it needs [the library](README.md). Why this is as
+sign) needs neither: it needs [the library](../README.md). Why this is as
 it is: [decision 0053](decisions/0053-kubernetes.md).
 
 The resources are `v1alpha1`: until they are `v1`, a MINOR may change them, and

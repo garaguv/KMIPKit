@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The [documentation's index](https://github.com/garaguv/KMIPKit/blob/main/docs/README.md) leads to every guide, and each language's guide has a troubleshooting page of the first things that go wrong. A question the documentation should have answered is a gap in it: it will be answered here and written there.
+        The [documentation website](https://garaguv.github.io/KMIPKit/) leads to every guide, and each language's guide has a troubleshooting page of the first things that go wrong. A question the documentation should have answered is a gap in it: it will be answered here and written there.
   - type: textarea
     id: question
     attributes:

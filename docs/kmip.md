@@ -113,13 +113,20 @@ is in [interop.md](interop.md#standard-first-flexible-on-request).
   API of their own, with features KMIP does not define. KMIP is the part
   that is the same from one vendor to the next.
 
+## The documents that define KMIP
+
+The OASIS documents this project implements, published at <https://docs.oasis-open.org/kmip/>:
+
+| Version | Specification | Profiles | Test cases |
+|---|---|---|---|
+| 2.0 | KMIP Specification v2.0 (OASIS Standard) | KMIP Profiles v2.0 (OASIS Standard) | KMIP Test Cases v2.0 (Committee Note Draft 02) |
+| 2.1 | KMIP Specification v2.1 (OASIS Standard) | KMIP Profiles v2.1 (OASIS Standard) | KMIP Test Cases v2.1 (Committee Note 01) |
+| 3.0 | KMIP Specification v3.0 (draft) | KMIP Profiles v3.0 (Committee Specification Draft 02) | KMIP Test Cases v3.0 (Committee Note Draft 01) |
+
+The extracted protocol tables live in [`spec/`](../spec/README.md), and the test vectors in [`tests/vectors/oasis/`](../tests/vectors/oasis/README.md).
+
 ## Where to read more
 
-- The standard itself: <https://docs.oasis-open.org/kmip/>. The
-  *Specification* defines the operations and objects; the *Profiles*, the
-  encodings and transports; the *Test Cases*, example conversations. The
-  versions this library was built from are listed in
-  [the index](README.md#the-documents-that-define-kmip).
 - The [glossary](glossary.md).
 - A first request with KMIPKit: the [README](../README.md#basic-example-rust),
   then the guide of your language: [Rust](rust.md), [C](c-abi.md),

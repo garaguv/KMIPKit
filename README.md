@@ -102,7 +102,6 @@ KMIPKit is strictly a client library (not a KMIP server or proxy): keys stay on 
 
 ## Documentation
 
-- [Documentation overview](docs/README.md) — full topic index across languages and integrations.
 - [Tested KMS servers](docs/interop/README.md) & [verification battery](verifications/README.md) — compatibility results against real servers.
 - [Evaluating KMIPKit](docs/evaluating/README.md) — security, [FIPS 140](docs/fips.md), [supply chain](docs/evaluating/supply-chain.md), [performance](docs/performance.md), and [licensing](docs/evaluating/licensing.md).
 - [Contributing](CONTRIBUTING.md), [Architecture](docs/architecture.md), and [Security policy](SECURITY.md).

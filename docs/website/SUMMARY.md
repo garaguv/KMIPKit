@@ -6,7 +6,6 @@ Markdown file of the repository is missing here (docs/website/README.md).
 The pages of the operations are written by `cargo xtask operation-pages`. -->
 
 [KMIPKit](../../README.md)
-[Where to start](../README.md)
 
 # Introduction
 

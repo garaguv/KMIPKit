@@ -62,7 +62,7 @@ buying and developing systems.
 | 5.1 and 6.1, the security of what you take from suppliers | The answers of [this section](README.md), the SBOM and the provenance | The judgement, and the risk of [one maintainer and no contract](governance.md#who-maintains-it) |
 | 9.1, a policy and procedures of cryptography | [Policies as files](../agility.md#what-a-policy-says), which can be signed, reviewed and kept in Git | Writing the policy, and approving it |
 | 9.2 (a) and (b), strength, algorithms and protocols by the class of the asset, with cryptographic agility where appropriate | Rules by the name and the use of the key; [replacing an algorithm](../agility.md#another-algorithm-migration) without changing the program | The classification, and the algorithms you approve |
-| 9.2 (c) (i), (v), (vii), (x), keys generated, changed, revoked, destroyed | *Create*, *Re-key*, *Revoke* and *Destroy* of KMIP ([operations](../README.md)); [rotation](../agility.md#rotating-a-key) | When, and who may |
+| 9.2 (c) (i), (v), (vii), (x), keys generated, changed, revoked, destroyed | *Create*, *Re-key*, *Revoke* and *Destroy* of KMIP ([operations](../rust/operations.md)); [rotation](../agility.md#rotating-a-key) | When, and who may |
 | 9.2 (c) (ii), certificates of public keys | *Certify*; [which end soon, and their renewal](../certificates.md) | The authority |
 | 9.2 (c) (iii), (iv), distribution and storage | Mutual TLS with the KMS; [what is erased from memory](../secrets.md) | The access rules of the KMS |
 | 9.2 (c) (vi), (viii), (ix), compromised keys, recovery, backup | *Revoke* with the reason *Key Compromise*; [moving the keys to another server](../transfer.md) | The backup of the KMS and the procedure |
