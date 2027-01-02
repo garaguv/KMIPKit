@@ -703,7 +703,7 @@ A server may list versions the library does not speak (1.4): each is a
 `client.discover_versions(protocol_versions=[Item.protocol_version(Version.V2_1)])`.
 
 What a server says it supports and what it does are not always the same:
-the [verification battery](../../verifications/python/README.md) tries
+the [verification battery](../../verifications/runners/python/README.md) tries
 everything and writes what it found.
 
 ## Timeouts, retries and reconnection

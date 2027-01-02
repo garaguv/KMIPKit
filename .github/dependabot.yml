@@ -52,7 +52,7 @@ updates:
   # The Java binding (Maven plugins, JUnit), the Spring Boot starter and its
   # example, and the battery.
   - package-ecosystem: maven
-    directories: [/bindings/java, /bindings/java-agility, /bindings/java-spring-boot, /bindings/java-spring-boot/examples, /verifications/java]
+    directories: [/bindings/java, /bindings/java-agility, /bindings/java-spring-boot, /bindings/java-spring-boot/examples, /verifications/runners/java]
     schedule:
       interval: weekly
       day: monday
@@ -72,7 +72,7 @@ updates:
   # (cryptography, as CI installs it); pyproject.toml has the oldest that
   # work.
   - package-ecosystem: pip
-    directories: [/bindings/python, /bindings/python-agility, /verifications/python]
+    directories: [/bindings/python, /bindings/python-agility, /verifications/runners/python]
     schedule:
       interval: weekly
       day: monday
@@ -103,7 +103,7 @@ updates:
 
   # The Go module has no dependency today; this is here so that one added
   # later is watched. Two modules of their own have one: that of
-  # OpenTelemetry, and the example of tokens (go-jose). (verifications/go
+  # OpenTelemetry, and the example of tokens (go-jose). (verifications/runners/go
   # takes the binding and its package of crypto-agility from this repository
   # by a `replace`, and nothing else.)
   - package-ecosystem: gomod
@@ -122,7 +122,7 @@ updates:
   # headers of Node-API and the OpenTelemetry of the tests (nothing at run
   # time).
   - package-ecosystem: npm
-    directories: [/bindings/node, /bindings/node-agility, /verifications/node]
+    directories: [/bindings/node, /bindings/node-agility, /verifications/runners/node]
     schedule:
       interval: weekly
       day: monday

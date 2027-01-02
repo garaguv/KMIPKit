@@ -19,11 +19,11 @@ published. Without `--suite`, the suite `kmip` runs too, and its result is apart
 read before anything is sent: one that is wrong ends the program, and it says which and where.
 
 If KMIPKit has [tables for the product](vendors.md), its cases can be in the repository, in
-`verifications/vendors/<product>/`: `--vendor` plays them.
+`verifications/vendors/<product>/cases/`: `--vendor` plays them.
 
 ## A case
 
-[DESTROYED-1-21.xml](../verifications/vendors/kmipkit-test-server/DESTROYED-1-21.xml) makes a
+[DESTROYED-1-21.xml](../verifications/vendors/kmipkit-test-server/cases/DESTROYED-1-21.xml) makes a
 key with a name, finds it, destroys it and asks for it again. The file is
 `*.xml` (or `*.txt`, as those of OASIS). Inside there is one element with a `RequestMessage`
 and after it its `ResponseMessage`, as many times as needed, in the XML of the KMIP Profiles:

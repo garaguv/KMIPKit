@@ -106,7 +106,7 @@ A request can name what an earlier one of the same batch made:
 Not every server has these references: Eviden KMS (formerly Cosmian KMS) 5.30.0 takes the one to
 an earlier output for the data itself
 ([below](#keeping-an-output-on-the-server-ephemeral)). The
-[battery](../../verifications/node/README.md) says what a server does with
+[battery](../../verifications/runners/node/README.md) says what a server does with
 them.
 
 ### Keeping an output on the server (Ephemeral)

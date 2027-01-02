@@ -148,6 +148,6 @@ CTest suites and `cmake --install` on:
 - `macos-latest` (macOS arm64, Apple Clang)
 - `windows-latest` (Windows x86-64, MSVC)
 
-and builds the verification battery `verifications/cpp` on Linux. The
+and builds the verification battery `verifications/runners/cpp` on Linux. The
 battery runs against Eviden KMS (formerly Cosmian KMS) 5.31.0 every night, with those of the
 other languages ([interop](../interop.md)).

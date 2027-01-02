@@ -151,4 +151,4 @@ with `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`.
 `cargo xtask csharp --check`, builds and runs the full test suite and
 `dotnet pack` on Linux x86-64, macOS arm64, and Windows x86-64 with .NET 10, and
 builds and smoke-tests the C# verification battery
-([`verifications/csharp/README.md`](../../verifications/csharp/README.md)).
+([`verifications/runners/csharp/README.md`](../../verifications/runners/csharp/README.md)).

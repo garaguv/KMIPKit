@@ -3,7 +3,7 @@ name: C#
 # The C# (.NET 10) binding (bindings/csharp), its package of crypto-agility
 # (bindings/csharp-agility), its package for ASP.NET Core
 # (bindings/csharp-aspnetcore) and the verification battery written with them
-# (verifications/csharp). docs/csharp.md says how they are
+# (verifications/runners/csharp). docs/csharp.md says how they are
 # made and tested.
 
 on:
@@ -116,25 +116,25 @@ jobs:
       - name: Build the libraries
         run: cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server --locked
       - name: Build the battery
-        run: dotnet build verifications/csharp/KmipKit.Verify/KmipKit.Verify.csproj
+        run: dotnet build verifications/runners/csharp/KmipKit.Verify/KmipKit.Verify.csproj
       - name: Start the battery
         run: |
           set -euo pipefail
           export KMIPKIT_LIBRARY="$GITHUB_WORKSPACE/target/debug/libkmipkit_c.so"
           export KMIPKIT_AGILITY_LIBRARY="$GITHUB_WORKSPACE/target/debug/libkmipkit_agility_c.so"
           run() {
-            dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll "$@"
+            dotnet verifications/runners/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll "$@"
           }
           run --help
-          if run --host 127.0.0.1 --tls-port 1 --claims verifications/claims/cosmian-kms-5.30.0.claims; then
+          if run --host 127.0.0.1 --tls-port 1 --claims verifications/vendors/cosmian/claims/cosmian-kms-5.30.0.claims; then
             echo "the battery says it ran without a server" >&2
             exit 1
           fi
-          verifications/check-options.sh dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll
-          verifications/check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
-            dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll
-          verifications/check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
-            dotnet verifications/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll
+          verifications/tests/check-options.sh dotnet verifications/runners/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll
+          verifications/tests/check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            dotnet verifications/runners/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll
+          verifications/tests/check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            dotnet verifications/runners/csharp/KmipKit.Verify/bin/Debug/net10.0/KmipKit.Verify.dll
 
   passed:
     name: C# passed

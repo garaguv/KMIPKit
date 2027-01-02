@@ -458,8 +458,8 @@ msgid "A `go.work` is usually not committed; the `replace` is the one to commit 
 msgstr "Un `go.work` ne se met d'habitude pas dans un commit ; c'est le `replace` qu'il faut y mettre quand toutes les personnes qui développent et la machine de compilation ont le clone au même endroit. Les tests du binding compilent le quickstart (`go vet`) dans un module de chaque sorte, avec le texte ci-dessus tel quel : aucun des deux ne peut donc devenir périmé."
 
 #: docs/go/install.md
-msgid "This is how [`verifications/go`](1), the battery written with the package, uses it."
-msgstr "C'est ainsi que l'utilise [`verifications/go`](1), la batterie de tests écrite avec le paquet."
+msgid "This is how [`verifications/runners/go`](1), the battery written with the package, uses it."
+msgstr "C'est ainsi que l'utilise [`verifications/runners/go`](1), la batterie de tests écrite avec le paquet."
 
 #: docs/go/install.md
 msgid "How the native library is found"
@@ -794,8 +794,8 @@ msgid "Linux, macOS"
 msgstr "Linux, macOS"
 
 #: docs/go/install.md
-msgid "[`verifications/go`](1) built, its own tests, and started."
-msgstr "[`verifications/go`](1) compilée, ses propres tests, et démarrée."
+msgid "[`verifications/runners/go`](1) built, its own tests, and started."
+msgstr "[`verifications/runners/go`](1) compilée, ses propres tests, et démarrée."
 
 #: docs/go/install.md
 msgid "The runners are GitHub's `ubuntu-latest`, `macos-latest` (arm64) and `windows-latest` ([platforms](1)). Linux on arm64, 32-bit systems, musl and the BSDs are not tested."

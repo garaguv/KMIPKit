@@ -21,7 +21,7 @@ const PAGES = [
     'docs/node/operations/**/*.md',
     'bindings/node/README.md',
     'bindings/node/examples/README.md',
-    'verifications/node/README.md',
+    'verifications/runners/node/README.md',
   ),
 ];
 const TEXT = PAGES.map(read).join('\n');

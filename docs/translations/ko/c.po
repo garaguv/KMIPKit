@@ -430,8 +430,8 @@ msgid "`tests/c/abi.c`, compiled with `-std=c11 -Wall -Wextra -Wpedantic -Werror
 msgstr "`tests/c/abi.c`는 `-std=c11 -Wall -Wextra -Wpedantic -Werror`와 주소 및 정의되지 않은 동작 새니타이저로 컴파일하고, 루프백 인터페이스에서 Rust 테스트의 테스트 서버를 상대로 실행합니다: 연결과 그 오류, 작업, 배치, 여러 스레드가 쓰는 풀, 트레이스, 호출자의 전송 계층, 핸들러가 있는 리스너, 비동기 풀을, TLS를 통한 KMIP 2.1과 HTTPS를 통한 JSON의 KMIP 3.0으로. 이름이 있는 필드로 만드는 구조체와 단축 호출은 각각 필드마다 쓴 같은 요청과 비교하며, 단축 호출은 TLS로 왕복시킵니다. 누수가 있으면 실패하고(새니타이저가 이를 보는 Linux에서), 서버에 객체가 남아도 실패합니다."
 
 #: docs/c-abi.md
-msgid "Every ```` ```c ```` block of this guide, of `docs/c/` and of the READMEs of the crate, its examples and `verifications/c` compiles against the header with every warning an error."
-msgstr "이 가이드, `docs/c/`, 그리고 크레이트와 그 예제와 `verifications/c`의 README에 있는 모든 ```` ```c ```` 블록은 모든 경고를 오류로 하여 헤더로 컴파일됩니다."
+msgid "Every ```` ```c ```` block of this guide, of `docs/c/` and of the READMEs of the crate, its examples and `verifications/runners/c` compiles against the header with every warning an error."
+msgstr "이 가이드, `docs/c/`, 그리고 크레이트와 그 예제와 `verifications/runners/c`의 README에 있는 모든 ```` ```c ```` 블록은 모든 경고를 오류로 하여 헤더로 컴파일됩니다."
 
 #: docs/c-abi.md
 msgid "A block after `<!-- c-example: path -->` is that file, or with `#name` the part of it between `/* [name] */` and `/* [/name] */`, to the letter. The files are the examples and `tests/c/guide.c`."
@@ -482,8 +482,8 @@ msgid "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi` writes the programs and 
 msgstr "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi`는 다를 때 실패하는 대신 프로그램과 그 출력을 문서에 씁니다."
 
 #: docs/c-abi.md
-msgid "CI also builds the examples with `make` and CMake on Linux, macOS and Windows, installs the library and builds a program with pkg-config, and builds the library and a program without the asynchronous pool and the probe ([`ci.yml`](1)). Against a real server, the examples and [`verifications/c`](2) do what their Rust counterparts do ([interop.md](3))."
-msgstr "CI는 Linux, macOS, Windows에서 `make`와 CMake로 예제도 빌드하고, 라이브러리를 설치해 pkg-config로 프로그램을 빌드하고, 비동기 풀과 프로브 없이 라이브러리와 프로그램을 빌드합니다([`ci.yml`](1)). 실제 서버에서 예제와 [`verifications/c`](2)는 이에 해당하는 Rust의 것과 같은 일을 합니다([interop.md](3))."
+msgid "CI also builds the examples with `make` and CMake on Linux, macOS and Windows, installs the library and builds a program with pkg-config, and builds the library and a program without the asynchronous pool and the probe ([`ci.yml`](1)). Against a real server, the examples and [`verifications/runners/c`](2) do what their Rust counterparts do ([interop.md](3))."
+msgstr "CI는 Linux, macOS, Windows에서 `make`와 CMake로 예제도 빌드하고, 라이브러리를 설치해 pkg-config로 프로그램을 빌드하고, 비동기 풀과 프로브 없이 라이브러리와 프로그램을 빌드합니다([`ci.yml`](1)). 실제 서버에서 예제와 [`verifications/runners/c`](2)는 이에 해당하는 Rust의 것과 같은 일을 합니다([interop.md](3))."
 
 #: docs/c-abi.md
 msgid "A program that wants to be able to change library keeps KMIPKit behind a few functions of its own (`encrypt`, `decrypt`, `new_key`...): nothing in the header works against that. The identifiers are text, keys and data come out as bytes, and there is no global state to unwind. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -8942,8 +8942,8 @@ msgid "**The test server.** `crates/kmipkit-test-server` is the fake server of t
 msgstr "**테스트 서버.** `crates/kmipkit-test-server`는 프로그램으로 된 Rust 테스트의 테스트 서버입니다([쓸 수 있는 KMIP 서버가 없을 때](1)). 포트를 출력하고, 표준 입력의 줄마다 객체를 몇 개 가지고 있는지 말하므로, 테스트는 아무것도 남기지 않았는지 확인할 수 있습니다."
 
 #: docs/c/bindings.md
-msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/c`](1) is the one in C)."
-msgstr "**검증 묶음.** 바인딩마다 `verifications/<language>`에 Rust의 것과 같은 확인 항목이 있는 서버 검증이 있습니다. 한 서버에 대한 보고서의 숫자는 같은 서버에 대한 Rust 보고서와 같아야 합니다(C로 된 것은 [`verifications/c`](1))."
+msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/runners/c`](1) is the one in C)."
+msgstr "**검증 묶음.** 바인딩마다 `verifications/<language>`에 Rust의 것과 같은 확인 항목이 있는 서버 검증이 있습니다. 한 서버에 대한 보고서의 숫자는 같은 서버에 대한 Rust 보고서와 같아야 합니다(C로 된 것은 [`verifications/runners/c`](1))."
 
 #: docs/c/bindings.md
 msgid "**The documentation.** A binding checks the code of its guide: `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++, `docs_test.go` in Go, the docs test of Python, `docs.test.ts` in Node.js ([testing.md](1))."

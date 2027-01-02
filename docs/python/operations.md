@@ -200,7 +200,7 @@ library before the request is sent, in the version of the connection.
   and most servers have only a part of them.
   `client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])` asks it
   ([Query](operations/query.md)), and the
-  [verification battery](../../verifications/python/README.md) tries them.
+  [verification battery](../../verifications/runners/python/README.md) tries them.
 
 ## Not operations
 

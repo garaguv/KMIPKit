@@ -15,7 +15,7 @@
 Below the tables: [the differences](#the-differences), each with whose it is,
 what does not pass of what the vendor documents and why, what changed from
 8.50.0; and [every check](#every-check). What the vendor's User Guide claims
-is transcribed in [its claims](../../verifications/claims/utimaco-eskm-8.54.9.claims).
+is transcribed in [its claims](../../verifications/vendors/utimaco/claims/utimaco-eskm-8.54.9.claims).
 
 What this says about the library:
 
@@ -681,7 +681,7 @@ Claims from: User Guide, table 43 (KMIP Attributes) and section 3.3.2.
 ## The differences
 
 Analysis of the results above, which `kmipkit-verify`
-(`verifications/rust`) generates.
+(`verifications/runners/rust`) generates.
 
 - Server: Utimaco Enterprise Secure Key Manager 8.54.9, the virtual appliance
   (vESKM) on Hyper-V with a trial licence, KMIP on port 5696 (TTLV over TLS,
@@ -700,7 +700,7 @@ Analysis of the results above, which `kmipkit-verify`
   1.2.0 adds, and on 2026-12-23 with what 1.3.0 adds, which is what the
   tables show.
 - Claims:
-  [`utimaco-eskm-8.54.9.claims`](../../verifications/claims/utimaco-eskm-8.54.9.claims),
+  [`utimaco-eskm-8.54.9.claims`](../../verifications/vendors/utimaco/claims/utimaco-eskm-8.54.9.claims),
   transcribed from the vendor's User Guide of 8.54. It covers KMIP 2.0 and
   2.1, and the operations, managed objects and attributes: the guide details
   nothing of 3.0 and has no tables of formats or algorithms.

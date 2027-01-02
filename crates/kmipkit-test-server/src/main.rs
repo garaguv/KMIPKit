@@ -196,7 +196,7 @@
 //! started, be of KMIP 3.0 alone and name every object by a *Reference* from then
 //! on, as that of `references`, and ask AES-GCM for its *IV Length*, as KMIP 2.1
 //! §4.16 does. It is answered with `refers <n>`: how many objects
-//! it holds. It is what `verifications/check-examples.sh` runs the examples of every
+//! it holds. It is what `verifications/tests/examples/check-examples.sh` runs the examples of every
 //! language against.
 //!
 //! The line `settings <what>` starts a new server each time, like the first,
@@ -208,7 +208,7 @@
 //! read, as if somebody else took them away. It is answered with `settings <port>`. `settings-of <port>` is
 //! answered with `settings-of <changes> kept`, or `changed`: how many times
 //! they were changed, and whether they are now those of the start. It is what
-//! `verifications/check-settings.sh` runs every verification program against.
+//! `verifications/tests/check-settings.sh` runs every verification program against.
 //!
 //! The line `resumes` starts a new server each time, like the first, that gives TLS
 //! sessions and takes them up, and is answered with `resumes <port>`. `resumed <port>`

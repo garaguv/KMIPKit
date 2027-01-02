@@ -458,8 +458,8 @@ msgid "A `go.work` is usually not committed; the `replace` is the one to commit 
 msgstr "`go.work` обычно не добавляют в commit; `replace` стоит добавлять, когда у всех разработчиков и на машине сборки клон находится в одном и том же месте. Тесты биндинга компилируют quickstart (`go vet`) в модуле каждого вида, с текстом выше как есть, поэтому ни один из них не может устареть."
 
 #: docs/go/install.md
-msgid "This is how [`verifications/go`](1), the battery written with the package, uses it."
-msgstr "Так его использует [`verifications/go`](1), набор проверок, написанный с этим пакетом."
+msgid "This is how [`verifications/runners/go`](1), the battery written with the package, uses it."
+msgstr "Так его использует [`verifications/runners/go`](1), набор проверок, написанный с этим пакетом."
 
 #: docs/go/install.md
 msgid "How the native library is found"
@@ -794,8 +794,8 @@ msgid "Linux, macOS"
 msgstr "Linux, macOS"
 
 #: docs/go/install.md
-msgid "[`verifications/go`](1) built, its own tests, and started."
-msgstr "[`verifications/go`](1) собран, выполнены его собственные тесты, и он запущен."
+msgid "[`verifications/runners/go`](1) built, its own tests, and started."
+msgstr "[`verifications/runners/go`](1) собран, выполнены его собственные тесты, и он запущен."
 
 #: docs/go/install.md
 msgid "The runners are GitHub's `ubuntu-latest`, `macos-latest` (arm64) and `windows-latest` ([platforms](1)). Linux on arm64, 32-bit systems, musl and the BSDs are not tested."

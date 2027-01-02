@@ -71,7 +71,7 @@ version in *Server Version*: the program names it.
 
 ## How it was run
 
-[`verifications/pykmip`](../../verifications/pykmip/README.md) starts it: in a container without a
+[`verifications/servers/pykmip`](../../verifications/servers/pykmip/README.md) starts it: in a container without a
 way out to the network, an empty database, its own certificate and a client certificate of a test
 authority. Each language began with an empty server, and waited 2 seconds for an answer.
 
@@ -587,10 +587,10 @@ A check that is the evidence for two tables (for example, *Query Server Informat
 ## The differences
 
 Analysis of the results above, which `kmipkit-verify`
-(`verifications/rust`) generates.
+(`verifications/runners/rust`) generates.
 
 - Server: PyKMIP 0.11.0 from PyPI (2026-09-09), as
-  [`verifications/pykmip`](../../verifications/pykmip/README.md) starts it, with an
+  [`verifications/servers/pykmip`](../../verifications/servers/pykmip/README.md) starts it, with an
   empty database. The code of `master` on the day of the run (commit `4815637`) is that of 0.11.0, but
   for its version number.
 - Client: a build of KMIPKit 1.6.1, before its release, KMIP 2.0, on 2026-12-30.

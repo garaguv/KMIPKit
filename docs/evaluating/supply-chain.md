@@ -408,7 +408,7 @@ digest; hatchling and what it needs by version and SHA-256
 Linux container, rustup's installer, `rustup-init`, by version and
 SHA-256. CI installs the Python test tools, the battery's `cryptography`
 and that build backend the same way, as wheels only: from
-`requirements-dev.txt`, `verifications/python/requirements.txt` and
+`requirements-dev.txt`, `verifications/runners/python/requirements.txt` and
 `requirements-build.txt`
 ([Python CI](../python/install.md#where-it-is-tested)). The packages of
 Node.js are built with TypeScript 7, a native program, by the version and the SHA-512 of their

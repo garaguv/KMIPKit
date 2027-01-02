@@ -63,7 +63,7 @@ final class Docs {
         }
         pages.add("bindings/java/README.md");
         pages.add("bindings/java/examples/README.md");
-        pages.add("verifications/java/README.md");
+        pages.add("verifications/runners/java/README.md");
         return pages;
     }
 

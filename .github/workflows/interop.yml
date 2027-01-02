@@ -6,14 +6,14 @@ name: Interop
 # report is the one published in docs/interop/cosmian-kms-5.31.0.md.
 # A difference is a change of the library, of a battery or of the server to
 # look at; when it is meant, the published report is made again
-# (verifications/cosmian/README.md). The reports are an artifact of the run.
+# (verifications/servers/cosmian/README.md). The reports are an artifact of the run.
 # Then the suites that try what KMIPKit does with a server, whose reports are
 # not published. A second job runs the examples of every language, of the core
 # and of crypto-agility, against the same server
-# (verifications/cosmian/examples.sh and agility-examples.sh).
+# (verifications/tests/examples/cosmian-examples.sh and cosmian-agility-examples.sh).
 # A third job runs the Rust program against the KMIP 3.0 server of PQCToday,
 # built from its sources at the commit of the published report
-# (verifications/pqctoday/README.md).
+# (verifications/servers/pqctoday/README.md).
 
 on:
   workflow_dispatch:
@@ -64,13 +64,13 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
       - name: Start Cosmian KMS
-        run: verifications/cosmian/start.sh "$RUNNER_TEMP/certs"
+        run: verifications/servers/cosmian/start.sh "$RUNNER_TEMP/certs"
       - name: Install the Python battery
-        working-directory: verifications/python
+        working-directory: verifications/runners/python
         run: |
           uv venv --python 3.11
           uv pip install --require-hashes --only-binary :all: -r requirements.txt
-          uv pip install --only-binary :all: --build-constraints ../../bindings/python/requirements-build.txt --no-deps -e . -e ../../bindings/python -e ../../bindings/python-agility # NOSONAR
+          uv pip install --only-binary :all: --build-constraints ../../../bindings/python/requirements-build.txt --no-deps -e . -e ../../../bindings/python -e ../../../bindings/python-agility # NOSONAR
       # By its IPv4 address: the container listens on no other, and a name
       # with an IPv6 address too would have the IPv6 check tried, which the
       # published report does not have.
@@ -81,7 +81,7 @@ jobs:
             --host 127.0.0.1 --server-name localhost --ca "$certs/ca.crt" --cert "$certs/client.crt" --key "$certs/client.key" \
             --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 --server-settings \
             --vendor cosmian --name cosmian-kms-5.31.0 \
-            --claims verifications/claims/cosmian-kms-5.30.0.claims
+            --claims verifications/vendors/cosmian/claims/cosmian-kms-5.30.0.claims
       - name: The summary is the one published
         run: |
           summary() {
@@ -146,7 +146,7 @@ jobs:
       - name: Start the server
         run: |
           PQCTODAY_KMIP="$RUNNER_TEMP/pqctoday-hsm/kmip/target/release/pqctoday-kmip" \
-            verifications/pqctoday/start.sh "$RUNNER_TEMP/certs"
+            verifications/servers/pqctoday/start.sh "$RUNNER_TEMP/certs"
       - name: Run the program
         run: |
           certs="$RUNNER_TEMP/certs"
@@ -215,7 +215,7 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
       - name: Start Cosmian KMS
-        run: verifications/cosmian/start.sh "$RUNNER_TEMP/certs"
+        run: verifications/servers/cosmian/start.sh "$RUNNER_TEMP/certs"
       - name: Build the packages
         run: |
           cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server --locked
@@ -228,7 +228,7 @@ jobs:
           cd bindings/python-agility
           uv venv --python 3.11
           # The example `signing_key` needs `cryptography`: the one of the verification, with its hashes.
-          uv pip install --require-hashes --only-binary :all: -r ../../verifications/python/requirements.txt
+          uv pip install --require-hashes --only-binary :all: -r ../../verifications/runners/python/requirements.txt
           uv pip install --only-binary :all: --build-constraints ../python/requirements-build.txt --no-deps -e . -e ../python # NOSONAR
           cd ../node
           npm ci --ignore-scripts --no-audit --no-fund
@@ -238,13 +238,13 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
       - name: Run the examples
-        run: verifications/cosmian/agility-examples.sh "$RUNNER_TEMP/certs"
+        run: verifications/tests/examples/cosmian-agility-examples.sh "$RUNNER_TEMP/certs"
       - name: Run the examples of the core
         if: success() || failure()
-        run: verifications/cosmian/examples.sh "$RUNNER_TEMP/certs"
+        run: verifications/tests/examples/cosmian-examples.sh "$RUNNER_TEMP/certs"
       - name: Run them against a server that names its objects by References
         if: success() || failure()
-        run: verifications/check-examples.sh target/debug/kmipkit-test-server
+        run: verifications/tests/examples/check-examples.sh target/debug/kmipkit-test-server
       - name: The server's log
         if: failure()
         run: docker logs cosmian-kms 2>&1 | tail -200

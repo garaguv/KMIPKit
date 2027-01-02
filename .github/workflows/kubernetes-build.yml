@@ -216,7 +216,7 @@ jobs:
           kubectl wait --for=condition=Established --timeout=60s -f crates/kmipkit-kubernetes/manifests/crds.yaml
           cargo build --locked --manifest-path crates/kmipkit-kubernetes/Cargo.toml
           cargo build --locked -p kmipkit-verify -p kmipkit-test-server
-          SUITES=tools:kubernetes verifications/check-suites.sh \
+          SUITES=tools:kubernetes verifications/tests/check-suites.sh \
             target/debug/kmipkit-test-server target/debug/kmipkit-verify \
             --operator crates/kmipkit-kubernetes/target/debug/kmipkit-kubernetes --kube-context kind-kind
       - name: Try it

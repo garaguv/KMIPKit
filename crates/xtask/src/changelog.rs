@@ -539,7 +539,7 @@ mod tests {
             "bindings/cpp/tests/test_client.cpp",
             "bindings/cpp/examples/quickstart.cpp",
             "docs/rust/keys.md",
-            "verifications/rust/src/main.rs",
+            "verifications/runners/rust/src/main.rs",
         ]);
         assert!(missing(&changed, &changed).is_empty());
     }

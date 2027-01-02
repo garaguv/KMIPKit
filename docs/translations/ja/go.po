@@ -458,8 +458,8 @@ msgid "A `go.work` is usually not committed; the `replace` is the one to commit 
 msgstr "`go.work` は、普通はコミットしません。すべての開発者とビルドマシンで、クローンが同じ場所にある場合にコミットするのは `replace` です。バインディングのテストは、上のテキストをそのまま使って、それぞれの種類のモジュールでクイックスタートをコンパイルする（`go vet`）ので、どちらも古くなることはありません。"
 
 #: docs/go/install.md
-msgid "This is how [`verifications/go`](1), the battery written with the package, uses it."
-msgstr "このパッケージで書いた検証スイート [`verifications/go`](1) は、この方法で使っています。"
+msgid "This is how [`verifications/runners/go`](1), the battery written with the package, uses it."
+msgstr "このパッケージで書いた検証スイート [`verifications/runners/go`](1) は、この方法で使っています。"
 
 #: docs/go/install.md
 msgid "How the native library is found"
@@ -794,8 +794,8 @@ msgid "Linux, macOS"
 msgstr "Linux、macOS"
 
 #: docs/go/install.md
-msgid "[`verifications/go`](1) built, its own tests, and started."
-msgstr "[`verifications/go`](1) のビルド、そのテスト、起動。"
+msgid "[`verifications/runners/go`](1) built, its own tests, and started."
+msgstr "[`verifications/runners/go`](1) のビルド、そのテスト、起動。"
 
 #: docs/go/install.md
 msgid "The runners are GitHub's `ubuntu-latest`, `macos-latest` (arm64) and `windows-latest` ([platforms](1)). Linux on arm64, 32-bit systems, musl and the BSDs are not tested."

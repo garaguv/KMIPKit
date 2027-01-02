@@ -11,7 +11,7 @@ members = [
     "crates/kmipkit-probe",
     "crates/kmipkit-test-server",
     "crates/xtask",
-    "verifications/rust",
+    "verifications/runners/rust",
 ]
 resolver = "3"
 # The fuzzers need a nightly compiler and are built on their own

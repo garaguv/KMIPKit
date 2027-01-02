@@ -530,7 +530,13 @@ fn program(
     )?;
 
     let [(core, version), (agility, agility_version)] = &wanted.packages;
-    let project = directory.join("verifications").join(wanted.language.key());
+    // Releases before the reorganisation keep each program directly under verifications.
+    let runners = if directory.join("verifications/runners").is_dir() {
+        "verifications/runners"
+    } else {
+        "verifications"
+    };
+    let project = directory.join(runners).join(wanted.language.key());
     // A command in the folder of the program, with no library of the machine named.
     let command = |program: PathBuf| {
         let mut command = Command::new(program);
@@ -545,7 +551,7 @@ fn program(
     };
     let mut run = match wanted.language {
         Language::Rust => {
-            alone_in_its_workspace(&directory.join("Cargo.toml"))?;
+            alone_in_its_workspace(&directory.join("Cargo.toml"), runners)?;
             let cargo = || command(tool("CARGO", "cargo"));
             build(
                 cargo()
@@ -612,11 +618,16 @@ fn program(
                     .args(arguments);
                 dotnet
             };
+            let bindings = if runners == "verifications" {
+                "../../../bindings"
+            } else {
+                "../../../../bindings"
+            };
             build(&mut dotnet(&[
                 "remove",
                 "reference",
-                "../../../bindings/csharp/src/KmipKit/KmipKit.csproj",
-                "../../../bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj",
+                &format!("{bindings}/csharp/src/KmipKit/KmipKit.csproj"),
+                &format!("{bindings}/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj"),
             ]))?;
             for (name, version) in [("KmipKit", version), ("KmipKit.Agility", agility_version)] {
                 build(&mut dotnet(&["add", "package", name, "--version", version]))?;
@@ -722,12 +733,12 @@ fn program(
 
 /// Leaves the program of Rust as the only crate of the workspace: the others
 /// are there without their sources.
-fn alone_in_its_workspace(manifest: &Path) -> Result<(), String> {
+fn alone_in_its_workspace(manifest: &Path, runners: &str) -> Result<(), String> {
     let failed = |e: std::io::Error| format!("{}: {e}", manifest.display());
     let text = fs::read_to_string(manifest).map_err(failed)?;
     let alone = text.split_once("members = [").and_then(|(before, rest)| {
         let (_, after) = rest.split_once(']')?;
-        Some(format!("{before}members = [\"verifications/rust\"]{after}"))
+        Some(format!("{before}members = [\"{runners}/rust\"]{after}"))
     });
     let alone = alone.ok_or_else(|| format!("{}: no `members`", manifest.display()))?;
     fs::write(manifest, alone).map_err(failed)
@@ -848,7 +859,8 @@ mod tests {
             .filter(|file| file.starts_with("verifications"))
         {
             // The copy of Rust is of the whole repository, and a page is not read.
-            if file.starts_with("verifications/rust") || file.extension().is_some_and(|e| e == "md")
+            if file.starts_with("verifications/runners/rust")
+                || file.extension().is_some_and(|e| e == "md")
             {
                 continue;
             }
@@ -901,7 +913,7 @@ mod tests {
                 .collect()
         };
         let library = ["kmipkit", "kmipkit-agility"];
-        let program = crates.join("../verifications/rust/Cargo.toml");
+        let program = crates.join("../verifications/runners/rust/Cargo.toml");
         let manifest = fs::read_to_string(&program).unwrap();
         for package in WITH_THE_LIBRARY {
             assert!(depends_on(&manifest, package), "{package}");
@@ -953,7 +965,7 @@ mod tests {
                 .map(|file| format!("100644 blob 5f3a\t{file}\n"))
                 .collect()
         };
-        let program = "verifications/c/main.c";
+        let program = "verifications/runners/c/main.c";
         let new = tree(&[
             "Cargo.toml",
             program,
@@ -1020,12 +1032,12 @@ mod tests {
             "[workspace]\nmembers = [\n    \"a\",\n]\nresolver = \"3\"\n",
         )
         .unwrap();
-        alone_in_its_workspace(&file).unwrap();
+        alone_in_its_workspace(&file, "verifications/runners").unwrap();
         let text = fs::read_to_string(&file).unwrap();
         fs::remove_file(&file).unwrap();
         assert_eq!(
             text,
-            "[workspace]\nmembers = [\"verifications/rust\"]\nresolver = \"3\"\n"
+            "[workspace]\nmembers = [\"verifications/runners/rust\"]\nresolver = \"3\"\n"
         );
     }
 }

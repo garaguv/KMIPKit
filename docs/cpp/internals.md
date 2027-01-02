@@ -61,7 +61,7 @@ grows.
   line. A block after `<!-- cpp-example: path -->` is that file, to the letter.
 - **Runnable examples** (`bindings/cpp/examples/`): all are built as part of the CMake build,
   and `test_examples` runs ten of them and reads what they print; the programs above, others.
-- **Verification battery** (`verifications/cpp/`): the full multi-transport,
+- **Verification battery** (`verifications/runners/cpp/`): the full multi-transport,
   multi-version interoperability battery (`kmipkit-verify-cpp`), compared row-for-row
   against Rust, C, Java, C#, Python, Go and Node.js via `cargo xtask verify`. It shares with the C
   one everything that makes no request, the catalogue of the report among it.

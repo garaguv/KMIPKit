@@ -69,9 +69,9 @@ suite, `vendor`, with a result of its own. There are three ways, from less to mo
    Only the program in Rust plays them.
 3. **A row in the programs**, for what a file cannot say: a result that has to be computed, or an
    operation of your own. The product needs its tables; its rows go in a table of the suite
-   `vendor` in [`catalogue.rs`](../verifications/rust/src/catalogue.rs), and its checks beside those
+   `vendor` in [`catalogue.rs`](../verifications/runners/rust/src/catalogue.rs), and its checks beside those
    of KMIP they are like, in
-   [`checks/`](../verifications/rust/src/checks/vendor.rs), and then in the other languages.
+   [`checks/`](../verifications/runners/rust/src/checks/vendor.rs), and then in the other languages.
 
 ## How to read the result
 

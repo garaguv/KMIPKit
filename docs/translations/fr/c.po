@@ -430,8 +430,8 @@ msgid "`tests/c/abi.c`, compiled with `-std=c11 -Wall -Wextra -Wpedantic -Werror
 msgstr "`tests/c/abi.c`, compilé avec `-std=c11 -Wall -Wextra -Wpedantic -Werror` et les sanitizers d'adresses et de comportement indéfini, s'exécute avec le serveur factice des tests de Rust sur l'interface de bouclage : les connexions et leurs erreurs, les opérations, les lots, un pool depuis plusieurs threads, la trace, un transport de l'appelant, un listener avec son handler, et le pool asynchrone, en KMIP 2.1 sur TLS et en KMIP 3.0 en JSON sur HTTPS ; les structures à partir de champs nommés et les raccourcis, chacun comparé à la même requête écrite champ par champ, et un aller-retour des raccourcis sur TLS. Une fuite le fait échouer (sous Linux, où le sanitizer les voit), et un objet laissé sur le serveur aussi."
 
 #: docs/c-abi.md
-msgid "Every ```` ```c ```` block of this guide, of `docs/c/` and of the READMEs of the crate, its examples and `verifications/c` compiles against the header with every warning an error."
-msgstr "Chaque bloc ```` ```c ```` de ce guide, de `docs/c/` et des README de la crate, de ses exemples et de `verifications/c` se compile avec le header, chaque avertissement étant une erreur."
+msgid "Every ```` ```c ```` block of this guide, of `docs/c/` and of the READMEs of the crate, its examples and `verifications/runners/c` compiles against the header with every warning an error."
+msgstr "Chaque bloc ```` ```c ```` de ce guide, de `docs/c/` et des README de la crate, de ses exemples et de `verifications/runners/c` se compile avec le header, chaque avertissement étant une erreur."
 
 #: docs/c-abi.md
 msgid "A block after `<!-- c-example: path -->` is that file, or with `#name` the part of it between `/* [name] */` and `/* [/name] */`, to the letter. The files are the examples and `tests/c/guide.c`."
@@ -482,8 +482,8 @@ msgid "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi` writes the programs and 
 msgstr "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi` écrit les programmes et leur sortie dans les documents au lieu d'échouer quand ils diffèrent."
 
 #: docs/c-abi.md
-msgid "CI also builds the examples with `make` and CMake on Linux, macOS and Windows, installs the library and builds a program with pkg-config, and builds the library and a program without the asynchronous pool and the probe ([`ci.yml`](1)). Against a real server, the examples and [`verifications/c`](2) do what their Rust counterparts do ([interop.md](3))."
-msgstr "La CI compile aussi les exemples avec `make` et CMake sous Linux, macOS et Windows, installe la bibliothèque et compile un programme avec pkg-config, et compile la bibliothèque et un programme sans le pool asynchrone ni la sonde ([`ci.yml`](1)). Avec un vrai serveur, les exemples et [`verifications/c`](2) font ce que font leurs équivalents en Rust ([interop.md](3))."
+msgid "CI also builds the examples with `make` and CMake on Linux, macOS and Windows, installs the library and builds a program with pkg-config, and builds the library and a program without the asynchronous pool and the probe ([`ci.yml`](1)). Against a real server, the examples and [`verifications/runners/c`](2) do what their Rust counterparts do ([interop.md](3))."
+msgstr "La CI compile aussi les exemples avec `make` et CMake sous Linux, macOS et Windows, installe la bibliothèque et compile un programme avec pkg-config, et compile la bibliothèque et un programme sans le pool asynchrone ni la sonde ([`ci.yml`](1)). Avec un vrai serveur, les exemples et [`verifications/runners/c`](2) font ce que font leurs équivalents en Rust ([interop.md](3))."
 
 #: docs/c-abi.md
 msgid "A program that wants to be able to change library keeps KMIPKit behind a few functions of its own (`encrypt`, `decrypt`, `new_key`...): nothing in the header works against that. The identifiers are text, keys and data come out as bytes, and there is no global state to unwind. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -8942,8 +8942,8 @@ msgid "**The test server.** `crates/kmipkit-test-server` is the fake server of t
 msgstr "**Le serveur de test.** `crates/kmipkit-test-server` est le serveur factice des tests de Rust comme un programme ([pas de serveur KMIP sous la main](1)). Il affiche ses ports et, à chaque ligne de son entrée standard, dit combien d'objets il détient : un test peut ainsi vérifier qu'il n'en a laissé aucun."
 
 #: docs/c/bindings.md
-msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/c`](1) is the one in C)."
-msgstr "**La batterie de tests.** Chaque binding a la vérification d'un serveur dans `verifications/<language>`, avec les mêmes vérifications que celle de Rust : son rapport avec un serveur doit avoir les mêmes nombres que le rapport de Rust avec le même serveur ([`verifications/c`](1) est celle en C)."
+msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/runners/c`](1) is the one in C)."
+msgstr "**La batterie de tests.** Chaque binding a la vérification d'un serveur dans `verifications/<language>`, avec les mêmes vérifications que celle de Rust : son rapport avec un serveur doit avoir les mêmes nombres que le rapport de Rust avec le même serveur ([`verifications/runners/c`](1) est celle en C)."
 
 #: docs/c/bindings.md
 msgid "**The documentation.** A binding checks the code of its guide: `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++, `docs_test.go` in Go, the docs test of Python, `docs.test.ts` in Node.js ([testing.md](1))."

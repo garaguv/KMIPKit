@@ -610,20 +610,20 @@ msgid "The library built with cargo (on Windows, against the runner's OpenSSL, w
 msgstr "La biblioteca compilada con cargo (en Windows, con el OpenSSL del runner, y sus DLL copiadas al lado); el paquete instalado en modo editable con `uv`; `pytest`: todas las pruebas del paquete, contra los servidores de prueba."
 
 #: docs/python/install.md
-msgid "The battery of [`verifications/python`](1) installed, its own tests, its command line read, and its failure without a server checked."
-msgstr "La batería de [`verifications/python`](1) instalada, sus propias pruebas, su línea de comandos leída, y su fallo cuando no hay servidor comprobado."
+msgid "The battery of [`verifications/runners/python`](1) installed, its own tests, its command line read, and its failure without a server checked."
+msgstr "La batería de [`verifications/runners/python`](1) instalada, sus propias pruebas, su línea de comandos leída, y su fallo cuando no hay servidor comprobado."
 
 #: docs/python/install.md
 msgid "Every package CI takes from PyPI is a wheel (`--only-binary :all:`, so that no setup script runs) at the version of a requirements file, checked against its SHA-256 there:"
 msgstr "Todo paquete que la CI descarga de PyPI es una wheel (`--only-binary :all:`, para que no se ejecute ningún script de instalación), en la versión que dice un fichero de requisitos y comprobada con el SHA-256 que hay en él:"
 
 #: docs/python/install.md
-msgid "pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one in `bindings/python`, one in `verifications/python`), installed with `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
-msgstr "pytest, ruff y mypy, y lo que necesitan: `requirements-dev.txt` (uno en `bindings/python`, otro en `verifications/python`), instalado con `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
+msgid "pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one in `bindings/python`, one in `verifications/runners/python`), installed with `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
+msgstr "pytest, ruff y mypy, y lo que necesitan: `requirements-dev.txt` (uno en `bindings/python`, otro en `verifications/runners/python`), instalado con `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
 
 #: docs/python/install.md
-msgid "the battery's `cryptography`, and what it needs: `verifications/python/requirements.txt`, installed the same way;"
-msgstr "el `cryptography` de la batería, y lo que necesita: `verifications/python/requirements.txt`, instalado de la misma forma;"
+msgid "the battery's `cryptography`, and what it needs: `verifications/runners/python/requirements.txt`, installed the same way;"
+msgstr "el `cryptography` de la batería, y lo que necesita: `verifications/runners/python/requirements.txt`, instalado de la misma forma;"
 
 #: docs/python/install.md
 msgid "the build backend, hatchling, and what it needs: `bindings/python/requirements-build.txt`, given to the editable install of the package with `--build-constraints`, which installs nothing else (`--no-deps`)."

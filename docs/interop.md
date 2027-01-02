@@ -162,7 +162,7 @@ language's library, with the same options and the same report:
 `--published`, on the packages that the registries serve.
 
 With `--profile FILE`, it takes the flexible way from a profile instead
-([how](../verifications/rust/README.md#with-a-profile)). The whole way with a
+([how](../verifications/runners/rust/README.md#with-a-profile)). The whole way with a
 server nobody has tried is in [adding-a-server.md](adding-a-server.md).
 
 To find out which settings a server needs, and not everything it does, use
@@ -284,7 +284,7 @@ Each verified server has one page in `docs/interop/`, for Eviden KMS
 [`cosmian-kms-5.31.0.md`](interop/cosmian-kms-5.31.0.md):
 
 - the tables of what was measured, next to what Eviden KMS's documentation
-  claims (`verifications/claims/cosmian-kms-5.30.0.claims`), with a comment
+  claims (`verifications/vendors/cosmian/claims/cosmian-kms-5.30.0.claims`), with a comment
   on each row that does not pass: whose it is, and the difference that
   explains it. Generated, but for the analysis.
 - [the differences](interop/cosmian-kms-5.31.0.md#the-differences): each
@@ -296,17 +296,17 @@ Each verified server has one page in `docs/interop/`, for Eviden KMS
 
 To generate the first again (five minutes; 628 checks of the suite `kmip` and 25 of
 `vendor` in each of six configurations), with the server in a container
-([`verifications/cosmian`](../verifications/cosmian/README.md)); the
+([`verifications/servers/cosmian`](../verifications/servers/cosmian/README.md)); the
 workflow `interop.yml` does the same every night, in the eight languages,
 and fails if the summary is not the published one:
 
 ```bash
 C=~/.cache/kmipkit-cosmian-certs
-verifications/cosmian/start.sh $C
+verifications/servers/cosmian/start.sh $C
 cargo run -p kmipkit-verify -- --host 127.0.0.1 --server-name localhost \
     --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
     --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
-    --server-settings --vendor cosmian --claims verifications/claims/cosmian-kms-5.30.0.claims \
+    --server-settings --vendor cosmian --claims verifications/vendors/cosmian/claims/cosmian-kms-5.30.0.claims \
     --name cosmian-kms-5.31.0 --output ~/.cache/verify
 cargo xtask server-pages --report ~/.cache/verify/cosmian-kms-5.31.0-results.md
 cargo xtask measured
@@ -315,9 +315,9 @@ cargo xtask measured
 The second command copies the tables and the checks into the page, and the third
 takes from it what the server can make.
 
-The same verification in C, [`verifications/c`](../verifications/c/README.md),
+The same verification in C, [`verifications/runners/c`](../verifications/runners/c/README.md),
 is how the C ABI is checked against a real server: `kmipkit-verify-c`
-(built with `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) takes
+(built with `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/runners/c`) takes
 the same options and writes the same report. Against Eviden KMS 5.30.0
 both gave the same numbers in each of the six configurations (of 3714
 checks, 1834 passed the standard way and 801 more only the flexible way; with
@@ -329,12 +329,12 @@ JSON the library writes masks by name by default, which this server
 refuses, and its profile writes numbers); the reports are the same line for
 line, but for how some notes print a value.
 
-The bindings are checked the same way: [`verifications/java`](../verifications/java/README.md),
-[`verifications/csharp`](../verifications/csharp/README.md),
-[`verifications/cpp`](../verifications/cpp/README.md),
-[`verifications/python`](../verifications/python/README.md),
-[`verifications/go`](../verifications/go/README.md) and
-[`verifications/node`](../verifications/node/README.md) are the same battery
+The bindings are checked the same way: [`verifications/runners/java`](../verifications/runners/java/README.md),
+[`verifications/runners/csharp`](../verifications/runners/csharp/README.md),
+[`verifications/runners/cpp`](../verifications/runners/cpp/README.md),
+[`verifications/runners/python`](../verifications/runners/python/README.md),
+[`verifications/runners/go`](../verifications/runners/go/README.md) and
+[`verifications/runners/node`](../verifications/runners/node/README.md) are the same battery
 written with each binding, with the same options and report. The first reports
 of the table above were made before C# and C++ had theirs, and none has that of
 Node.js, which `interop.yml` compares with the rest every night. Against Eviden KMS

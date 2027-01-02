@@ -213,7 +213,7 @@ def encrypt_twice(first_key: str, parameters: Item) -> bytes | None:
 
 A `DataSource` is not bytes: outside a batch it is refused before it is
 sent. Not every server implements these references; the
-[verification battery](../../verifications/python/README.md) says which
+[verification battery](../../verifications/runners/python/README.md) says which
 does.
 
 ### Keeping an output on the server (Ephemeral)

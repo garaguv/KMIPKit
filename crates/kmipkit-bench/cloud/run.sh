@@ -15,7 +15,7 @@
 #      with rustup if `cargo` is not there.
 #   3. Builds kmipkit-bench in release on both.
 #   4. Runs on the client `codec` and `local`, which need no server.
-#   5. Starts Cosmian KMS 5.30.0 on the server (verifications/cosmian),
+#   5. Starts Cosmian KMS 5.30.0 on the server (verifications/servers/cosmian),
 #      published to the network, and runs `run` against it (with its
 #      profile); then stops it.
 #   6. Starts the instant server (`kmipkit-bench serve`) on the same ports,
@@ -94,7 +94,7 @@ certificates() {
 
 say "$server: starting Cosmian KMS"
 ssh "$server" "set -e; cd ~/kmipkit
-    sudo env KMIPKIT_COSMIAN_BIND=0.0.0.0 sh verifications/cosmian/start.sh ~/kmipkit/cosmian-certs
+    sudo env KMIPKIT_COSMIAN_BIND=0.0.0.0 sh verifications/servers/cosmian/start.sh ~/kmipkit/cosmian-certs
     sudo chmod -R a+rX ~/kmipkit/cosmian-certs"
 certificates cosmian-certs cosmian "ca.crt client.crt client.key"
 say "$client: Cosmian KMS 5.30.0 on the other machine"

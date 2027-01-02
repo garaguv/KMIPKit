@@ -3802,8 +3802,8 @@ msgid "Each verified server has one page in `docs/interop/`, for Eviden KMS [`co
 msgstr "検証したサーバーごとに、`docs/interop/` に 1 つのページがあります。Eviden KMS では [`cosmian-kms-5.31.0.md`](1) です。"
 
 #: docs/interop.md
-msgid "the tables of what was measured, next to what Eviden KMS's documentation claims (`verifications/claims/cosmian-kms-5.30.0.claims`), with a comment on each row that does not pass: whose it is, and the difference that explains it. Generated, but for the analysis."
-msgstr "測定結果の表。Eviden KMS のドキュメントが対応していると述べているもの（`verifications/claims/cosmian-kms-5.30.0.claims`）を並べ、合格しないそれぞれの行に、誰の問題かと、それを説明する違いについてのコメントを付けています。分析を除き、生成したものです。"
+msgid "the tables of what was measured, next to what Eviden KMS's documentation claims (`verifications/vendors/cosmian/claims/cosmian-kms-5.30.0.claims`), with a comment on each row that does not pass: whose it is, and the difference that explains it. Generated, but for the analysis."
+msgstr "測定結果の表。Eviden KMS のドキュメントが対応していると述べているもの（`verifications/vendors/cosmian/claims/cosmian-kms-5.30.0.claims`）を並べ、合格しないそれぞれの行に、誰の問題かと、それを説明する違いについてのコメントを付けています。分析を除き、生成したものです。"
 
 #: docs/interop.md
 msgid "[the differences](1): each one, the evidence, what the standard says and whose it is."
@@ -3818,20 +3818,20 @@ msgid "[every check](1): what was sent and what came back. Generated."
 msgstr "[すべての検査](1): 何を送り、何が返ってきたか。生成したものです。"
 
 #: docs/interop.md
-msgid "To generate the first again (five minutes; 628 checks of the suite `kmip` and 25 of `vendor` in each of six configurations), with the server in a container ([`verifications/cosmian`](1)); the workflow `interop.yml` does the same every night, in the eight languages, and fails if the summary is not the published one:"
-msgstr "最初のものをもう一度生成するには（5 分。6 つの構成のそれぞれで、スイート `kmip` の 628 の検査と `vendor` の 25 の検査）、サーバーをコンテナーで動かします（[`verifications/cosmian`](1)）。ワークフロー `interop.yml` が、毎晩、8 つの言語で同じことを行い、要約が公開されているものと異なれば失敗します。"
+msgid "To generate the first again (five minutes; 628 checks of the suite `kmip` and 25 of `vendor` in each of six configurations), with the server in a container ([`verifications/servers/cosmian`](1)); the workflow `interop.yml` does the same every night, in the eight languages, and fails if the summary is not the published one:"
+msgstr "最初のものをもう一度生成するには（5 分。6 つの構成のそれぞれで、スイート `kmip` の 628 の検査と `vendor` の 25 の検査）、サーバーをコンテナーで動かします（[`verifications/servers/cosmian`](1)）。ワークフロー `interop.yml` が、毎晩、8 つの言語で同じことを行い、要約が公開されているものと異なれば失敗します。"
 
 #: docs/interop.md
 msgid "The second command copies the tables and the checks into the page, and the third takes from it what the server can make."
 msgstr "2 つ目のコマンドは、表と検査をページにコピーし、3 つ目は、サーバーが何を作れるかをページから取り出します。"
 
 #: docs/interop.md
-msgid "The same verification in C, [`verifications/c`](1), is how the C ABI is checked against a real server: `kmipkit-verify-c` (built with `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) takes the same options and writes the same report. Against Eviden KMS 5.30.0 both gave the same numbers in each of the six configurations (of 3714 checks, 1834 passed the standard way and 801 more only the flexible way; with the stricter checks of 2026-12-16, 1828 and 807; with those of envelope encryption, 1844 and 815 of 3738; with those of 1.3.0, run in Rust and Python, 1880 and 833 of 3798; with that of the longest response, in the eight languages, 1886 and 833 of 3804: over JSON the library writes masks by name by default, which this server refuses, and its profile writes numbers); the reports are the same line for line, but for how some notes print a value."
-msgstr "C での同じ検証 [`verifications/c`](1) で、実際のサーバーに対して C ABI を確認しています。`kmipkit-verify-c`（`cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c` でビルド）は、同じオプションを受け取り、同じレポートを書きます。Eviden KMS 5.30.0 に対しては、6 つの構成のそれぞれで、両方が同じ数字を出しました（3714 の検査のうち、標準の方法で 1834、柔軟な方法でだけ 801 が合格。2026-12-16 のより厳しい検査では 1828 と 807。エンベロープ暗号化の検査を加えると 3738 のうち 1844 と 815。Rust と Python で実行した 1.3.0 の検査を加えると 3798 のうち 1880 と 833。最長のレスポンスの検査を加えると、8 つの言語で、3804 のうち 1886 と 833。JSON では、ライブラリはデフォルトでマスクを名前で書き、このサーバーはそれを拒否します。プロファイルは数値で書きます）。一部の注記での値の表示方法を除き、レポートは 1 行ずつ同じです。"
+msgid "The same verification in C, [`verifications/runners/c`](1), is how the C ABI is checked against a real server: `kmipkit-verify-c` (built with `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/runners/c`) takes the same options and writes the same report. Against Eviden KMS 5.30.0 both gave the same numbers in each of the six configurations (of 3714 checks, 1834 passed the standard way and 801 more only the flexible way; with the stricter checks of 2026-12-16, 1828 and 807; with those of envelope encryption, 1844 and 815 of 3738; with those of 1.3.0, run in Rust and Python, 1880 and 833 of 3798; with that of the longest response, in the eight languages, 1886 and 833 of 3804: over JSON the library writes masks by name by default, which this server refuses, and its profile writes numbers); the reports are the same line for line, but for how some notes print a value."
+msgstr "C での同じ検証 [`verifications/runners/c`](1) で、実際のサーバーに対して C ABI を確認しています。`kmipkit-verify-c`（`cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/runners/c` でビルド）は、同じオプションを受け取り、同じレポートを書きます。Eviden KMS 5.30.0 に対しては、6 つの構成のそれぞれで、両方が同じ数字を出しました（3714 の検査のうち、標準の方法で 1834、柔軟な方法でだけ 801 が合格。2026-12-16 のより厳しい検査では 1828 と 807。エンベロープ暗号化の検査を加えると 3738 のうち 1844 と 815。Rust と Python で実行した 1.3.0 の検査を加えると 3798 のうち 1880 と 833。最長のレスポンスの検査を加えると、8 つの言語で、3804 のうち 1886 と 833。JSON では、ライブラリはデフォルトでマスクを名前で書き、このサーバーはそれを拒否します。プロファイルは数値で書きます）。一部の注記での値の表示方法を除き、レポートは 1 行ずつ同じです。"
 
 #: docs/interop.md
-msgid "The bindings are checked the same way: [`verifications/java`](1), [`verifications/csharp`](2), [`verifications/cpp`](3), [`verifications/python`](4), [`verifications/go`](5) and [`verifications/node`](6) are the same battery written with each binding, with the same options and report. The first reports of the table above were made before C# and C++ had theirs, and none has that of Node.js, which `interop.yml` compares with the rest every night. Against Eviden KMS 5.30.0, those of Java, Python and Go give the report of Rust and C in the six configurations, and the text of the C report, notes included, but for the values the server makes anew in each run (dates, random bytes)."
-msgstr "バインディングも同じ方法で確認しています。[`verifications/java`](1)、[`verifications/csharp`](2)、[`verifications/cpp`](3)、[`verifications/python`](4)、[`verifications/go`](5)、[`verifications/node`](6) は、それぞれのバインディングで書いた同じ検証スイートで、オプションもレポートも同じです。上の表の最初のいくつかのレポートは、C# と C++ のものができる前に作られました。Node.js のものを含むレポートは表になく、`interop.yml` が毎晩、ほかと比較しています。Eviden KMS 5.30.0 に対して、Java、Python、Go のものは、6 つの構成で Rust と C と同じレポートを出し、サーバーが実行ごとに新しく作る値（日付、ランダムなバイト列）を除き、注記も含めて C のレポートと同じテキストになります。"
+msgid "The bindings are checked the same way: [`verifications/runners/java`](1), [`verifications/runners/csharp`](2), [`verifications/runners/cpp`](3), [`verifications/runners/python`](4), [`verifications/runners/go`](5) and [`verifications/runners/node`](6) are the same battery written with each binding, with the same options and report. The first reports of the table above were made before C# and C++ had theirs, and none has that of Node.js, which `interop.yml` compares with the rest every night. Against Eviden KMS 5.30.0, those of Java, Python and Go give the report of Rust and C in the six configurations, and the text of the C report, notes included, but for the values the server makes anew in each run (dates, random bytes)."
+msgstr "バインディングも同じ方法で確認しています。[`verifications/runners/java`](1)、[`verifications/runners/csharp`](2)、[`verifications/runners/cpp`](3)、[`verifications/runners/python`](4)、[`verifications/runners/go`](5)、[`verifications/runners/node`](6) は、それぞれのバインディングで書いた同じ検証スイートで、オプションもレポートも同じです。上の表の最初のいくつかのレポートは、C# と C++ のものができる前に作られました。Node.js のものを含むレポートは表になく、`interop.yml` が毎晩、ほかと比較しています。Eviden KMS 5.30.0 に対して、Java、Python、Go のものは、6 つの構成で Rust と C と同じレポートを出し、サーバーが実行ごとに新しく作る値（日付、ランダムなバイト列）を除き、注記も含めて C のレポートと同じテキストになります。"
 
 #: docs/interop.md
 msgid "What it does differently is in [its page](1), and what the library does about it is one setting, in [its profile](2), and this:"
@@ -5102,8 +5102,8 @@ msgid "`CMAKE`, `CXX`, and `CMAKE_BUILD_PARALLEL_LEVEL`, how many files at once:
 msgstr "`CMAKE`、`CXX` と、同時にコンパイルするファイル数の `CMAKE_BUILD_PARALLEL_LEVEL`。未指定なら、マシンで可能なかぎり多く"
 
 #: verifications/README.md
-msgid "`verifications/python/.venv`, [installed once](1)"
-msgstr "[1 回だけインストールする](1) `verifications/python/.venv`"
+msgid "`verifications/runners/python/.venv`, [installed once](1)"
+msgstr "[1 回だけインストールする](1) `verifications/runners/python/.venv`"
 
 #: verifications/README.md
 msgid "`go`, `pkg-config`, a C compiler"
@@ -5541,155 +5541,155 @@ msgstr "`transfer:servers` は、自身が作った鍵を `--to-host` のサー�
 msgid "Three checks of `kmip` say what a server does of what a move asks of the target. In the row *Import*, \"a Deactivated key of another server, with its dates\": whether it keeps the state, the dates and the Alternative Name that marks the object. In the row *Register*, \"a key of another server, with its dates and an Alternative Name\": the same of what *Register* takes, and whether *Locate* finds the object by that name, which is how a run that lost its journal knows what is there. *Wrong result* names the attributes that it did not keep. In the rows of *key wrapping*, \"Import a key wrapped with OpenSSL, unwrapping it\": whether the target opens the key, so that the wrapping key is not needed after the move. Of the source, look at the rows *Export*, and at \"Export wrapped\" in those of *key wrapping*."
 msgstr "`kmip` の 3 つの検査は、移送が移送先に求めることを、サーバーがどう扱うかを示します。*Import* の行の「a Deactivated key of another server, with its dates」: 状態、日付、オブジェクトに印を付ける Alternative Name を保持するか。*Register* の行の「a key of another server, with its dates and an Alternative Name」: *Register* が受け取るものについて同じことと、*Locate* がその名前でオブジェクトを見つけるか。ジャーナルを失った実行は、これによって何があるかを知ります。*Wrong result* は、保持しなかった属性の名前を示します。*key wrapping* の行の「Import a key wrapped with OpenSSL, unwrapping it」: 移送先が鍵を開くか。開けば、移送の後にラッピング鍵は必要ありません。移送元については、*Export* の行と、*key wrapping* の行の「Export wrapped」を見てください。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "kmipkit-verify"
 msgstr "kmipkit-verify"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "The verification of a KMIP server, written with the Rust library: it tries everything KMIP defines against the server, check by check, and writes what it found as a report. What a run does, every option, the report and the claims files are described once for the eight languages, in [`verifications/README.md`](1). This page is what is particular to the Rust program."
 msgstr "Rust のライブラリで書かれた、KMIP サーバーの検証です。KMIP が定めるすべてを、サーバーに対して検査ごとに試し、見つけたことをレポートとして書きます。実行時に行うこと、すべてのオプション、レポート、表明のファイルは、8 つの言語について 1 か所、[`verifications/README.md`](1) で説明しています。このページは、Rust のプログラムに固有のことです。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "It is the first of the eight and the one the others follow: a check is added here first."
 msgstr "8 つのうち最初のもので、ほかはこれに従います。検査は、まずここに追加します。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "With the published crates: [the page of the eight](1). With the sources, from anywhere in the repository; it needs what the library needs ([platforms](2)):"
 msgstr "公開されたクレートを使う場合: [8 つに共通のページ](1)。ソースを使う場合は、リポジトリのどこからでも実行できます。ライブラリが必要とするものが必要です（[プラットフォーム](2)）。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "`--help` lists the options. The program ends with 0 when the verification was done, whatever the server supports, and with 1 when it could not be done or it left objects on the server:"
 msgstr "`--help` でオプションを一覧できます。サーバーが何に対応していても、検証を行えれば、プログラムは 0 で終わります。行えなかった場合と、サーバーにオブジェクトを残した場合は、1 で終わります。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "To see what the library does while it runs, turn on [its logs](1), as in any program over the C library: off by default, to the standard error, or appended to the file `KMIPKIT_LOG_FILE` names."
 msgstr "実行中にライブラリが何をしているかを見るには、C ライブラリを使うどのプログラムとも同じように、[ログ](1)を有効にしてください。デフォルトでは無効で、標準エラーに出力されるか、`KMIPKIT_LOG_FILE` で指定したファイルに追記されます。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "With a profile"
 msgstr "プロファイルを使う場合"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "`--profile FILE` gives a [server profile](1), such as the one [`kmipkit-probe`](2) writes. The flexible way is then the settings of that profile, at its newest version, and nothing else: a check that passes shows that the profile is enough for it. The report says which profile it was."
 msgstr "`--profile FILE` で、[`kmipkit-probe`](2) が書くものなどの[サーバープロファイル](1)を指定します。柔軟な方法は、そのプロファイルの最新バージョンの設定だけになります。合格した検査は、それにはプロファイルで十分であることを示します。どのプロファイルであったかは、レポートに示されます。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "It uses the library as any other program does, through its public interface, and nothing in it names a server ([decision 0016](1))."
 msgstr "ほかのプログラムと同じように、公開インターフェイスを通してライブラリを使い、中にサーバーの名前はありません（[決定 0016](1)）。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "File in `src/`"
 msgstr "`src/` のファイル"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "The run: the configurations (a KMIP version over a transport), each check in each."
 msgstr "実行: 構成（あるトランスポートでの 1 つの KMIP バージョン）と、それぞれでの各検査。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "The options: flags, or the same names in the environment (`--tls-port` is `KMIPKIT_INTEROP_TLS_PORT`). A flag wins."
 msgstr "オプション: フラグ、または環境変数の同じ名前（`--tls-port` は `KMIPKIT_INTEROP_TLS_PORT`）。フラグが優先されます。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "What is verified: the tables of the report and their rows, in the order they are shown."
 msgstr "検証するもの: レポートの表とその行。表示される順です。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "One or more checks for every operation, the ones the server says it does not support included."
 msgstr "サーバーが対応していないと述べるものも含め、すべての操作に 1 つ以上の検査。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "Managed objects, base objects, transparent key structures, key format types."
 msgstr "管理対象オブジェクト、基本オブジェクト、透過的な鍵の構造体、鍵の形式の種類。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "Algorithms and modes: key generation, encryption, signatures, MACs, hashes, derivation, wrapping."
 msgstr "アルゴリズムとモード: 鍵の生成、暗号化、署名、MAC、ハッシュ、導出、ラップ。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "For each attribute, whether a client can set it, read it back and find objects by it, or whether the server sets it."
 msgstr "それぞれの属性について、クライアントが設定し、読み取り、それでオブジェクトを見つけられるか、またはサーバーが設定するか。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "Batches, the *ID Placeholder*, what happens when a request of a batch fails, the *Asynchronous Indicator*, the *Maximum Response Size*."
 msgstr "バッチ、*ID Placeholder*、バッチのリクエストが失敗したときに起こること、*Asynchronous Indicator*、*Maximum Response Size*。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6."
 msgstr "TLS 1.2、TLS 1.3、鍵交換 X25519MLKEM768、IPv6。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "What each KMIP version defines of its own."
 msgstr "それぞれの KMIP バージョンが独自に定めるもの。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)."
 msgstr "時間とともに鍵とアルゴリズムを変えることがサーバーに求めるもの: Re-key で Name がどこに移るか、使用中の鍵を見つけること、平文を戻さずに 1 つのバッチで再暗号化すること（*Ephemeral*）、置き換えのリンク、自動ローテーション、*Quantum Safe*、*Protect Stop Date* と *Set Constraints* が適用されるか、`kmipkit-agility` が各オブジェクトに書く *Application Specific Information* がどこで保持されるか（2 つのインスタンス、長いテキスト、鍵ペアの共通属性、*Register*、*Re-key*）。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "[The package of crypto-agility](1), and where its policies are: a folder, the KMS and a central server."
 msgstr "[クリプトアジリティのパッケージ](1)と、そのポリシーの場所: フォルダー、KMS、中央サーバー。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "[Envelope encryption](1), and what is built on it."
 msgstr "[エンベロープ暗号化](1)と、その上に作られたもの。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "The suites of those names."
 msgstr "それらの名前のスイート。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "What a product adds to KMIP, and [the cases in files](1)."
 msgstr "製品が KMIP に加えるものと、[ファイルのケース](1)。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "[The test cases of OASIS](1), and the guard that sends nothing that is of others. Only here."
 msgstr "[OASIS のテストケース](1)と、ほかの人のものに作用しうるものを送らないためのガード。ここだけにあります。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "[What a server must refuse](1). Only here."
 msgstr "[サーバーが拒否しなければならないもの](1)。ここだけにあります。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "[Load](1), with the clock of `kmipkit-bench`. Only here."
 msgstr "`kmipkit-bench` の時計を使った[負荷](1)。ここだけにあります。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "[The programs of KMIPKit](1). Only here."
 msgstr "[KMIPKit のプログラム](1)。ここだけにあります。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "What constraints and defaults the server has, before and after."
 msgstr "サーバーにある制約とデフォルト。前と後のもの。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "Connecting, running one check without letting it stop the run, the standard way and then the flexible way, recording, cleaning up."
 msgstr "接続、実行を止めずに 1 つの検査を行うこと、標準の方法とその次の柔軟な方法、記録、後片付け。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "Steps most checks share: making keys on the server, reading attributes, building parameters."
 msgstr "ほとんどの検査に共通の手順: サーバーでの鍵の作成、属性の読み取り、パラメーターの組み立て。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "Cryptography done on this side with OpenSSL, to compare with what the server computes: a round trip through the server alone does not show that both ends mean the same algorithm."
 msgstr "サーバーの計算結果と比較するために、こちら側で OpenSSL を使って行う暗号の処理。サーバーとの往復だけでは、両側が同じアルゴリズムを使っているとは分からないためです。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "Reading a claims file ([`../claims/`](1))."
 msgstr "表明のファイルの読み取り（[`../claims/`](1)）。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "Writing the report."
 msgstr "レポートの書き出し。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "Its dependencies are the crates of KMIPKit, `openssl` (for `local.rs`), `rustls` (the TLS server of `signing`), `cryptoki` (a program that uses the PKCS#11 module), `tokio` (the asynchronous pool) and `log` (for `KMIPKIT_LOG`)."
 msgstr "依存関係は、KMIPKit のクレート、`openssl`（`local.rs` 用）、`rustls`（`signing` の TLS サーバー）、`cryptoki`（PKCS#11 モジュールを使うプログラム）、`tokio`（非同期プール）、`log`（`KMIPKIT_LOG` 用）です。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "A check goes in the file of `src/checks/` for its part of KMIP, and its row in `src/catalogue.rs` if it is new. It is about KMIP, not about a server: what only one product does is a row of the suite `vendor`, in the table of that product, and runs only when `--vendor` names it. Try it alone with `--only TEXT`, which runs the rows whose name contains the text and writes no report."
 msgstr "検査は、`src/checks/` の、KMIP の該当する部分のファイルに入れます。行が新しければ、`src/catalogue.rs` にも入れます。サーバーではなく、KMIP についてのものにします。1 つの製品だけが行うことは、スイート `vendor` の、その製品の表の行で、`--vendor` で指定した場合だけ実行されます。単独で試すには `--only TEXT` を使ってください。名前にそのテキストを含む行を実行し、レポートは書きません。"
 
-#: verifications/rust/README.md
+#: verifications/runners/rust/README.md
 msgid "Then add it to the programs of the other languages ([`c/`](1), [`java/`](2), [`csharp/`](3), [`cpp/`](4), [`python/`](5), [`go/`](6), [`node/`](7)): the eight must give the same counts against the same server."
 msgstr "次に、ほかの言語のプログラムにも追加してください（[`c/`](1)、[`java/`](2)、[`csharp/`](3)、[`cpp/`](4)、[`python/`](5)、[`go/`](6)、[`node/`](7)）。8 つは、同じサーバーに対して同じ数を出さなければなりません。"
 
@@ -5973,874 +5973,874 @@ msgstr "`--server-settings` を指定しない *Set Defaults* と *Set Constrain
 msgid "*Re-Provision*, *PKCS#11*, *Interop* but its *Begin* and *End*, and an operation that KMIP does not have: nobody knows here what it would change. To try one of these, see [the third way](1)."
 msgstr "*Re-Provision*、*PKCS#11*、*Begin* と *End* を除く *Interop*、KMIP にない操作。何を変更するか、ここでは誰にも分からないためです。これらを試すには、[3 つ目の方法](1)を参照してください。"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "kmipkit-verify-c"
 msgstr "kmipkit-verify-c"
 
-#: verifications/c/README.md
-msgid "The verification battery of KMIPKit, written in C on the C ABI (`crates/kmipkit-ffi`). It is the counterpart of `verifications/rust`: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same report, so that the two reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr "C ABI（`crates/kmipkit-ffi`）を使って C で書かれた、KMIPKit の検証スイートです。`verifications/rust` に対応するもので、コマンドライン、表明のファイル（`verifications/claims`）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーの 2 つのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](1) にあります。"
+#: verifications/runners/c/README.md
+msgid "The verification battery of KMIPKit, written in C on the C ABI (`crates/kmipkit-ffi`). It is the counterpart of `verifications/runners/rust`: the same command line, the same claims files (`verifications/vendors`), the same catalogue of checks and the same report, so that the two reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
+msgstr "C ABI（`crates/kmipkit-ffi`）を使って C で書かれた、KMIPKit の検証スイートです。`verifications/runners/rust` に対応するもので、コマンドライン、表明のファイル（`verifications/vendors`）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーの 2 つのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](1) にあります。"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Its second purpose is to prove the C ABI: every check the Rust battery makes with the Rust API is made here with the functions of `kmipkit.h`, and those of the package of crypto-agility with `kmipkit_agility.h` (`crates/kmipkit-agility-ffi`)."
 msgstr "2 つ目の目的は、C ABI を確かめることです。Rust の検証スイートが Rust の API で行うすべての検査を、ここでは `kmipkit.h` の関数で、クリプトアジリティのパッケージの検査を `kmipkit_agility.h`（`crates/kmipkit-agility-ffi`）で行います。"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "With the published package, and no source of KMIPKit nor Rust: [the page of the eight](1). With the sources of this repository:"
 msgstr "公開されたパッケージを使い、KMIPKit のソースも Rust も使わない場合: [8 つに共通のページ](1)。このリポジトリのソースを使う場合:"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "On macOS, with OpenSSL 3 from Homebrew:"
 msgstr "Homebrew の OpenSSL 3 を使う macOS では:"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Linux and macOS are the targets (gcc and clang). Windows is not: the sources use POSIX (`getpid`, `mkdir`) and the Makefile is for a Unix toolchain."
 msgstr "対象は Linux と macOS です（gcc と clang）。Windows は対象ではありません。ソースは POSIX（`getpid`、`mkdir`）を使い、Makefile は Unix のツールチェーン用です。"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "It needs a C11 compiler, the two KMIPKit libraries and their headers, and OpenSSL 3 (`libcrypto` and its headers). OpenSSL is what the battery computes with on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here); the Rust battery uses the `openssl` crate for the same. The KMIP client itself is only the C ABI."
 msgstr "必要なものは、C11 コンパイラー、KMIPKit の 2 つのライブラリとそのヘッダー、OpenSSL 3（`libcrypto` とそのヘッダー）です。OpenSSL は、サーバーのレスポンスと比較するために、検証スイートが自身の側で計算するのに使います（サーバーが作る署名はここで検証し、サーバーがラップする鍵はここでアンラップします）。Rust の検証スイートは、同じことに `openssl` クレートを使います。KMIP クライアント自体は、C ABI だけです。"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), it left objects on the server, or the constraints or the defaults of the server are not those of before."
 msgstr "`--help` で、すべてのオプションを一覧できます。Rust だけにあるものを除き、Rust の検証スイートと同じオプションで、それぞれ環境変数でも指定できます（`KMIPKIT_INTEROP_<OPTION>`）。レポートは `<output>/<name>-results.md` に書きます。サーバーが何と応答しても、検証スイートを実行できれば、プログラムは 0 で終わります。実行できなかった場合（誤ったオプション、接続できない）、サーバーにオブジェクトを残した場合、サーバーの制約またはデフォルトが以前のものと異なる場合は、1 で終わります。"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "`--suite` says what is tried, and `--list-suites` what there is: `kmip`, what the standard defines, is the default. Each suite has its own result, and a check that needs an option or an operation that is not there is *not run*, which is no failure. The suites `oasis`, `security`, `load` and `tools` are only in the program of Rust ([why](1))."
 msgstr "`--suite` は何を試すかを、`--list-suites` は何があるかを示します。標準が定めるものである `kmip` がデフォルトです。各スイートには独自の結果があり、必要なオプションまたは操作がない検査は *not run* で、失敗ではありません。スイート `oasis`、`security`、`load`、`tools` は、Rust のプログラムだけにあります（[理由](1)）。"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "With `SANITIZE=1`, run it with `ASAN_OPTIONS=detect_leaks=1` to have leaks reported at the end."
 msgstr "`SANITIZE=1` を指定した場合、終わりにリークを報告させるには、`ASAN_OPTIONS=detect_leaks=1` を指定して実行してください。"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The sources"
 msgstr "ソース"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The run: configurations, the report file"
 msgstr "実行: 構成、レポートのファイル"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The command line and its environment variables"
 msgstr "コマンドラインとその環境変数"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The claims file of a server"
 msgstr "サーバーの表明のファイル"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The suites, the tables of the report and their rows"
 msgstr "スイート、レポートの表とその行"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The constraints and the defaults of the server, before the checks and after"
 msgstr "サーバーの制約とデフォルト。検査の前と後"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The relay on this machine that cuts a connection, for the checks of what is sent again"
 msgstr "再送の検査のために接続を切る、このマシンの中継"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The TLS server on this machine whose key is in the KMS, with the PKCS#11 module (`--pkcs11-module`) as a provider of OpenSSL"
 msgstr "KMS に鍵があり、PKCS#11 モジュール（`--pkcs11-module`）を OpenSSL のプロバイダーとして使う、このマシンの TLS サーバー"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The session, the standard and the flexible way, outcomes, clean-up"
 msgstr "セッション、標準の方法と柔軟な方法、結果、後片付け"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Connecting, identification of the server, what a failed call means"
 msgstr "接続、サーバーの識別、呼び出しの失敗が意味すること"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6"
 msgstr "TLS 1.2、TLS 1.3、鍵交換 X25519MLKEM768、IPv6"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Steps many checks share: create, register, read, compare"
 msgstr "多くの検査に共通の手順: 作成、登録、読み取り、比較"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Cryptography on this side, with OpenSSL"
 msgstr "こちら側での、OpenSSL を使った暗号の処理"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "One check or more for every operation"
 msgstr "すべての操作に 1 つ以上の検査"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Batches, the Asynchronous Indicator and the Maximum Response Size"
 msgstr "バッチ、Asynchronous Indicator、Maximum Response Size"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Object types, key formats, transparent keys"
 msgstr "オブジェクトの種類、鍵の形式、透過的な鍵"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping"
 msgstr "アルゴリズム: 生成、暗号化、署名、MAC、ハッシュ、導出、ラップ"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Every attribute, set by the client and by the server"
 msgstr "クライアントが設定するものとサーバーが設定するものの、すべての属性"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "What each KMIP version defines of its own: links and groups in each, the additions of 2.1, and those of 3.0 (users, groups, credentials, key encapsulation)"
 msgstr "それぞれの KMIP バージョンが独自に定めるもの: それぞれのリンクとグループ、2.1 で加わったもの、3.0 で加わったもの（ユーザー、グループ、認証情報、鍵カプセル化）"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Crypto-agility: Re-key and where the Name goes, finding the key in use, re-encrypting in one batch, replacement links, Rotate Automatic, Quantum Safe, and whether Protect Stop Date and Set Constraints are applied, and where the Application Specific Information that kmipkit-agility writes in each object is kept"
 msgstr "クリプトアジリティ: Re-key と Name の移り先、使用中の鍵を見つけること、1 つのバッチでの再暗号化、置き換えのリンク、Rotate Automatic、Quantum Safe、Protect Stop Date と Set Constraints が適用されるか、kmipkit-agility が各オブジェクトに書く Application Specific Information がどこで保持されるか"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The package of crypto-agility, `kmipkit_agility.h`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1))"
 msgstr "サーバーに対する、クリプトアジリティのパッケージ `kmipkit_agility.h`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名（[これらの行の意味](1)）"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Where the policies of the package are kept: in the KMS, in a folder and signed, and in a central server that the program starts on this machine"
 msgstr "パッケージのポリシーの保管場所: KMS、署名付きのフォルダー、プログラムがこのマシンで起動する中央サーバー"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, the two suites, a data key used again, streams that come in pieces or fail, a large file ([what these rows are](1))"
 msgstr "サーバーに対するエンベロープ暗号化: シールと開封、変更されたバイトまたは別のコンテキストの拒否、2 つ目の鍵への再ラップ、フォルダーの `rewrap_files`、2 つのスイート、再利用するデータ鍵、細切れに届くか失敗するストリーム、大きなファイル（[これらの行の意味](1)）"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The columns of a database, the blind index, and a secret of a configuration"
 msgstr "データベースの列、ブラインドインデックス、設定のシークレット"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "A key of the KMS as what other libraries sign and decrypt with, and the keys of tokens over a change"
 msgstr "ほかのライブラリの署名と復号に使う KMS の鍵と、変更をまたぐトークンの鍵"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Keys moved to another server, wrapped for a cloud, and used after the move"
 msgstr "別のサーバーに移し、クラウド用にラップし、移送後に使う鍵"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "What the library does between the program and the server: pools, cancelling, batches, what is sent again after a lost connection, hooks, telemetry, the log, errors, calls the program writes, the listener and the profile of the server"
 msgstr "プログラムとサーバーの間でライブラリが行うこと: プール、取り消し、バッチ、接続が失われた後の再送、フック、テレメトリ、ログ、エラー、プログラムが書く呼び出し、リスナー、サーバーのプロファイル"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The suite `vendor`: what Eviden KMS (formerly Cosmian KMS) adds that no other check is near to. The rest of its rows are beside those of KMIP. The cases in files are only in Rust"
 msgstr "スイート `vendor`: Eviden KMS（旧 Cosmian KMS）が加えるもののうち、近い検査がほかにないもの。残りの行は、KMIP のものの隣にあります。ファイルのケースは Rust だけです"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Text, lists, and what the files share"
 msgstr "テキスト、一覧、ファイルが共有するもの"
 
-#: verifications/c/README.md
-msgid "[`verifications/cpp`](1) compiles `main.c`, `options.c`, `claims.c`, `catalogue.c`, `harness.c`, `settings.c`, `relay.c`, `tls.c`, `local.c`, `report.c` and `util.c` too: they make no request, and must not need `kit.h` or `checks.h`. What they ask of the server goes through the functions `connection_*` of `verify.h`, which each program has."
-msgstr "[`verifications/cpp`](1) も、`main.c`、`options.c`、`claims.c`、`catalogue.c`、`harness.c`、`settings.c`、`relay.c`、`tls.c`、`local.c`、`report.c`、`util.c` をコンパイルします。これらはリクエストを作らず、`kit.h` や `checks.h` を必要としてはなりません。サーバーに求めることは、各プログラムが持つ `verify.h` の関数 `connection_*` を通して行います。"
+#: verifications/runners/c/README.md
+msgid "[`verifications/runners/cpp`](1) compiles `main.c`, `options.c`, `claims.c`, `catalogue.c`, `harness.c`, `settings.c`, `relay.c`, `tls.c`, `local.c`, `report.c` and `util.c` too: they make no request, and must not need `kit.h` or `checks.h`. What they ask of the server goes through the functions `connection_*` of `verify.h`, which each program has."
+msgstr "[`verifications/runners/cpp`](1) も、`main.c`、`options.c`、`claims.c`、`catalogue.c`、`harness.c`、`settings.c`、`relay.c`、`tls.c`、`local.c`、`report.c`、`util.c` をコンパイルします。これらはリクエストを作らず、`kit.h` や `checks.h` を必要としてはなりません。サーバーに求めることは、各プログラムが持つ `verify.h` の関数 `connection_*` を通して行います。"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "A check is a function `bool body(session *s, const void *argument)` given to `check()`. It never frees anything: what it asks the library or the session for is kept by the session until the attempt ends. A step that fails records why and returns false, and the body returns false in turn."
 msgstr "検査は、`check()` に渡す関数 `bool body(session *s, const void *argument)` です。何かを解放することは決してありません。ライブラリまたはセッションに求めたものは、試みが終わるまでセッションが保持します。失敗した手順は理由を記録して false を返し、本体も false を返します。"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "Where it differs from the Rust battery"
 msgstr "Rust の検証スイートと異なるところ"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "The catalogue is the same, check for check, and so are the outcomes: against Eviden KMS 5.30.0 the two reports have the same numbers in every configuration, and the same lines but for the notes ([`docs/interop.md`](1)). What differs is how a note prints a value, because the C ABI gives it differently:"
 msgstr "カタログは検査ごとに同じで、結果も同じです。Eviden KMS 5.30.0 に対する 2 つのレポートは、すべての構成で同じ数字を示し、注記を除いて同じ行になります（[`docs/interop.md`](1)）。異なるのは、注記での値の表示方法です。C ABI が値を別の形で渡すためです。"
 
-#: verifications/c/README.md
+#: verifications/runners/c/README.md
 msgid "**Notes that print a value** show it as the ABI describes it (`State: Active`), not as Rust's `Debug` does (`State(Known(Active))`)."
 msgstr "**値を表示する注記** は、Rust の `Debug` の形（`State(Known(Active))`）ではなく、ABI が記述する形（`State: Active`）で示します。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "kmipkit-verify-java"
 msgstr "kmipkit-verify-java"
 
-#: verifications/java/README.md
-msgid "The verification battery of KMIPKit, written in Java on the Java binding (`bindings/java`) and its package of crypto-agility (`bindings/java-agility`). It is the counterpart of `verifications/rust` and `verifications/c`: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr "Java バインディング（`bindings/java`）とそのクリプトアジリティのパッケージ（`bindings/java-agility`）を使って Java で書かれた、KMIPKit の検証スイートです。`verifications/rust` と `verifications/c` に対応するもので、コマンドライン、表明のファイル（`verifications/claims`）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](1) にあります。"
+#: verifications/runners/java/README.md
+msgid "The verification battery of KMIPKit, written in Java on the Java binding (`bindings/java`) and its package of crypto-agility (`bindings/java-agility`). It is the counterpart of `verifications/runners/rust` and `verifications/runners/c`: the same command line, the same claims files (`verifications/vendors`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
+msgstr "Java バインディング（`bindings/java`）とそのクリプトアジリティのパッケージ（`bindings/java-agility`）を使って Java で書かれた、KMIPKit の検証スイートです。`verifications/runners/rust` と `verifications/runners/c` に対応するもので、コマンドライン、表明のファイル（`verifications/vendors`）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](1) にあります。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "Its second purpose is to prove the Java binding: every check the Rust battery makes with the Rust API is made here with the binding. The binding's guide is [`docs/java.md`](1)."
 msgstr "2 つ目の目的は、Java バインディングを確かめることです。Rust の検証スイートが Rust の API で行うすべての検査を、ここではバインディングで行います。バインディングのガイドは [`docs/java.md`](1) です。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "Java 22 or later. The jar has both inside (maven-shade-plugin), so it runs from anywhere with nothing next to it but the C libraries. It is a file of its own, next to `kmipkit-verify-classes.jar` (the battery's classes alone): each build puts in it the binding installed at that moment, so after a change of the binding, install it again and package again. Its manifest has `Enable-Native-Access: ALL-UNNAMED`, which Java reads from the jar given to `java -jar`: no `--enable-native-access` flag is needed to run it that way ([native access](1))."
 msgstr "Java 22 以降が必要です。jar には両方が入っているので（maven-shade-plugin）、C ライブラリのほかに何も隣に置かずに、どこからでも実行できます。これは `kmipkit-verify-classes.jar`（検証スイートのクラスだけ）とは別のファイルです。ビルドのたびに、その時点でインストールされているバインディングが入るので、バインディングを変更した後は、もう一度インストールし、パッケージし直してください。マニフェストには `Enable-Native-Access: ALL-UNNAMED` があり、Java は、`java -jar` に渡された jar からこれを読み取ります。この方法で実行する場合、`--enable-native-access` フラグは必要ありません（[ネイティブアクセス](1)）。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "On every change, the job `battery (Java) / Linux` of [`java.yml`](1) builds it, prints its `--help` and checks that it fails, as it must, when no server answers. Against a real server it runs [every night](2)."
 msgstr "変更のたびに、[`java.yml`](1) のジョブ `battery (Java) / Linux` がこれをビルドし、`--help` を表示し、応答するサーバーがないときに失敗するべくして失敗することを確認します。実際のサーバーに対しては、[毎晩](2)実行します。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "`--suite` says what is tried, and `--list-suites` what there is: `kmip`, what the standard defines, is the default, and with `--vendor` also `vendor`, what the product adds to it. Each suite has its own result, and a check that needs an option or an operation that is not there is *not run*, which is no failure. The suites `oasis`, `security`, `load` and `tools`, and the cases in files of `--vendor-cases`, are only in the program of Rust ([why](1), and [what else differs](2))."
 msgstr "`--suite` は何を試すかを、`--list-suites` は何があるかを示します。標準が定めるものである `kmip` がデフォルトで、`--vendor` を指定すると、製品がそれに加えるものである `vendor` も実行します。各スイートには独自の結果があり、必要なオプションまたは操作がない検査は *not run* で、失敗ではありません。スイート `oasis`、`security`、`load`、`tools` と、`--vendor-cases` のファイルのケースは、Rust のプログラムだけにあります（[理由](1)と、[ほかに異なること](2)）。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "In `src/main/java/io/github/kmipkit/verify`:"
 msgstr "`src/main/java/io/github/kmipkit/verify` の中:"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "The run: configurations, identification of the server, the report file"
 msgstr "実行: 構成、サーバーの識別、レポートのファイル"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "Connections, the standard and the flexible way, outcomes, clean-up"
 msgstr "接続、標準の方法と柔軟な方法、結果、後片付け"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "Cryptography on this side"
 msgstr "こちら側での暗号の処理"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "What each KMIP version defines of its own: KMIP 3.0's operations, users, groups, credentials and attributes"
 msgstr "それぞれの KMIP バージョンが独自に定めるもの: KMIP 3.0 の操作、ユーザー、グループ、認証情報、属性"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept"
 msgstr "時間とともに鍵とアルゴリズムを変えることがサーバーに求めるもの: Re-key で Name がどこに移るか、使用中の鍵を見つけること、平文を戻さずに 1 つのバッチで再暗号化すること（*Ephemeral*）、置き換えのリンク、自動ローテーション、*Quantum Safe*、*Protect Stop Date* と *Set Constraints* が適用されるか、`kmipkit-agility` が各オブジェクトに書く *Application Specific Information* がどこで保持されるか"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "The package of crypto-agility, `bindings/java-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures and certificates ([what these rows are](1))"
 msgstr "サーバーに対する、クリプトアジリティのパッケージ `bindings/java-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名、証明書（[これらの行の意味](1)）"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "Where policies are kept: in the KMS, signed in a folder, and in a central server that this program starts on its own machine"
 msgstr "ポリシーの保管場所: KMS、フォルダーの中の署名付きのもの、このプログラムが自身のマシンで起動する中央サーバー"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "A key of the server as a `PrivateKey` of the JDK: signatures, RSA-OAEP, a certificate request and a TLS server; and the keys of tokens over a change"
 msgstr "JDK の `PrivateKey` としてのサーバーの鍵: 署名、RSA-OAEP、証明書の要求、TLS サーバー。変更をまたぐトークンの鍵"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "Keys that go to another place: wrapped for a cloud, and moved to a second server"
 msgstr "ほかの場所に移る鍵: クラウド用にラップしたものと、2 つ目のサーバーに移したもの"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "What a product adds to KMIP and no other check is near to; the rest of the suite `vendor` is beside the checks of KMIP"
 msgstr "製品が KMIP に加えるもののうち、近い検査がほかにないもの。スイート `vendor` の残りは、KMIP の検査の隣にあります"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "A check is a `Session.Body` given to `session.check(area, row, variant, sent, body)`; the first `Fail` it throws is its outcome. The objects it creates are tracked by the session and revoked and destroyed when it ends."
 msgstr "検査は、`session.check(area, row, variant, sent, body)` に渡す `Session.Body` です。最初にスローした `Fail` が、その結果になります。作るオブジェクトはセッションが追跡し、終わるときに失効させ、破棄します。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "The battery computes on its own side what it compares with the server's answers (a signature the server makes is verified here, a key it wraps is unwrapped here). The Rust battery uses OpenSSL; this one uses the JDK (JCA) for everything it has: hashes, HMAC, AES in GCM, CBC, ECB, CTR, CFB and OFB, ChaCha20 and ChaCha20-Poly1305, 3DES, AES key wrap (RFC 3394 and 5649), RSA (PKCS #1 v1.5, OAEP, PSS signing), DSA, EdDSA, X25519, PKCS #12."
 msgstr "検証スイートは、サーバーのレスポンスと比較するものを、自身の側で計算します（サーバーが作る署名はここで検証し、サーバーがラップする鍵はここでアンラップします）。Rust の検証スイートは OpenSSL を使います。こちらは、JDK（JCA）にあるすべてについて JDK を使います: ハッシュ、HMAC、AES の GCM、CBC、ECB、CTR、CFB、OFB、ChaCha20 と ChaCha20-Poly1305、3DES、AES 鍵ラップ（RFC 3394 と 5649）、RSA（PKCS #1 v1.5、OAEP、PSS の署名）、DSA、EdDSA、X25519、PKCS #12。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "What the JDK lacks is written here, small and checked against the test vectors of its standard, rather than adding a dependency:"
 msgstr "JDK にないものは、依存関係を加えずにここに書きました。小さく、標準のテストベクトルで確認しています。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "AES-CMAC, AES-XTS and AES-CCM: the JDK has none of them."
 msgstr "AES-CMAC、AES-XTS、AES-CCM: JDK にはどれもありません。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "PBKDF2 over any bytes (the JDK takes the password as characters) and HKDF (the JDK's key derivation API is newer than Java 22)."
 msgstr "任意のバイト列に対する PBKDF2（JDK はパスワードを文字として受け取ります）と HKDF（JDK の鍵導出 API は Java 22 より新しいものです）。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "RSA-PSS verification with any salt length, as OpenSSL's \"auto\" does (the JDK checks one salt length given in advance), and the primes of an RSA key from n, e and d."
 msgstr "OpenSSL の「auto」のように、任意のソルト長での RSA-PSS の検証（JDK は、事前に指定した 1 つのソルト長を検査します）と、n、e、d から求める RSA の鍵の素数。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "Elliptic curves P-256, P-384, P-521 and secp256k1 (`Ec.java`): the JDK dropped secp256k1, and one implementation keeps the handling of EC keys the same for all four. It is not constant-time: it computes only with public keys and the battery's own throwaway keys."
 msgstr "楕円曲線 P-256、P-384、P-521、secp256k1（`Ec.java`）: JDK は secp256k1 を廃止しました。1 つの実装にすると、4 つすべてで EC の鍵の扱いが同じになります。定数時間ではありません。計算に使うのは、公開鍵と、検証スイート自身の使い捨ての鍵だけです。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "DER, X.509 certificates and PKCS #10 requests (`Der.java`): the JDK reads certificates but cannot build them."
 msgstr "DER、X.509 証明書、PKCS #10 の要求（`Der.java`）: JDK は証明書を読み取れますが、組み立てられません。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "The catalogue is the same, check for check, and so are the outcomes: against Eviden KMS (formerly Cosmian KMS) 5.30.0 the three reports have the same numbers in every configuration. Like the C battery, it says one thing differently from the Rust one, because the C ABI under the binding gives it differently:"
 msgstr "カタログは検査ごとに同じで、結果も同じです。Eviden KMS（旧 Cosmian KMS）5.30.0 に対する 3 つのレポートは、すべての構成で同じ数字を示します。C の検証スイートと同じように、Rust のものと示し方が異なるところが 1 つあります。バインディングの下の C ABI が、別の形で渡すためです。"
 
-#: verifications/java/README.md
+#: verifications/runners/java/README.md
 msgid "Against the C battery's report, the Java one differs only in the values the server makes anew each run (dates, random bytes) and the line that names the program."
 msgstr "C の検証スイートのレポートと異なるのは、サーバーが実行ごとに新しく作る値（日付、ランダムなバイト列）と、プログラムの名前を示す行だけです。"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "kmipkit-verify-csharp"
 msgstr "kmipkit-verify-csharp"
 
-#: verifications/csharp/README.md
-msgid "The verification battery of KMIPKit, written in C# on the C# (.NET 8) binding (`bindings/csharp`) and its package of crypto-agility (`bindings/csharp-agility`). It is the counterpart of `verifications/rust`, `verifications/c`, `verifications/cpp`, `verifications/go`, `verifications/java`, `verifications/python` and `verifications/node`: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr "C#（.NET 8）バインディング（`bindings/csharp`）とそのクリプトアジリティのパッケージ（`bindings/csharp-agility`）を使って C# で書かれた、KMIPKit の検証スイートです。`verifications/rust`、`verifications/c`、`verifications/cpp`、`verifications/go`、`verifications/java`、`verifications/python`、`verifications/node` に対応するもので、コマンドライン、表明のファイル（`verifications/claims`）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](1) にあります。"
+#: verifications/runners/csharp/README.md
+msgid "The verification battery of KMIPKit, written in C# on the C# (.NET 8) binding (`bindings/csharp`) and its package of crypto-agility (`bindings/csharp-agility`). It is the counterpart of `verifications/runners/rust`, `verifications/runners/c`, `verifications/runners/cpp`, `verifications/runners/go`, `verifications/runners/java`, `verifications/runners/python` and `verifications/runners/node`: the same command line, the same claims files (`verifications/vendors`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
+msgstr "C#（.NET 8）バインディング（`bindings/csharp`）とそのクリプトアジリティのパッケージ（`bindings/csharp-agility`）を使って C# で書かれた、KMIPKit の検証スイートです。`verifications/runners/rust`、`verifications/runners/c`、`verifications/runners/cpp`、`verifications/runners/go`、`verifications/runners/java`、`verifications/runners/python`、`verifications/runners/node` に対応するもので、コマンドライン、表明のファイル（`verifications/vendors`）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](1) にあります。"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "Its second purpose is to prove the C# binding: every check the Rust battery makes with the Rust API is made here with the binding. The binding's guide is [`docs/csharp.md`](1)."
 msgstr "2 つ目の目的は、C# バインディングを確かめることです。Rust の検証スイートが Rust の API で行うすべての検査を、ここではバインディングで行います。バインディングのガイドは [`docs/csharp.md`](1) です。"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid ".NET 8 or later, with zero external NuGet dependencies: it references only the projects of the two packages, which are built with it."
 msgstr ".NET 8 以降が必要で、外部の NuGet の依存関係はありません。参照するのは、いっしょにビルドされる 2 つのパッケージのプロジェクトだけです。"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), left objects on the server, or the constraints or the defaults of the server are not those of before."
 msgstr "`--help` で、すべてのオプションを一覧できます。Rust だけにあるものを除き、Rust の検証スイートと同じオプションで、それぞれ環境変数でも指定できます（`KMIPKIT_INTEROP_<OPTION>`）。レポートは `<output>/<name>-results.md` に書きます。サーバーが何と応答しても、検証スイートを実行できれば、プログラムは 0 で終わります。実行できなかった場合（誤ったオプション、接続できない）、サーバーにオブジェクトを残した場合、サーバーの制約またはデフォルトが以前のものと異なる場合は、1 で終わります。"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "`--suite` says what is tried, and `--list-suites` what there is: `kmip`, what the standard defines, is the default, and `vendor`, what a product adds, runs too with `--vendor`. Each suite has its own result, and a check that needs an option or an operation that is not there is *not run*, which is no failure. The suites `oasis`, `security`, `load` and `tools` are only in the program of Rust ([why](1))."
 msgstr "`--suite` は何を試すかを、`--list-suites` は何があるかを示します。標準が定めるものである `kmip` がデフォルトで、`--vendor` を指定すると、製品が加えるものである `vendor` も実行します。各スイートには独自の結果があり、必要なオプションまたは操作がない検査は *not run* で、失敗ではありません。スイート `oasis`、`security`、`load`、`tools` は、Rust のプログラムだけにあります（[理由](1)）。"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "In `KmipKit.Verify/`:"
 msgstr "`KmipKit.Verify/` の中:"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "A folder for the files of a check, the data of the common tests and the post-quantum keys to register"
 msgstr "検査のファイルのためのフォルダー、共通のテストのデータ、登録する耐量子の鍵"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "Batches, the Asynchronous Indicator, the Maximum Response Size and the Client Correlation Value"
 msgstr "バッチ、Asynchronous Indicator、Maximum Response Size、Client Correlation Value"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "The package of crypto-agility, `bindings/csharp-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures, the certificates that end soon and one issued again ([what these rows are](1))"
 msgstr "サーバーに対する、クリプトアジリティのパッケージ `bindings/csharp-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名、期限が近い証明書と、発行し直した証明書（[これらの行の意味](1)）"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "Where the policies are kept: in the KMS, in a signed folder, and in a central server of this machine. .NET 8 has no Ed25519, so the key that signs them is ECDSA P-256"
 msgstr "ポリシーの保管場所: KMS、署名付きのフォルダー、このマシンの中央サーバー。.NET 8 に Ed25519 はないので、署名する鍵は ECDSA P-256 です"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "Envelope encryption against the server: values, streams, files, and the change of key ([what these rows are](1)). A `Stream` of .NET takes all it is given or fails, so the row of a writer that takes a part is not run"
 msgstr "サーバーに対するエンベロープ暗号化: 値、ストリーム、ファイル、鍵の変更（[これらの行の意味](1)）。.NET の `Stream` は渡されたすべてを受け取るか失敗するので、一部だけを受け取るライターの行は実行しません"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "The columns of a database, the index to find them by, and the secrets of a configuration, with the packages this program has: what `KmipKit.AspNetCore` puts in Entity Framework Core and in `IConfiguration` has its own tests"
 msgstr "データベースの列、それを見つけるためのインデックス、設定のシークレット。このプログラムが持つパッケージで行います。`KmipKit.AspNetCore` が Entity Framework Core と `IConfiguration` に加えるものには、独自のテストがあります"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "A key of the KMS as the `RSA` and the `ECDsa` of .NET, and the keys of tokens. The row of the TLS server is not run: `SslStream` takes no such key in .NET 8, and the TLS of Bouncy Castle is a package that this program does not have"
 msgstr ".NET の `RSA` と `ECDsa` としての KMS の鍵と、トークンの鍵。TLS サーバーの行は実行しません。.NET 8 の `SslStream` はそのような鍵を受け取らず、Bouncy Castle の TLS は、このプログラムにないパッケージです"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "A key wrapped for a cloud, and keys moved to a second server"
 msgstr "クラウド用にラップした鍵と、2 つ目のサーバーに移した鍵"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "What the library does between the program and the server: pools, cancelling, batches, what is sent again, hooks, the log, errors, the listener and the profile"
 msgstr "プログラムとサーバーの間でライブラリが行うこと: プール、取り消し、バッチ、再送、フック、ログ、エラー、リスナー、プロファイル"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "What Eviden KMS (formerly Cosmian KMS) adds to KMIP that no other check is near to. The cases in files (`--vendor-cases`) are only in the program of Rust"
 msgstr "Eviden KMS（旧 Cosmian KMS）が KMIP に加えるもののうち、近い検査がほかにないもの。ファイルのケース（`--vendor-cases`）は、Rust のプログラムだけにあります"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "The relay of this program that loses connections for `Checks/ClientChecks.cs`"
 msgstr "`Checks/ClientChecks.cs` のために接続を切る、このプログラムの中継"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "A check is a `Session.Body` given to `session.Check(area, row, variant, sent, body)`; the first `Fail` it throws is its outcome. The objects it creates are tracked by the session and revoked and destroyed when it ends."
 msgstr "検査は、`session.Check(area, row, variant, sent, body)` に渡す `Session.Body` です。最初にスローした `Fail` が、その結果になります。作るオブジェクトはセッションが追跡し、終わるときに失効させ、破棄します。"
 
-#: verifications/csharp/README.md
+#: verifications/runners/csharp/README.md
 msgid "The battery computes on its own side what it compares with the server's answers (a signature the server makes is verified here, a key it wraps is unwrapped here). It uses .NET 8 `System.Security.Cryptography` (MD5, SHA-1, SHA-256, SHA-384, SHA-512, AES-ECB, AES-CBC, AES-GCM, 3DES-CBC, RSA, DSA, ECDsa, X.509 PKCS #12 export) and small self-contained implementations for what .NET 8 does not expose directly (SHA-224, SHA-512/224, SHA-512/256, SHA-3, HMAC, AES-CTR/CFB/OFB/CMAC/XTS/CCM, AES Key Wrap RFC 3394/5649, ChaCha20/ChaCha20-Poly1305, PBKDF2 over raw bytes, HKDF, RSA-PSS auto salt length verification, prime-field EC including secp256k1, Ed25519/Ed448 verification, and ASN.1 DER)."
 msgstr "検証スイートは、サーバーのレスポンスと比較するものを、自身の側で計算します（サーバーが作る署名はここで検証し、サーバーがラップする鍵はここでアンラップします）。.NET 8 の `System.Security.Cryptography`（MD5、SHA-1、SHA-256、SHA-384、SHA-512、AES-ECB、AES-CBC、AES-GCM、3DES-CBC、RSA、DSA、ECDsa、X.509 PKCS #12 のエクスポート）を使います。.NET 8 が直接提供しないものには、小さな独自の実装を使います（SHA-224、SHA-512/224、SHA-512/256、SHA-3、HMAC、AES-CTR/CFB/OFB/CMAC/XTS/CCM、AES Key Wrap RFC 3394/5649、ChaCha20/ChaCha20-Poly1305、生のバイト列に対する PBKDF2、HKDF、ソルト長を自動で求める RSA-PSS の検証、secp256k1 を含む素体の EC、Ed25519/Ed448 の検証、ASN.1 DER）。"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "kmipkit-verify-cpp"
 msgstr "kmipkit-verify-cpp"
 
-#: verifications/cpp/README.md
-msgid "The verification battery of KMIPKit, written in C++20 on the C++ binding (`bindings/cpp`, `kmipkit::cpp`) and its package of crypto-agility (`bindings/cpp-agility`, `kmipkit::agility_cpp`). It is the counterpart of `verifications/rust`: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same Markdown report, so that reports from every language can be compared row by row. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr "C++ バインディング（`bindings/cpp`、`kmipkit::cpp`）とそのクリプトアジリティのパッケージ（`bindings/cpp-agility`、`kmipkit::agility_cpp`）を使って C++20 で書かれた、KMIPKit の検証スイートです。`verifications/rust` に対応するもので、コマンドライン、表明のファイル（`verifications/claims`）、検査のカタログ、Markdown のレポートは同じです。そのため、すべての言語のレポートを行ごとに比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](1) にあります。"
+#: verifications/runners/cpp/README.md
+msgid "The verification battery of KMIPKit, written in C++20 on the C++ binding (`bindings/cpp`, `kmipkit::cpp`) and its package of crypto-agility (`bindings/cpp-agility`, `kmipkit::agility_cpp`). It is the counterpart of `verifications/runners/rust`: the same command line, the same claims files (`verifications/vendors`), the same catalogue of checks and the same Markdown report, so that reports from every language can be compared row by row. What the battery is and how to read its report is in [`../README.md`](1)."
+msgstr "C++ バインディング（`bindings/cpp`、`kmipkit::cpp`）とそのクリプトアジリティのパッケージ（`bindings/cpp-agility`、`kmipkit::agility_cpp`）を使って C++20 で書かれた、KMIPKit の検証スイートです。`verifications/runners/rust` に対応するもので、コマンドライン、表明のファイル（`verifications/vendors`）、検査のカタログ、Markdown のレポートは同じです。そのため、すべての言語のレポートを行ごとに比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](1) にあります。"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "Its second purpose is to exercise the C++ binding end to end against real KMIP servers: every request a check makes goes through it, never through the C API."
 msgstr "2 つ目の目的は、C++ バインディング全体を、実際の KMIP サーバーに対して動かすことです。検査が行うすべてのリクエストはバインディングを通り、C API を通ることは決してありません。"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "With AddressSanitizer and UndefinedBehaviorSanitizer:"
 msgstr "AddressSanitizer と UndefinedBehaviorSanitizer を使う場合:"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "It needs a C++20 compiler with `std::format` (CI builds it with the GCC of `ubuntu-latest`), a C11 compiler, CMake 3.21+, the KMIPKit C libraries (`kmipkit_c` and `kmipkit_agility_c`), and OpenSSL 3 (`libcrypto` and headers) for local cryptographic cross-checking."
 msgstr "必要なものは、`std::format` のある C++20 コンパイラー（CI は `ubuntu-latest` の GCC でビルドします）、C11 コンパイラー、CMake 3.21+、KMIPKit の C ライブラリ（`kmipkit_c` と `kmipkit_agility_c`）、手元での暗号の照合に使う OpenSSL 3（`libcrypto` とヘッダー）です。"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "`--help` lists every option; each one can also be passed via the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), it left objects on the server, or the constraints or the defaults of the server are not those of before."
 msgstr "`--help` で、すべてのオプションを一覧できます。それぞれ環境変数でも指定できます（`KMIPKIT_INTEROP_<OPTION>`）。レポートは `<output>/<name>-results.md` に書きます。サーバーが何と応答しても、検証スイートを実行できれば、プログラムは 0 で終わります。実行できなかった場合（誤ったオプション、接続できない）、サーバーにオブジェクトを残した場合、サーバーの制約またはデフォルトが以前のものと異なる場合は、1 で終わります。"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "Sources"
 msgstr "ソース"
 
-#: verifications/cpp/README.md
-msgid "What makes no KMIP request is not written again: `CMakeLists.txt` compiles the files of [`verifications/c`](1) that hold it, so the options, the records and the report are the same by construction."
-msgstr "KMIP のリクエストを作らないものは、書き直していません。`CMakeLists.txt` が、それを持つ [`verifications/c`](1) のファイルをコンパイルするので、オプション、記録、レポートは、作りからして同じです。"
+#: verifications/runners/cpp/README.md
+msgid "What makes no KMIP request is not written again: `CMakeLists.txt` compiles the files of [`verifications/runners/c`](1) that hold it, so the options, the records and the report are the same by construction."
+msgstr "KMIP のリクエストを作らないものは、書き直していません。`CMakeLists.txt` が、それを持つ [`verifications/runners/c`](1) のファイルをコンパイルするので、オプション、記録、レポートは、作りからして同じです。"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "From `../c`"
 msgstr "`../c` から"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "Entry point, transport and version loop, writing the report"
 msgstr "エントリポイント、トランスポートとバージョンのループ、レポートの書き出し"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "Command-line flags and `KMIPKIT_INTEROP_*` environment variables"
 msgstr "コマンドラインのフラグと `KMIPKIT_INTEROP_*` 環境変数"
 
-#: verifications/cpp/README.md
-msgid "Claims file parser (`verifications/claims/*.claims`)"
-msgstr "表明のファイルのパーサー（`verifications/claims/*.claims`）"
+#: verifications/runners/cpp/README.md
+msgid "Claims file parser (`verifications/vendors/*.claims`)"
+msgstr "表明のファイルのパーサー（`verifications/vendors/*.claims`）"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "The suites, the tables of the report and all their rows"
 msgstr "スイート、レポートの表とそのすべての行"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "Standard and flexible ways, outcomes, records, clean-up"
 msgstr "標準の方法と柔軟な方法、結果、記録、後片付け"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "Local OpenSSL 3 cryptography, to check what the server answers"
 msgstr "サーバーのレスポンスを確認するための、手元の OpenSSL 3 による暗号の処理"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "The Markdown report, and texts"
 msgstr "Markdown のレポートとテキスト"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "`Session` and `Fail`, and the connection: the functions `connection_*` that `../c/verify.h` asks of each program"
 msgstr "`Session` と `Fail`、接続: `../c/verify.h` が各プログラムに求める関数 `connection_*`"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "Steps many checks share: create, activate, register, read, compare"
 msgstr "多くの検査に共通の手順: 作成、アクティブ化、登録、読み取り、比較"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "Reading the constraints and the defaults, and putting them back"
 msgstr "制約とデフォルトを読み取り、元に戻すこと"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "What the files of checks use of each other"
 msgstr "検査のファイルが互いに使うもの"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "The checks: connection, messages, operations, objects, algorithms, attributes, versions, crypto-agility, the package of crypto-agility (`checks_policies.cpp`: [what its rows are](1)), where its policies are kept (`checks_policy_places.cpp`: in the KMS, signed, and in a central server that the program starts), envelope encryption (`checks_envelope.cpp`: [what its rows are](2)), the columns of a database, the blind index and the secrets of a configuration (`checks_data.cpp`), signing with a key of the KMS (`checks_signing.cpp`), keys moved to another server or wrapped for a cloud (`checks_transfer.cpp`), and what the library does between the program and the server: pools, cancelling, batches, lost connections, hooks, the log, errors, the listener and the profile (`checks_client.cpp`), and what a product adds to KMIP (`checks_vendor.cpp`; the cases in files are only in Rust). Each is the counterpart of the C file of the same name, with the same checks in the same order"
 msgstr "検査です。接続、メッセージ、操作、オブジェクト、アルゴリズム、属性、バージョン、クリプトアジリティ、クリプトアジリティのパッケージ（`checks_policies.cpp`: [行の意味](1)）、そのポリシーの保管場所（`checks_policy_places.cpp`: KMS、署名付き、プログラムが起動する中央サーバー）、エンベロープ暗号化（`checks_envelope.cpp`: [行の意味](2)）、データベースの列とブラインドインデックスと設定のシークレット（`checks_data.cpp`）、KMS の鍵による署名（`checks_signing.cpp`）、別のサーバーに移した鍵とクラウド用にラップした鍵（`checks_transfer.cpp`）、プログラムとサーバーの間でライブラリが行うこと（プール、取り消し、バッチ、失われた接続、フック、ログ、エラー、リスナー、プロファイル。`checks_client.cpp`）、製品が KMIP に加えるもの（`checks_vendor.cpp`。ファイルのケースは Rust だけ）です。それぞれが同じ名前の C のファイルに対応し、同じ検査を同じ順序で持ちます"
 
-#: verifications/cpp/README.md
+#: verifications/runners/cpp/README.md
 msgid "A check is a function `void body(Session&)` given to `Session::check()`. It passes if it returns; a step that fails throws `Fail`, which says why."
 msgstr "検査は、`Session::check()` に渡す関数 `void body(Session&)` です。戻れば合格です。失敗した手順は `Fail` をスローし、それが理由を示します。"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "kmipkit-verify-python"
 msgstr "kmipkit-verify-python"
 
-#: verifications/python/README.md
-msgid "The verification battery of KMIPKit, written in Python on the package `kmipkit` ([`bindings/python`](1)) and, for crypto-agility, `kmipkit-agility` ([`bindings/python-agility`](2)). It is the counterpart of [`verifications/rust`](3) and [`verifications/c`](4): the same command line, the same claims files ([`verifications/claims`](5)), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](6)."
-msgstr "パッケージ `kmipkit`（[`bindings/python`](1)）と、クリプトアジリティには `kmipkit-agility`（[`bindings/python-agility`](2)）を使って Python で書かれた、KMIPKit の検証スイートです。[`verifications/rust`](3) と [`verifications/c`](4) に対応するもので、コマンドライン、表明のファイル（[`verifications/claims`](5)）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](6) にあります。"
+#: verifications/runners/python/README.md
+msgid "The verification battery of KMIPKit, written in Python on the package `kmipkit` ([`bindings/python`](1)) and, for crypto-agility, `kmipkit-agility` ([`bindings/python-agility`](2)). It is the counterpart of [`verifications/runners/rust`](3) and [`verifications/runners/c`](4): the same command line, the same claims files ([`verifications/vendors`](5)), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](6)."
+msgstr "パッケージ `kmipkit`（[`bindings/python`](1)）と、クリプトアジリティには `kmipkit-agility`（[`bindings/python-agility`](2)）を使って Python で書かれた、KMIPKit の検証スイートです。[`verifications/runners/rust`](3) と [`verifications/runners/c`](4) に対応するもので、コマンドライン、表明のファイル（[`verifications/vendors`](5)）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](6) にあります。"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "Its second purpose is to prove the Python package: every check the Rust battery makes with the Rust API is made here with the Python one. How the package is used is in its guide, [`docs/python.md`](1); how it finds the library named below, in [install](2)."
 msgstr "2 つ目の目的は、Python のパッケージを確かめることです。Rust の検証スイートが Rust の API で行うすべての検査を、ここでは Python のもので行います。パッケージの使い方はガイド [`docs/python.md`](1) に、下に示すライブラリの見つけ方は[インストール](2)にあります。"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "It needs Python 3.10 or later, the KMIPKit packages and libraries, and the package `cryptography`, which is what the battery computes with on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here); the Rust battery uses the `openssl` crate and the C battery OpenSSL for the same. The KMIP client itself is only `kmipkit`, which needs nothing. An installation made before the battery used `kmipkit-agility` needs the second `uv pip install` again."
 msgstr "必要なものは、Python 3.10 以降、KMIPKit のパッケージとライブラリ、パッケージ `cryptography` です。最後のものは、サーバーのレスポンスと比較するために、検証スイートが自身の側で計算するのに使います（サーバーが作る署名はここで検証し、サーバーがラップする鍵はここでアンラップします）。同じことに、Rust の検証スイートは `openssl` クレートを、C の検証スイートは OpenSSL を使います。KMIP クライアント自体は `kmipkit` だけで、これは何も必要としません。検証スイートが `kmipkit-agility` を使うようになる前に作った環境では、2 つ目の `uv pip install` をもう一度実行する必要があります。"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "`python -m kmipkit_verify` is the same program. `--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), left objects on the server, or left it with other constraints or defaults."
 msgstr "`python -m kmipkit_verify` は、同じプログラムです。`--help` で、すべてのオプションを一覧できます。Rust だけにあるものを除き、Rust の検証スイートと同じオプションで、それぞれ環境変数でも指定できます（`KMIPKIT_INTEROP_<OPTION>`）。レポートは `<output>/<name>-results.md` に書きます。サーバーが何と応答しても、検証スイートを実行できれば、プログラムは 0 で終わります。実行できなかった場合（誤ったオプション、接続できない）、サーバーにオブジェクトを残した場合、サーバーを別の制約またはデフォルトの状態で残した場合は、1 で終わります。"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "`--suite` chooses what is verified, and `--list-suites` shows what there is to choose; without it, the suite is `kmip`, and `vendor` too with `--vendor`. The suites that only the program of Rust has are named there, and refused here:"
 msgstr "`--suite` は何を検証するかを選び、`--list-suites` は選べるものを示します。指定しなければ、スイートは `kmip` で、`--vendor` を指定すると `vendor` も実行します。Rust のプログラムだけが持つスイートは、そこに名前がありますが、ここでは拒否されます。"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "The constraints and defaults of the server, before and after"
 msgstr "サーバーの制約とデフォルト。前と後"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "The tables of the report and their rows"
 msgstr "レポートの表とその行"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "Cryptography on this side, with `cryptography`"
 msgstr "こちら側での、`cryptography` を使った暗号の処理"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "One check or more for every operation; from 1.3.0 on, *Import* and *Register* of [a key of another server](1)"
 msgstr "すべての操作に 1 つ以上の検査。1.3.0 以降は、[別のサーバーの鍵](1)の *Import* と *Register* も"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "Algorithms: generation, encryption, signature, MAC, hash, derivation, wrapping; from 1.3.0 on, tokens signed with `JwsKey` ([what these rows are](1)), signing a digest, and wrapping a key for a cloud"
 msgstr "アルゴリズム: 生成、暗号化、署名、MAC、ハッシュ、導出、ラップ。1.3.0 以降は、`JwsKey` で署名したトークン（[これらの行の意味](1)）、ダイジェストの署名、クラウド用の鍵のラップも"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "What each KMIP version defines of its own, and what KMIP 3.0 adds"
 msgstr "それぞれの KMIP バージョンが独自に定めるものと、KMIP 3.0 が加えるもの"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)"
 msgstr "クリプトアジリティ: Re-key で Name がどこに移るか、使用中の鍵を見つけること、平文を戻さずに 1 つのバッチで再暗号化すること（*Ephemeral*）、置き換えのリンク、自動ローテーション、*Quantum Safe*、*Protect Stop Date* と *Set Constraints* が適用されるか、`kmipkit-agility` が各オブジェクトに書く *Application Specific Information* がどこで保持されるか（2 つのインスタンス、長いテキスト、鍵ペアの共通属性、*Register*、*Re-key*）"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "The package of crypto-agility, `kmipkit_agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1)); from 1.3.0 on, the certificates that end soon and their renewal ([certificates](2))"
 msgstr "サーバーに対する、クリプトアジリティのパッケージ `kmipkit_agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名（[これらの行の意味](1)）。1.3.0 以降は、期限が近い証明書とその更新も（[証明書](2)）"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "Where policies are kept: in the KMS, signed in a folder, in those of `--policy`, and in a central server that the program starts on its own machine"
 msgstr "ポリシーの保管場所: KMS、フォルダーの中の署名付きのもの、`--policy` のもの、プログラムが自身のマシンで起動する中央サーバー"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, streams, files and data keys used again ([what these rows are](1))"
 msgstr "サーバーに対するエンベロープ暗号化: シールと開封、変更されたバイトまたは別のコンテキストの拒否、2 つ目の鍵への再ラップ、フォルダーの `rewrap_files`、ストリーム、ファイル、再利用するデータ鍵（[これらの行の意味](1)）"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "The suite `data`: a column, a blind index and a secret of the configuration"
 msgstr "スイート `data`: 列、ブラインドインデックス、設定のシークレット"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "The suite `signing`: the keys of tokens over a change, and a key of the KMS as a private key of the package `cryptography`. `ssl` takes no such key: the TLS server is another process, with the PKCS#11 module that `--pkcs11-module` names, and is not run without it"
 msgstr "スイート `signing`: 変更をまたぐトークンの鍵と、パッケージ `cryptography` の秘密鍵としての KMS の鍵。`ssl` はそのような鍵を受け取りません。TLS サーバーは別のプロセスで、`--pkcs11-module` で指定した PKCS#11 モジュールを使い、それがなければ実行しません"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "The suite `transfer`: keys wrapped for the clouds, and keys moved within the server and to that of `--to-host`"
 msgstr "スイート `transfer`: クラウド用にラップした鍵と、サーバーの中で、また `--to-host` のサーバーに移した鍵"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "The suite `client`: pools, cancelling, batches, lost connections, hooks, errors, calls, the listener and the profiles"
 msgstr "スイート `client`: プール、取り消し、バッチ、失われた接続、フック、エラー、呼び出し、リスナー、プロファイル"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "The suite `vendor`: what the product that `--vendor` names adds to KMIP; the rows of its algorithms are beside those of KMIP. The cases in files are only in Rust"
 msgstr "スイート `vendor`: `--vendor` で指定した製品が KMIP に加えるもの。そのアルゴリズムの行は、KMIP のものの隣にあります。ファイルのケースは Rust だけです"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "A check is a function `body(s: Session, argument) -> bool` given to `Session.check()`. Every step that can fail returns a false value (`False`, or `None` where it gives something) after recording why in the session; the first failure is the one that counts. Code adapted to one server carries an `INTEROP` block, as in the other batteries."
 msgstr "検査は、`Session.check()` に渡す関数 `body(s: Session, argument) -> bool` です。失敗しうるすべての手順は、理由をセッションに記録した後、偽の値（`False`、または何かを返すものでは `None`）を返します。数えるのは最初の失敗です。1 つのサーバーに合わせたコードには、ほかの検証スイートと同じように `INTEROP` ブロックが付いています。"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "Checking the code"
 msgstr "コードの検査"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "CI (the `checks` and `verifier` jobs of [`python.yml`](1)) runs these, installs the battery, reads its `--help` and checks that it fails as it should without a server. Against a server it runs [every night](2)."
 msgstr "CI（[`python.yml`](1) のジョブ `checks` と `verifier`）は、これらを実行し、検証スイートをインストールし、`--help` を読み取り、サーバーがないときに失敗するべくして失敗することを確認します。サーバーに対しては、[毎晩](2)実行します。"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "The last runs, against each server, are in [the status of the battery](1). The first ones of this program:"
 msgstr "各サーバーに対する最後の実行は、[検証スイートの状態](1)にあります。このプログラムの最初の実行:"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "Eviden KMS (formerly Cosmian KMS) 5.30.0; KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS"
 msgstr "Eviden KMS（旧 Cosmian KMS）5.30.0。TTLV/TLS、TTLV/HTTPS、JSON/HTTPS での KMIP 2.0 と 2.1"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "The counts of every configuration are those of the Rust and C batteries (3216 checks: 2038 pass, 360 pass only the flexible way, 458 refused, 30 library errors, 243 wrong results, 87 not in the version, 0 transport errors). The report differs from the C one only in the lines naming the program, the dates and random values the server returned, and one note: `cryptography` cannot read an SLH-DSA public key, which OpenSSL 3.5 can."
 msgstr "すべての構成の数は、Rust と C の検証スイートのものと同じです（3216 の検査: 2038 が合格、360 が柔軟な方法でだけ合格、458 が拒否、30 がライブラリのエラー、243 が誤った結果、87 がそのバージョンにないもの、0 がトランスポートのエラー）。C のレポートと異なるのは、プログラムの名前を示す行、サーバーが返した日付とランダムな値、1 つの注記だけです。`cryptography` は SLH-DSA の公開鍵を読み取れませんが、OpenSSL 3.5 は読み取れます。"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "Eviden KMS 5.30.0, the same configurations; masks written by name by default, and when both ways fail the flexible way's outcome recorded"
 msgstr "Eviden KMS 5.30.0、同じ構成。デフォルトではマスクを名前で書き、両方の方法が失敗した場合は柔軟な方法の結果を記録"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "The report is the Rust one, line for line but for the notes (3216 checks: 1662 pass, 736 pass only the flexible way, 416 refused, 4 library errors, 311 wrong results, 87 not in the version, 0 transport errors), and the C one but for the values the server makes anew in each run."
 msgstr "レポートは、注記を除いて Rust のものと 1 行ずつ同じで（3216 の検査: 1662 が合格、736 が柔軟な方法でだけ合格、416 が拒否、4 がライブラリのエラー、311 が誤った結果、87 がそのバージョンにないもの、0 がトランスポートのエラー）、サーバーが実行ごとに新しく作る値を除いて C のものと同じです。"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "Eviden KMS 5.30.0, the same configurations, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
 msgstr "Eviden KMS 5.30.0、同じ構成。表 *Crypto-agility* と、`X25519MLKEM768` を使う TLS 1.3 を含む"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other four languages (3588 checks: 1756 pass, 765 pass only the flexible way, 437 refused, 4 library errors, 320 wrong results, 306 not in the version, 0 transport errors)."
 msgstr "`cargo xtask verify`: すべての検査が、ほかの 4 つの言語と同じ結果です（3588 の検査: 1756 が合格、765 が柔軟な方法でだけ合格、437 が拒否、4 がライブラリのエラー、320 が誤った結果、306 がそのバージョンにないもの、0 がトランスポートのエラー）。"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "Eviden KMS 5.30.0, the same configurations, with the checks of *Application Specific Information* (the mark of `kmipkit-agility`)"
 msgstr "Eviden KMS 5.30.0、同じ構成。*Application Specific Information*（`kmipkit-agility` のマーク）の検査を含む"
 
-#: verifications/python/README.md
+#: verifications/runners/python/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other four languages (3618 checks: 1772 pass, 773 pass only the flexible way, 443 refused, 4 library errors, 320 wrong results, 306 not in the version, 0 transport errors)."
 msgstr "`cargo xtask verify`: すべての検査が、ほかの 4 つの言語と同じ結果です（3618 の検査: 1772 が合格、773 が柔軟な方法でだけ合格、443 が拒否、4 がライブラリのエラー、320 が誤った結果、306 がそのバージョンにないもの、0 がトランスポートのエラー）。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "kmipkit-verify-go"
 msgstr "kmipkit-verify-go"
 
-#: verifications/go/README.md
-msgid "The verification battery of KMIPKit, written in Go with the Go package (`bindings/go`). It is the counterpart of `verifications/rust` and of those of the other languages: the same command line, the same claims files (`verifications/claims`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
-msgstr "Go のパッケージ（`bindings/go`）を使って Go で書かれた、KMIPKit の検証スイートです。`verifications/rust` とほかの言語のものに対応するもので、コマンドライン、表明のファイル（`verifications/claims`）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](1) にあります。"
+#: verifications/runners/go/README.md
+msgid "The verification battery of KMIPKit, written in Go with the Go package (`bindings/go`). It is the counterpart of `verifications/runners/rust` and of those of the other languages: the same command line, the same claims files (`verifications/vendors`), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](1)."
+msgstr "Go のパッケージ（`bindings/go`）を使って Go で書かれた、KMIPKit の検証スイートです。`verifications/runners/rust` とほかの言語のものに対応するもので、コマンドライン、表明のファイル（`verifications/vendors`）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](1) にあります。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "Its second purpose is to prove the Go package: every check the Rust battery makes with the Rust API is made here with the package's types and methods."
 msgstr "2 つ目の目的は、Go のパッケージを確かめることです。Rust の検証スイートが Rust の API で行うすべての検査を、ここではパッケージの型とメソッドで行います。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "It is a module of its own, which uses the package of this repository and the one of crypto-agility (`replace ... => ../../bindings/go` and `../../bindings/go-agility` in `go.mod`), so the C libraries are found as they find them: with the `kmipkit.pc` and the `kmipkit_agility.pc` that `make` in `bindings/go-agility` writes ([installing and building](1))."
 msgstr "独立したモジュールで、このリポジトリのパッケージとクリプトアジリティのパッケージを使います（`go.mod` の `replace ... => ../../bindings/go` と `../../bindings/go-agility`）。そのため、C ライブラリの見つけ方もそれらと同じで、`bindings/go-agility` の `make` が書く `kmipkit.pc` と `kmipkit_agility.pc` を使います（[インストールとビルド](1)）。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "On macOS, with OpenSSL 3 from Homebrew, its `.pc` files are added:"
 msgstr "Homebrew の OpenSSL 3 を使う macOS では、その `.pc` ファイルを加えます。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "It needs Go 1.24 or later, a C compiler (cgo), the two KMIPKit libraries and their headers, and OpenSSL 3 (`libcrypto` and its headers, found with pkg-config). Linux and macOS are the targets; Windows, where the C battery does not build either, has not been tried."
 msgstr "必要なものは、Go 1.24 以降、C コンパイラー（cgo）、KMIPKit の 2 つのライブラリとそのヘッダー、OpenSSL 3（`libcrypto` とそのヘッダー。pkg-config で見つけます）です。対象は Linux と macOS です。C の検証スイートもビルドできない Windows では、試していません。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "Why OpenSSL, and not Go's crypto"
 msgstr "Go の crypto ではなく OpenSSL を使う理由"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "The battery computes on its own side, to compare with what the server answers: a signature the server makes is verified here, a key the server wraps is unwrapped here, a key pair the server generates is checked to be one. Go's standard library covers part of that and not the rest: it has no Ed448 or X448, no secp256k1, no finite-field Diffie-Hellman (and its DSA is deprecated), no CCM, XTS or plain ChaCha20, no AES Key Wrap (RFC 3394 and 5649), no CMAC, no RIPEMD-160, and does not write PKCS #12. A module outside the standard library for each would be several dependencies, each computing its own way. OpenSSL does all of it, is what the Rust battery (the `openssl` crate) and the C battery compute with, and is already linked by the library under test, so the three batteries compute the same thing the same way and their reports can be compared line for line. `local.c` holds the OpenSSL code; `local.go` the Go side of it. The KMIP client itself is only the Go package."
 msgstr "検証スイートは、サーバーのレスポンスと比較するものを、自身の側で計算します。サーバーが作る署名はここで検証し、サーバーがラップする鍵はここでアンラップし、サーバーが生成する鍵ペアが対になっていることをここで確認します。Go の標準ライブラリで行えるのは、その一部だけです。Ed448 と X448、secp256k1、有限体の Diffie-Hellman はなく（DSA は非推奨です）、CCM、XTS、単独の ChaCha20、AES Key Wrap（RFC 3394 と 5649）、CMAC、RIPEMD-160 もなく、PKCS #12 を書き出せません。それぞれに標準ライブラリ以外のモジュールを使うと、独自の方法で計算する依存関係がいくつも増えます。OpenSSL はそのすべてを行い、Rust の検証スイート（`openssl` クレート）と C の検証スイートも計算に使っていて、テスト対象のライブラリがすでにリンクしています。そのため、3 つの検証スイートは同じものを同じ方法で計算し、レポートを 1 行ずつ比較できます。`local.c` に OpenSSL のコードが、`local.go` にその Go 側があります。KMIP クライアント自体は、Go のパッケージだけです。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), it left objects on the server (it removes every object it creates, and names those it could not), or the constraints or the defaults of the server are not those of before."
 msgstr "`--help` で、すべてのオプションを一覧できます。Rust だけにあるものを除き、Rust の検証スイートと同じオプションで、それぞれ環境変数でも指定できます（`KMIPKIT_INTEROP_<OPTION>`）。レポートは `<output>/<name>-results.md` に書きます。サーバーが何と応答しても、検証スイートを実行できれば、プログラムは 0 で終わります。実行できなかった場合（誤ったオプション、接続できない）、サーバーにオブジェクトを残した場合（作ったすべてのオブジェクトを取り除き、取り除けなかったものの名前を示します）、サーバーの制約またはデフォルトが以前のものと異なる場合は、1 で終わります。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "The versions of TLS the server accepts, the hybrid post-quantum key exchange, and reaching it at an IPv6 address"
 msgstr "サーバーが受け入れる TLS のバージョン、耐量子のハイブリッド鍵交換、IPv6 アドレスでの到達"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "What each KMIP version defines of its own: what the server lists in each, links and groups, what 2.1 and 3.0 add"
 msgstr "それぞれの KMIP バージョンが独自に定めるもの: それぞれでサーバーが一覧にするもの、リンクとグループ、2.1 と 3.0 が加えるもの"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)"
 msgstr "時間とともに鍵とアルゴリズムを変えることがサーバーに求めるもの: Re-key で Name がどこに移るか、使用中の鍵を見つけること、平文を戻さずに 1 つのバッチで再暗号化すること（*Ephemeral*）、置き換えのリンク、自動ローテーション、*Quantum Safe*、*Protect Stop Date* と *Set Constraints* が適用されるか、`kmipkit-agility` が各オブジェクトに書く *Application Specific Information* がどこで保持されるか（2 つのインスタンス、長いテキスト、鍵ペアの共通属性、*Register*、*Re-key*）"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "The package of crypto-agility, `bindings/go-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures and certificates ([what these rows are](1))"
 msgstr "サーバーに対する、クリプトアジリティのパッケージ `bindings/go-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名、証明書（[これらの行の意味](1)）"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "The columns of a database (the package `sqlfield`), the blind index, and a secret of a configuration"
 msgstr "データベースの列（パッケージ `sqlfield`）、ブラインドインデックス、設定のシークレット"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "A key of the server as a `crypto.Signer` and a `crypto.Decrypter`: signatures, RSA-OAEP, a certificate request and a TLS server; and the keys of tokens over a change"
 msgstr "`crypto.Signer` と `crypto.Decrypter` としてのサーバーの鍵: 署名、RSA-OAEP、証明書の要求、TLS サーバー。変更をまたぐトークンの鍵"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "A check is a function `func(s *session) bool` given to `s.check`. A step that fails records why and returns false, and the check returns false in turn. `s.send(step, request, response)` sends with the way of the attempt (standard or flexible) and records a refusal; objects the check creates are tracked by the session and destroyed when the attempt ends. The program runs on one OS thread (`runtime.LockOSThread`), because OpenSSL keeps its errors per thread."
 msgstr "検査は、`s.check` に渡す関数 `func(s *session) bool` です。失敗した手順は理由を記録して false を返し、検査も false を返します。`s.send(step, request, response)` は、その試みの方法（標準または柔軟）で送信し、拒否を記録します。検査が作るオブジェクトはセッションが追跡し、試みが終わるときに破棄します。OpenSSL はエラーをスレッドごとに保持するので、プログラムは 1 つの OS スレッドで動作します（`runtime.LockOSThread`）。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "The catalogue is the same, check for check, and so are the outcomes: against Eviden KMS (formerly Cosmian KMS) 5.30.0, in KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS, the report has the numbers of the Rust and C reports in every configuration. Its text is that of the C battery's report, line for line, but for the dates and random bytes the server returns; with the Rust one it differs where the C battery's does, because both are on the C ABI:"
 msgstr "カタログは検査ごとに同じで、結果も同じです。TTLV/TLS、TTLV/HTTPS、JSON/HTTPS での KMIP 2.0 と 2.1 の Eviden KMS（旧 Cosmian KMS）5.30.0 に対するレポートは、すべての構成で Rust と C のレポートと同じ数字を示します。テキストは、サーバーが返す日付とランダムなバイト列を除き、C の検証スイートのレポートと 1 行ずつ同じです。Rust のものとは、C の検証スイートと同じところで異なります。どちらも C ABI を使うためです。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "**Notes that print a value** show it as the library describes it (`State: Active`), not as Rust's `Debug` does (`State(Known(Active))`)."
 msgstr "**値を表示する注記** は、Rust の `Debug` の形（`State(Known(Active))`）ではなく、ライブラリ が記述する形（`State: Active`）で示します。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "**A batch.** Adding a request to a batch cannot fail in Go (a batch is Go values until it is sent), so a request the library cannot write is refused when the batch is sent; the step and the outcome are the same."
 msgstr "**バッチ。** Go では、バッチへのリクエストの追加は失敗しません（バッチは、送信するまで Go の値です）。そのため、ライブラリが書き出せないリクエストは、バッチを送信するときに拒否されます。手順と結果は同じです。"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "Eviden KMS 5.30.0; KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS; masks written by name by default, and when both ways fail the flexible way's outcome recorded"
 msgstr "Eviden KMS 5.30.0。TTLV/TLS、TTLV/HTTPS、JSON/HTTPS での KMIP 2.0 と 2.1。デフォルトではマスクを名前で書き、両方の方法が失敗した場合は柔軟な方法の結果を記録"
 
-#: verifications/go/README.md
+#: verifications/runners/go/README.md
 msgid "The counts of every configuration are those of the Rust and C batteries (3216 checks: 1662 pass, 736 pass only the flexible way, 416 refused, 4 library errors, 311 wrong results, 87 not in the version, 0 transport errors). The report differs from the C one only in the lines naming the program and the values the server makes anew in each run (dates, random bytes). [The report published now](1) is of a later run, with more checks."
 msgstr "すべての構成の数は、Rust と C の検証スイートのものと同じです（3216 の検査: 1662 が合格、736 が柔軟な方法でだけ合格、416 が拒否、4 がライブラリのエラー、311 が誤った結果、87 がそのバージョンにないもの、0 がトランスポートのエラー）。C のレポートと異なるのは、プログラムの名前を示す行と、サーバーが実行ごとに新しく作る値（日付、ランダムなバイト列）だけです。[今公開しているレポート](1)は、より多くの検査を行った、後の実行のものです。"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "kmipkit-verify-node"
 msgstr "kmipkit-verify-node"
 
-#: verifications/node/README.md
-msgid "The verification battery of KMIPKit, written in TypeScript on the package `kmipkit` ([`bindings/node`](1)) and, for crypto-agility, `kmipkit-agility` ([`bindings/node-agility`](2)). It is the counterpart of [`verifications/rust`](3) and [`verifications/c`](4): the same command line, the same claims files ([`verifications/claims`](5)), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](6)."
-msgstr "パッケージ `kmipkit`（[`bindings/node`](1)）と、クリプトアジリティには `kmipkit-agility`（[`bindings/node-agility`](2)）を使って TypeScript で書かれた、KMIPKit の検証スイートです。[`verifications/rust`](3) と [`verifications/c`](4) に対応するもので、コマンドライン、表明のファイル（[`verifications/claims`](5)）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](6) にあります。"
+#: verifications/runners/node/README.md
+msgid "The verification battery of KMIPKit, written in TypeScript on the package `kmipkit` ([`bindings/node`](1)) and, for crypto-agility, `kmipkit-agility` ([`bindings/node-agility`](2)). It is the counterpart of [`verifications/runners/rust`](3) and [`verifications/runners/c`](4): the same command line, the same claims files ([`verifications/vendors`](5)), the same catalogue of checks and the same report, so that the reports of one server can be compared line by line. What the battery is and how to read its report is in [`../README.md`](6)."
+msgstr "パッケージ `kmipkit`（[`bindings/node`](1)）と、クリプトアジリティには `kmipkit-agility`（[`bindings/node-agility`](2)）を使って TypeScript で書かれた、KMIPKit の検証スイートです。[`verifications/runners/rust`](3) と [`verifications/runners/c`](4) に対応するもので、コマンドライン、表明のファイル（[`verifications/vendors`](5)）、検査のカタログ、レポートは同じです。そのため、1 つのサーバーのレポートを 1 行ずつ比較できます。検証スイートが何か、レポートをどう読むかは、[`../README.md`](6) にあります。"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "Its second purpose is to prove the Node.js package: every check the Rust battery makes with the Rust API is made here with the Node.js one. How the package is used is in its guide, [`docs/node.md`](1); how it finds the library named below, in [install](2)."
 msgstr "2 つ目の目的は、Node.js のパッケージを確かめることです。Rust の検証スイートが Rust の API で行うすべての検査を、ここでは Node.js のもので行います。パッケージの使い方はガイド [`docs/node.md`](1) に、下に示すライブラリの見つけ方は[インストール](2)にあります。"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "It needs Node.js 22.18 or later, which runs TypeScript as it is, and the two packages, taken from their folders. What the battery computes on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here), it does with `node:crypto`, the OpenSSL of Node.js; the Rust battery uses the `openssl` crate and the C battery OpenSSL for the same. No other package is needed."
 msgstr "必要なものは、TypeScript をそのまま実行できる Node.js 22.18 以降と、それぞれのフォルダーから取る 2 つのパッケージです。サーバーのレスポンスと比較するために、検証スイートが自身の側で行う計算（サーバーが作る署名はここで検証し、サーバーがラップする鍵はここでアンラップします）には、Node.js の OpenSSL である `node:crypto` を使います。同じことに、Rust の検証スイートは `openssl` クレートを、C の検証スイートは OpenSSL を使います。ほかのパッケージは必要ありません。"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "If at the end they are not those of before, the program says which there were, and ends with 1. It does not show a value that may say something of somebody: write yours down first, with _Get Constraints_, and _Query_ with _Query Defaults Information_."
 msgstr "終わったときに以前のものと異なれば、プログラムは、何があったかを示し、1 で終わります。誰かについて何かを示す可能性のある値は表示しません。先に、*Get Constraints* と、*Query Defaults Information* を指定した *Query* を使って、自分のものを書き留めてください。"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), left objects on the server, or left it with other constraints or defaults."
 msgstr "`--help` で、すべてのオプションを一覧できます。Rust だけにあるものを除き、Rust の検証スイートと同じオプションで、それぞれ環境変数でも指定できます（`KMIPKIT_INTEROP_<OPTION>`）。レポートは `<output>/<name>-results.md` に書きます。サーバーが何と応答しても、検証スイートを実行できれば、プログラムは 0 で終わります。実行できなかった場合（誤ったオプション、接続できない）、サーバーにオブジェクトを残した場合、サーバーを別の制約またはデフォルトの状態で残した場合は、1 で終わります。"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "Cryptography on this side, with `node:crypto`"
 msgstr "こちら側での、`node:crypto` を使った暗号の処理"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "The DER those need: certificates, requests, PKCS#12"
 msgstr "それらに必要な DER: 証明書、要求、PKCS#12"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (_Ephemeral_), replacement links, automatic rotation, _Quantum Safe_, and whether _Protect Stop Date_ and _Set Constraints_ are applied, and where the _Application Specific Information_ that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, _Register_, _Re-key_)"
 msgstr "クリプトアジリティ: Re-key で Name がどこに移るか、使用中の鍵を見つけること、平文を戻さずに 1 つのバッチで再暗号化すること（*Ephemeral*）、置き換えのリンク、自動ローテーション、*Quantum Safe*、*Protect Stop Date* と *Set Constraints* が適用されるか、`kmipkit-agility` が各オブジェクトに書く *Application Specific Information* がどこで保持されるか（2 つのインスタンス、長いテキスト、鍵ペアの共通属性、*Register*、*Re-key*）"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "The package of crypto-agility, `kmipkit-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1))"
 msgstr "サーバーに対する、クリプトアジリティのパッケージ `kmipkit-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名（[これらの行の意味](1)）"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrapFiles` of a folder, streams, files and data keys used again ([what these rows are](1))"
 msgstr "サーバーに対するエンベロープ暗号化: シールと開封、変更されたバイトまたは別のコンテキストの拒否、2 つ目の鍵への再ラップ、フォルダーの `rewrapFiles`、ストリーム、ファイル、再利用するデータ鍵（[これらの行の意味](1)）"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "The suite `signing`: the keys of tokens over a change, and a key of the KMS as a `KmipKey`. `node:tls` takes no such key: the TLS server is another process, with the PKCS#11 module that `--pkcs11-module` names, and is not run without it"
 msgstr "スイート `signing`: 変更をまたぐトークンの鍵と、`KmipKey` としての KMS の鍵。`node:tls` はそのような鍵を受け取りません。TLS サーバーは別のプロセスで、`--pkcs11-module` で指定した PKCS#11 モジュールを使い、それがなければ実行しません"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "A check is a function `body(s: Session, argument)` given to `Session.check()`, which resolves to whether it passed. Every step that can fail gives a false value (`false`, or `null` where it gives something) after recording why in the session; the first failure is the one that counts. Code adapted to one server carries an `INTEROP` block, as in the other batteries."
 msgstr "検査は、`Session.check()` に渡す関数 `body(s: Session, argument)` です。これは、合格したかどうかで解決されます。失敗しうるすべての手順は、理由をセッションに記録した後、偽の値（`false`、または何かを返すものでは `null`）を返します。数えるのは最初の失敗です。1 つのサーバーに合わせたコードには、ほかの検証スイートと同じように `INTEROP` ブロックが付いています。"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "CI (the `checks` and `verifier` jobs of [`node.yml`](1)) runs these, installs the battery, reads its `--help` and checks that it fails as it should without a server. Against a server it runs [every night](2)."
 msgstr "CI（[`node.yml`](1) のジョブ `checks` と `verifier`）は、これらを実行し、検証スイートをインストールし、`--help` を読み取り、サーバーがないときに失敗するべくして失敗することを確認します。サーバーに対しては、[毎晩](2)実行します。"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "The test server of the repository (`kmipkit-test-server`): KMIP 2.1 over TTLV/TLS, and 2.0 and 3.0 over JSON/HTTPS and XML/HTTPS"
 msgstr "リポジトリのテストサーバー（`kmipkit-test-server`）: TTLV/TLS での KMIP 2.1、JSON/HTTPS と XML/HTTPS での 2.0 と 3.0"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "Every check has the same outcome, with the same text (but for the words of the crypto library), as in the Python battery."
 msgstr "すべての検査が、Python の検証スイートと同じ結果で、（暗号ライブラリの文面を除いて）同じテキストです。"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "Eviden KMS (formerly Cosmian KMS) 5.30.0 in a container, in the run of every night: KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS"
 msgstr "コンテナーの Eviden KMS（旧 Cosmian KMS）5.30.0、毎晩の実行: TTLV/TLS、TTLV/HTTPS、JSON/HTTPS での KMIP 2.0 と 2.1"
 
-#: verifications/node/README.md
+#: verifications/runners/node/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other seven languages."
 msgstr "`cargo xtask verify`: すべての検査が、ほかの 7 つの言語と同じ結果です。"
 
-#: verifications/cosmian/README.md
+#: verifications/servers/cosmian/README.md
 msgid "Eviden KMS (formerly Cosmian KMS) for the verification battery"
 msgstr "検証スイートのための Eviden KMS（旧 Cosmian KMS）"
 
-#: verifications/cosmian/README.md
+#: verifications/servers/cosmian/README.md
 msgid "Eviden KMS 5.31.0 in a container, set up as the published report of it ([`docs/interop/cosmian-kms-5.31.0.md`](1)) was made: KMIP in TTLV over TLS on port 5696, and in TTLV and JSON over HTTPS on port 9998, both with client certificates."
 msgstr "公開されているレポート（[`docs/interop/cosmian-kms-5.31.0.md`](1)）を作ったときと同じように設定した、コンテナーの Eviden KMS 5.31.0 です。KMIP を、ポート 5696 では TLS での TTLV、ポート 9998 では HTTPS での TTLV と JSON で提供し、どちらもクライアント証明書を使います。"
 
-#: verifications/cosmian/README.md
+#: verifications/servers/cosmian/README.md
 msgid "Starts the container `cosmian-kms` (the image pinned by its digest) and waits until both ports answer. Makes the certificates in `DIR` first if they are not there. With `KMIPKIT_START_UNLESS=HOST:PORT`, it does not start if something answers there: another server under test that must not run at the same time. Its ports are published on 127.0.0.1, or on the address of `KMIPKIT_COSMIAN_BIND` (`0.0.0.0` for a client on another machine, as the benchmark in the cloud has)."
 msgstr "コンテナー `cosmian-kms`（イメージはダイジェストで固定）を起動し、両方のポートが応答するまで待ちます。`DIR` に証明書がなければ、先に作ります。`KMIPKIT_START_UNLESS=HOST:PORT` を指定すると、そこで何かが応答する場合は起動しません。同時に動作してはならない、テスト中の別のサーバーがある場合のためです。ポートは 127.0.0.1、または `KMIPKIT_COSMIAN_BIND` のアドレスで公開します（クラウドでのベンチマークのように、別のマシンのクライアントには `0.0.0.0`）。"
 
-#: verifications/cosmian/README.md
+#: verifications/servers/cosmian/README.md
 msgid "A certificate authority, a certificate for `localhost` and a client certificate (Common Name `kmipkit`), valid 30 days. Test keys, made fresh."
 msgstr "認証局、`localhost` の証明書、クライアント証明書（Common Name は `kmipkit`）。有効期間は 30 日です。新しく作られる、テスト用の鍵です。"
 
-#: verifications/cosmian/README.md
+#: verifications/servers/cosmian/README.md
 msgid "The server's settings."
 msgstr "サーバーの設定。"
 
-#: verifications/cosmian/README.md
+#: verifications/servers/cosmian/README.md
 msgid "The examples of the core package of every language, or of those named."
 msgstr "すべての言語、または名前を指定した言語の、コアパッケージのサンプル。"
 
-#: verifications/cosmian/README.md
+#: verifications/servers/cosmian/README.md
 msgid "The examples of crypto-agility of every language (a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration, the certificates that expire), and of [envelope encryption](1), against the started server, with the certificates of `DIR`; the central server's certificate is the KMS's. Built first as its header says."
 msgstr "すべての言語のクリプトアジリティ（ポリシー、フォルダーのストア、中央サーバー、KMS ができることの検査、ローテーション、移行、期限が切れる証明書）と[エンベロープ暗号化](1)のサンプルを、起動したサーバーに対し、`DIR` の証明書を使って実行します。中央サーバーの証明書は、KMS のものです。先に、ヘッダーにあるとおりにビルドします。"
 
-#: verifications/cosmian/README.md
+#: verifications/servers/cosmian/README.md
 msgid "The workflow `interop.yml` runs that every night, then the suites that try what KMIPKit does with the server, and in another job `examples.sh` and `agility-examples.sh`: every example must end well. `../check-examples.sh` runs the same two against the test server of the repository. The eight programs must say the same of every check, and the summary of the Rust report must be the published one. When a change is meant to move it (a check added, a fix of the library), the report is made again in the same commit, and `cargo xtask server-pages --report` copies its tables and checks into [the page of the server](1):"
 msgstr "ワークフロー `interop.yml` が、毎晩これを実行し、次に、KMIPKit がサーバーを使って行うことを試すスイートを、別のジョブで `examples.sh` と `agility-examples.sh` を実行します。すべてのサンプルが正常に終わらなければなりません。`../check-examples.sh` は、同じ 2 つを、リポジトリのテストサーバーに対して実行します。8 つのプログラムは、すべての検査について同じことを示し、Rust のレポートの要約は、公開されているものと同じでなければなりません。意図した変更（検査の追加、ライブラリの修正）で要約が変わる場合は、同じコミットでレポートを作り直し、`cargo xtask server-pages --report` が、その表と検査を[サーバーのページ](1)にコピーします。"
 
-#: verifications/cosmian/README.md
+#: verifications/servers/cosmian/README.md
 msgid "The server is reached by `127.0.0.1`, the only address the container listens on: by `localhost`, a system where that name also has `::1` would try the IPv6 check, and the summary would not be the published one."
 msgstr "サーバーには、コンテナーが待ち受ける唯一のアドレスである `127.0.0.1` で接続します。`localhost` を使うと、その名前が `::1` も持つシステムでは IPv6 の検査を試し、要約が公開されているものと異なってしまいます。"
 
-#: verifications/cosmian/README.md
+#: verifications/servers/cosmian/README.md
 msgid "Each `start.sh` begins with an empty database; `docker rm -f cosmian-kms` throws it away."
 msgstr "`start.sh` は、毎回、空のデータベースで始まります。`docker rm -f cosmian-kms` で、それを捨てます。"
 
-#: verifications/pqctoday/README.md
+#: verifications/servers/pqctoday/README.md
 msgid "PQCToday KMIP server for the verification battery"
 msgstr "検証スイートのための PQCToday KMIP server"
 
-#: verifications/pqctoday/README.md
+#: verifications/servers/pqctoday/README.md
 msgid "The KMIP 3.0 server of [PQCToday](1) (`pqctoday-kmip`), set up as the published report of it ([`docs/interop/pqctoday-kmip-0.17.0.md`](2)) was made: KMIP 3.0 only, in TTLV over TLS 1.3 on port 5696, with client certificates, everything kept in memory. It is a server written in Rust on a PKCS#11 engine of its own, aimed at post-quantum algorithms, under the AGPL-3.0; there is no image of it, so it is built from its sources."
 msgstr "[PQCToday](1) の KMIP 3.0 サーバー（`pqctoday-kmip`）を、公開されているレポート（[`docs/interop/pqctoday-kmip-0.17.0.md`](2)）を作ったときと同じように設定したものです。KMIP 3.0 だけを、ポート 5696 で、TLS 1.3 での TTLV で提供し、クライアント証明書を使い、すべてをメモリに保持します。独自の PKCS#11 エンジンの上に Rust で書かれた、耐量子アルゴリズムを目的とするサーバーで、AGPL-3.0 の下にあります。イメージはないので、ソースからビルドします。"
 
-#: verifications/pqctoday/README.md
+#: verifications/servers/pqctoday/README.md
 msgid "Starts the server in the background and waits until the port answers. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). Its log and process number go to `DIR/server.log` and `DIR/server.pid`. `PQCTODAY_KMIP` names its program. With `KMIPKIT_START_UNLESS=HOST:PORT`, it does not start if something answers there."
 msgstr "サーバーをバックグラウンドで起動し、ポートが応答するまで待ちます。`DIR` に証明書がなければ、先に [`../cosmian/certs.sh`](1) で作ります。ログとプロセス番号は、`DIR/server.log` と `DIR/server.pid` に入ります。`PQCTODAY_KMIP` でプログラムを指定します。`KMIPKIT_START_UNLESS=HOST:PORT` を指定すると、そこで何かが応答する場合は起動しません。"
 
-#: verifications/pqctoday/README.md
+#: verifications/servers/pqctoday/README.md
 msgid "The server closes the connection after each answer, so the verification runs with `--connection per-request`."
 msgstr "サーバーはレスポンスごとに接続を閉じるので、検証は `--connection per-request` を指定して実行します。"
 
-#: verifications/pqctoday/README.md
+#: verifications/servers/pqctoday/README.md
 msgid "Built from the commit `e8ee385` of 2026-11-22 (version 0.17.0 of the crate `pqctoday-kmip`). Only the folders `kmip` and `rust` (its PKCS#11 engine) are needed:"
 msgstr "2026-11-22 のコミット `e8ee385`（クレート `pqctoday-kmip` のバージョン 0.17.0）からビルドします。必要なのは、フォルダー `kmip` と `rust`（その PKCS#11 エンジン）だけです。"
 
-#: verifications/pqctoday/README.md
+#: verifications/servers/pqctoday/README.md
 msgid "Then, from this repository:"
 msgstr "次に、このリポジトリから:"
 
-#: verifications/pqctoday/README.md
+#: verifications/servers/pqctoday/README.md
 msgid "`cargo xtask verify` leaves the report of each language in its `--output`; `cargo xtask server-pages --report OUTPUT/rust/pqctoday-kmip-0.17.0-results.md` copies the tables and the checks of the Rust one into [the page of the server](1)."
 msgstr "`cargo xtask verify` は、各言語のレポートを `--output` に置きます。`cargo xtask server-pages --report OUTPUT/rust/pqctoday-kmip-0.17.0-results.md` が、Rust のものの表と検査を[サーバーのページ](1)にコピーします。"
 
-#: verifications/pqctoday/README.md
+#: verifications/servers/pqctoday/README.md
 msgid "Each start begins with nothing stored; stopping the server throws it away. Never run it with Eviden KMS (formerly Cosmian KMS) or another server on the same port."
 msgstr "起動するたびに、何も保存されていない状態で始まります。サーバーを停止すると、保存したものは捨てられます。同じポートで、Eviden KMS（旧 Cosmian KMS）やほかのサーバーといっしょに実行することは決してしないでください。"
 
-#: verifications/pykmip/README.md
+#: verifications/servers/pykmip/README.md
 msgid "The server of PyKMIP for the verification battery"
 msgstr "検証スイートのための PyKMIP のサーバー"
 
-#: verifications/pykmip/README.md
+#: verifications/servers/pykmip/README.md
 msgid "The server of [PyKMIP](1) (Apache-2.0), set up as the published report of it ([`docs/interop/pykmip-0.11.0.md`](2)) was made: PyKMIP 0.11.0 from PyPI, in a container, on port 5696, TTLV over TLS 1.2 with client certificates. It speaks KMIP 1.0 to 1.4 and 2.0. KMIPKit speaks 2.0, 2.1 and 3.0, so **only KMIP 2.0 can be tried**."
 msgstr "[PyKMIP](1)（Apache-2.0）のサーバーを、公開しているレポート（[`docs/interop/pykmip-0.11.0.md`](2)）を作ったときと同じように設定したものです。PyPI の PyKMIP 0.11.0 を、コンテナーで、ポート 5696、クライアント証明書を使う TLS 1.2 での TTLV で動かします。対応しているのは KMIP 1.0 から 1.4 と 2.0 です。KMIPKit が対応しているのは 2.0、2.1、3.0 なので、**試せるのは KMIP 2.0 だけです**。"
 
-#: verifications/pykmip/README.md
+#: verifications/servers/pykmip/README.md
 msgid "Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). The container has the address 172.31.97.2, in a network with no way out, which only a Linux machine reaches."
 msgstr "イメージをビルドし、サーバーを起動し、準備ができるまで待ちます。`DIR` に証明書がなければ、先に [`../cosmian/certs.sh`](1) で作ります。コンテナーのアドレスは 172.31.97.2 で、外に出られないネットワークの中にあり、Linux のマシンからだけ到達できます。"
 
-#: verifications/pykmip/README.md
+#: verifications/servers/pykmip/README.md
 msgid "Python 3.12 and PyKMIP 0.11.0, with a user that is not root."
 msgstr "Python 3.12 と PyKMIP 0.11.0。root ではないユーザーで動きます。"
 
-#: verifications/pykmip/README.md
+#: verifications/servers/pykmip/README.md
 msgid "The settings of the server: `auth_suite=TLS1.2`, without which it speaks TLS 1.0 only, and `enable_tls_client_auth=True`, which asks for *clientAuth* in the *Extended Key Usage* of the client certificate."
 msgstr "サーバーの設定: `auth_suite=TLS1.2`（なければ TLS 1.0 だけに対応します）と、クライアント証明書の *Extended Key Usage* に *clientAuth* を求める `enable_tls_client_auth=True`。"
 
-#: verifications/pykmip/README.md
+#: verifications/servers/pykmip/README.md
 msgid "From this repository:"
 msgstr "このリポジトリから:"
 
-#: verifications/pykmip/README.md
+#: verifications/servers/pykmip/README.md
 msgid "`--timeout 2` because the server leaves some requests without an answer ([K13](1)), and each is waited for twice: with the 30 seconds of the default, the battery takes more than half an hour in each language, and with 2 about five minutes."
 msgstr "`--timeout 2` を指定するのは、サーバーが一部のリクエストに応答せず（[K13](1)）、そのそれぞれを 2 回待つためです。デフォルトの 30 秒では、検証スイートは言語ごとに 30 分より長くかかり、2 では約 5 分です。"
 
-#: verifications/pykmip/README.md
+#: verifications/servers/pykmip/README.md
 msgid "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md` copies the tables and the checks of the report of Rust into [the page of the server](1)."
 msgstr "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md` は、Rust のレポートの表と検査を、[サーバーのページ](1)にコピーします。"
 
-#: verifications/pykmip/README.md
+#: verifications/servers/pykmip/README.md
 msgid "What the server stores and its log (`/data/server.log`, which says why a request was not read) are in the container, and go with it. The container has no way out to the network: `start.sh` makes an internal one, and starts nothing in one of the same name that is not."
 msgstr "サーバーが保存するものと、そのログ（`/data/server.log`。リクエストを読み取れなかった理由を示します）はコンテナーの中にあり、コンテナーとともに消えます。コンテナーから外のネットワークには出られません。`start.sh` は内部ネットワークを作ります。同じ名前のネットワークがあっても、それが内部のものでなければ、そこでは何も起動しません。"
 
-#: verifications/post-quantum/README.md
+#: verifications/fixtures/post-quantum/README.md
 msgid "A key pair of ML-DSA-65 and one of ML-KEM-768"
 msgstr "ML-DSA-65 の鍵ペアと ML-KEM-768 の鍵ペア"
 
-#: verifications/post-quantum/README.md
+#: verifications/fixtures/post-quantum/README.md
 msgid "For the checks that register a post-quantum key in a server: everybody has these keys, so they are for tests only. The seeds are the bytes 0 to 31 (ML-DSA) and 0 to 63 (ML-KEM)."
 msgstr "サーバーに耐量子の鍵を登録する検査のためのものです。これらの鍵は誰でも持っているので、テスト専用です。シードは、0 から 31 のバイト（ML-DSA）と、0 から 63 のバイト（ML-KEM）です。"
 
-#: verifications/post-quantum/README.md
+#: verifications/fixtures/post-quantum/README.md
 msgid "The private key in PKCS#8, with the seed and the key (RFC 9881 and RFC 9935, the choice `both`)"
 msgstr "シードと鍵の両方が入った、PKCS#8 の秘密鍵（RFC 9881 と RFC 9935 の選択肢 `both`）"
 
-#: verifications/post-quantum/README.md
+#: verifications/fixtures/post-quantum/README.md
 msgid "Its public key, a SubjectPublicKeyInfo"
 msgstr "その公開鍵。SubjectPublicKeyInfo"
 
-#: verifications/post-quantum/README.md
+#: verifications/fixtures/post-quantum/README.md
 msgid "In the two private keys the seed starts at the byte 30, and the key 4 bytes after the seed ends and goes on to the end of the file. Those are the *Seed* and the *Key* of a *Seed Private Key*."
 msgstr "2 つの秘密鍵では、シードはバイト 30 から始まり、鍵は、シードの終わりの 4 バイト後から始まってファイルの終わりまで続きます。それらが、*Seed Private Key* の *Seed* と *Key* です。"
 
-#: verifications/post-quantum/README.md
+#: verifications/fixtures/post-quantum/README.md
 msgid "Made with OpenSSL 3.5.5:"
 msgstr "OpenSSL 3.5.5 で作りました:"

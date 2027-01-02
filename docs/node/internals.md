@@ -92,7 +92,7 @@ items and workers, without a finding. The C library was not instrumented, and
 the addon was built without `RTLD_DEEPBIND`, which the sanitizer refuses. CI
 does not do it.
 
-The battery [`verifications/node`](../../verifications/node/README.md) runs
+The battery [`verifications/runners/node`](../../verifications/runners/node/README.md) runs
 the checks of the Rust battery against a real server, with this package: all
 but those of [the suites that only Rust has](../../verifications/README.md#the-suites).
 

@@ -327,7 +327,7 @@ those are decided once, by the library.
 - **The battery.** Each binding has the verification of a server in
   `verifications/<language>`, with the same checks as the Rust one: its
   report against a server must have the same numbers as the Rust report
-  against the same server ([`verifications/c`](../../verifications/c/README.md)
+  against the same server ([`verifications/runners/c`](../../verifications/runners/c/README.md)
   is the one in C).
 - **The documentation.** A binding checks the code of its guide:
   `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++,

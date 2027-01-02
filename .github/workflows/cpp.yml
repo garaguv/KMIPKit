@@ -3,7 +3,7 @@
 name: Cpp
 
 # The C++20 binding (bindings/cpp), the package of crypto-agility on it
-# (bindings/cpp-agility) and the battery written with both (verifications/cpp).
+# (bindings/cpp-agility) and the battery written with both (verifications/runners/cpp).
 # docs/cpp.md says how they are made and tested.
 
 on:
@@ -129,7 +129,7 @@ jobs:
         run: cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server --locked
       - name: Build the battery
         run: |
-          cmake -S verifications/cpp -B build-verify -DCMAKE_BUILD_TYPE=Release
+          cmake -S verifications/runners/cpp -B build-verify -DCMAKE_BUILD_TYPE=Release
           cmake --build build-verify --parallel 4
       # There is no KMIP server here: the battery's command line and claims
       # file are read, and it fails as it must when the server cannot be
@@ -138,14 +138,14 @@ jobs:
         run: |
           export LD_LIBRARY_PATH="$GITHUB_WORKSPACE/target/debug${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           ./build-verify/kmipkit-verify-cpp --help > /dev/null
-          if ./build-verify/kmipkit-verify-cpp --host 127.0.0.1 --tls-port 1 --claims verifications/claims/cosmian-kms-5.30.0.claims; then
+          if ./build-verify/kmipkit-verify-cpp --host 127.0.0.1 --tls-port 1 --claims verifications/vendors/cosmian/claims/cosmian-kms-5.30.0.claims; then
             echo "the battery says it ran without a server" >&2
             exit 1
           fi
-          verifications/check-options.sh "$PWD/build-verify/kmipkit-verify-cpp"
-          verifications/check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+          verifications/tests/check-options.sh "$PWD/build-verify/kmipkit-verify-cpp"
+          verifications/tests/check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
             "$PWD/build-verify/kmipkit-verify-cpp"
-          verifications/check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+          verifications/tests/check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
             "$PWD/build-verify/kmipkit-verify-cpp"
 
   # The adapters for OpenTelemetry (kmipkit/telemetry.hpp, kmipkit_otel.h),

@@ -26,18 +26,23 @@ encodings, and where it departs from the standard. A report looks like
 
 | | |
 |---|---|
-| `rust/` | `kmipkit-verify`, built on the Rust library ([`rust/README.md`](rust/README.md)). |
-| `c/` | `kmipkit-verify-c`, built on the C ABI ([`c/README.md`](c/README.md)): the same checks, options and report. |
-| `java/` | `kmipkit-verify-java`, built on the Java binding ([`java/README.md`](java/README.md)). |
-| `csharp/` | `KmipKit.Verify`, built on the C# binding ([`csharp/README.md`](csharp/README.md)). |
-| `cpp/` | `kmipkit-verify-cpp`, built on the C++20 binding ([`cpp/README.md`](cpp/README.md)). It compiles the files of `c/` that make no request. |
-| `python/` | `kmipkit-verify-python`, built on the Python binding ([`python/README.md`](python/README.md)). |
-| `go/` | `kmipkit-verify-go`, built on the Go binding ([`go/README.md`](go/README.md)). |
-| `node/` | `kmipkit-verify-node`, built on the Node.js binding ([`node/README.md`](node/README.md)). |
-| `claims/` | What each server's documentation says it supports, as data, to compare with what is measured. Shared by every language. |
+| `runners/rust/` | `kmipkit-verify`, built on the Rust library ([`runners/rust/README.md`](runners/rust/README.md)). |
+| `runners/c/` | `kmipkit-verify-c`, built on the C ABI ([`runners/c/README.md`](runners/c/README.md)): the same checks, options and report. |
+| `runners/java/` | `kmipkit-verify-java`, built on the Java binding ([`runners/java/README.md`](runners/java/README.md)). |
+| `runners/csharp/` | `KmipKit.Verify`, built on the C# binding ([`runners/csharp/README.md`](runners/csharp/README.md)). |
+| `runners/cpp/` | `kmipkit-verify-cpp`, built on the C++20 binding ([`runners/cpp/README.md`](runners/cpp/README.md)). It compiles the files of `runners/c/` that make no request. |
+| `runners/python/` | `kmipkit-verify-python`, built on the Python binding ([`runners/python/README.md`](runners/python/README.md)). |
+| `runners/go/` | `kmipkit-verify-go`, built on the Go binding ([`runners/go/README.md`](runners/go/README.md)). |
+| `runners/node/` | `kmipkit-verify-node`, built on the Node.js binding ([`runners/node/README.md`](runners/node/README.md)). |
+| [`catalog/`](catalog/) | Suite descriptions and the source of the comments above each check. |
+| [`vendors/`](vendors/) | Each product has its own `claims/` for documented capabilities and `cases/` for XML test cases, as needed. |
+| [`fixtures/`](fixtures/) | Test data shared by the programs, including post-quantum keys. |
+| [`servers/`](servers/) | Scripts and settings to start test servers. |
+| [`tests/`](tests/) | Checks of the verification programs and the examples. |
+| [`results/`](results/) | Recorded passes against real servers and the runs they came from. |
 
 One project per language: when the library exists in another one, its
-verification goes in a folder next to `rust/`, with the same checks, the same
+verification goes in a folder next to `runners/rust/`, with the same checks, the same
 options and the same report. Two reports of the same server made with two
 languages must say the same: a difference is a defect of one of the
 libraries, or something one of them cannot do.
@@ -64,6 +69,8 @@ functions of its own version of the library: one of another version may not buil
 V=1.6.1
 curl -L https://github.com/garaguv/KMIPKit/archive/refs/tags/v$V.tar.gz | tar -xz
 cd KMIPKit-$V/verifications
+# Older releases keep the programs in this directory.
+if [ -d runners ]; then cd runners; fi
 ```
 
 `$V` is also the version of each package, unless the table *Packages* of [its
@@ -104,8 +111,10 @@ java -jar java/target/kmipkit-verify.jar OPTIONS
 
 ```bash
 cd csharp/KmipKit.Verify
-dotnet remove reference ../../../bindings/csharp/src/KmipKit/KmipKit.csproj \
-    ../../../bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj
+bindings=../../../bindings
+if [ ! -d "$bindings" ]; then bindings=../../../../bindings; fi
+dotnet remove reference "$bindings/csharp/src/KmipKit/KmipKit.csproj" \
+    "$bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj"
 dotnet add package KmipKit --version $V
 dotnet add package KmipKit.Agility --version $V
 dotnet run -- OPTIONS
@@ -165,11 +174,11 @@ cargo build -p kmipkit-ffi -p kmipkit-agility-ffi
 ```
 
 ```bash
-make -C verifications/c
+make -C verifications/runners/c
 ```
 
 ```bash
-verifications/c/kmipkit-verify-c --host kms.example.com \
+verifications/runners/c/kmipkit-verify-c --host kms.example.com \
     --ca ca.pem --cert client-cert.pem --key client-key.pem
 ```
 
@@ -209,7 +218,7 @@ Every option can be given in the environment instead: `--tls-port` is
 `KMIPKIT_INTEROP_TLS_PORT`. That is the place for a password.
 A switch (`--insecure`, `--allow-common-name`, `--verbose`, `--help`) is there `1`, `true`, `yes` or
 `on`, or `0`, `false`, `no` or `off`; with anything else the program stops
-before it does anything (`check-options.sh` holds it in every language).
+before it does anything (`tests/check-options.sh` holds it in every language).
 
 The program ends with 0 when the verification was done, whatever the server
 supports, and with 1 when it could not be done (the server cannot be
@@ -245,13 +254,13 @@ cargo run -p kmipkit-verify -- --suite kmip:algorithms,data --host kms.example.c
 [decision 0082](../docs/decisions/0082-the-verification-in-suites.md). Which one to choose, for the
 maker of a KMS: [Trying your KMS](../docs/verifying-your-server.md).
 
-[`suites.txt`](suites.txt) has the parts of each one and what it needs of the server; it
+[`catalog/suites.txt`](catalog/suites.txt) has the parts of each one and what it needs of the server; it
 is what `--list-suites` prints. A check that needs an option or an operation that is not there is
 *not run*, which is no failure.
 
 | Program | Suites |
 |---|---|
-| Rust | All, with those that measure the server or a program made in Rust: `oasis`, `security`, `load` and `tools` ([`suites-rust.txt`](suites-rust.txt)) |
+| Rust | All, with those that measure the server or a program made in Rust: `oasis`, `security`, `load` and `tools` ([`catalog/suites-rust.txt`](catalog/suites-rust.txt)) |
 | C, C++, C#, Go, Java, Node.js, Python | `kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` and `vendor`. Asked for one of the four of Rust, they end with 1 and say so |
 
 They have the same rows, and say the same of a server. These are the exceptions; a language that
@@ -292,7 +301,7 @@ time, because some checks change what the whole server does for a moment.
 | Java | JDK 25 or later and Maven | `JAVA_HOME`, `MVN` |
 | C# | .NET 10 SDK | `DOTNET` |
 | C++ | `cmake`, a C++20 compiler with `std::format` (CI builds it with the GCC of `ubuntu-latest`), OpenSSL with its headers | `CMAKE`, `CXX`, and `CMAKE_BUILD_PARALLEL_LEVEL`, how many files at once: without it, all that the machine can |
-| Python | `verifications/python/.venv`, [installed once](python/README.md#installing) | |
+| Python | `verifications/runners/python/.venv`, [installed once](runners/python/README.md#installing) | |
 | Go | `go`, `pkg-config`, a C compiler | `GO` |
 | Node.js | Node.js 22.18 or later with npm, a C compiler | `NODE`, `NPM` |
 
@@ -358,7 +367,7 @@ that sends a mask fails the standard way, by design.
 
 All of them can take the flexible way from a server profile instead
 (`--profile FILE`, as [`kmipkit-probe`](../docs/probe.md) writes it):
-[how](rust/README.md#with-a-profile).
+[how](runners/rust/README.md#with-a-profile).
 
 The flexible way, a check may also follow a rule the standard lets a server
 have and gives no way to learn. There is one: a *Rotate Name* is then the
@@ -376,7 +385,7 @@ could let somebody in.
 ## Every night
 
 The workflow `interop.yml` runs the eight programs against Eviden KMS
-5.31.0 in a container ([`cosmian/`](cosmian/README.md)): they must say the
+5.31.0 in a container ([`servers/cosmian/`](servers/cosmian/README.md)): they must say the
 same of every check, and the summary of the Rust report must be the one
 published in `docs/interop/`.
 
@@ -538,7 +547,7 @@ one version is here:
 | 3.0 changes | Links and groups: an attribute for each type of link, *Create Group* and *Group Link* in place of *Object Group*. The *Unique Identifier* is always written, and can be a reference by *Name*. |
 | 3.0 adds | *Deactivate*, with its reason; *Obliterate*; *Create Credential* (password, device, one time password, hashed password, certificate), *Create User* and *Create Group*; *Encapsulate* and *Decapsulate* (ML-KEM, RSASVE); *Query Credential Information*; *Object Class*, the counters of use, *NIST Security Category*; post-quantum keys by their own names, as a seed, and signatures with a *Context String*. |
 
-The checks of one version are in `rust/src/checks/versions.rs` and its
+The checks of one version are in `runners/rust/src/checks/versions.rs` and its
 equivalents, but those that are about one operation or attribute among many
 (*Ping*, *Rotate Interval*), which are with the rest of them. The table *What
 each KMIP version defines* of the report has the rules that go through the
@@ -560,8 +569,8 @@ in [`docs/interop/`](../docs/interop/README.md).
 
 A claims file says, row by row, what a server's documentation claims. The
 format is described at the top of
-[`claims/cosmian-kms-5.30.0.claims`](claims/cosmian-kms-5.30.0.claims); the
-tables and rows are those of [`rust/src/catalogue.rs`](rust/src/catalogue.rs).
+[`vendors/cosmian/claims/cosmian-kms-5.30.0.claims`](vendors/cosmian/claims/cosmian-kms-5.30.0.claims); the
+tables and rows are those of [`runners/rust/src/catalogue.rs`](runners/rust/src/catalogue.rs).
 A row that is not in the file counts as not mentioned, and a row that is not
 mentioned and works is marked as a difference. A table the file has no
 section for, and a KMIP version its `versions:` line does not name, are not
@@ -589,15 +598,15 @@ of the standard that say so, and the KMIP message it sends:
 - **A call in a loop makes several checks**: the comment says how many, the first of them, the message of one,
   and what changes in the others.
 
-The comments are generated from [`checks.txt`](checks.txt), the same for the eight
+The comments are generated from [`catalog/checks.txt`](catalog/checks.txt), the same for the eight
 (`cargo xtask check-comments`), and they cannot say what is not so: a test of the program in Rust
-([`recorded.rs`](rust/src/recorded.rs)) runs every check against the test server of the repository, and
+([`recorded.rs`](runners/rust/src/recorded.rs)) runs every check against the test server of the repository, and
 compares what that server received with what the comments say.
 
 ## Adding a check
 
-A check goes in the file of `rust/src/checks/` for its part of KMIP, and its
-row in `rust/src/catalogue.rs` if it is new. It is about KMIP, not about a
+A check goes in the file of `runners/rust/src/checks/` for its part of KMIP, and its
+row in `runners/rust/src/catalogue.rs` if it is new. It is about KMIP, not about a
 server: what only one product does is a row of the suite `vendor`, in the table of that
 product, and runs only when `--vendor` names it.
 
@@ -608,7 +617,7 @@ forgotten one is noticed
 ([decision 0020](../docs/decisions/0020-the-bindings.md)).
 
 Above its call, in each language, goes a line with its id, `// [part/what-it-tries]`, the same in the
-eight; and in [`checks.txt`](checks.txt), an entry with that id: what it `tests`, the `standard`, and the
+eight; and in [`catalog/checks.txt`](catalog/checks.txt), an entry with that id: what it `tests`, the `standard`, and the
 request it `shows`. The rest is written:
 
 ```bash
@@ -649,7 +658,7 @@ where the eight said the same on 2026-12-26, and the two last servers of this li
 - **PyKMIP 0.11.0**, in KMIP 2.0, over TTLV: of 535 checks, 118 pass, all the
   standard way
   ([the analysis](../docs/interop/pykmip-0.11.0.md#the-differences)). [How to start
-  it](pykmip/README.md).
+  it](servers/pykmip/README.md).
 - **keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812
   checks, 5432 pass, all the standard way, on 2026-12-30
   ([the analysis](../docs/interop/keytend-kmip-server-0.10.0-rc.1.md#the-differences)).
@@ -660,19 +669,19 @@ check ([decision 0016](../docs/decisions/0016-verification-is-its-own-project.md
 
 On every change CI builds the programs and runs them against `kmipkit-test-server`, the server of
 the tests ([testing.md](../docs/testing.md#continuous-integration)): the suites that try what
-KMIPKit does, where every check that runs has to pass (`check-suites.sh`), and what the program says
-of the settings of a server (`check-settings.sh`). That server refuses most of `kmip`, which runs
+KMIPKit does, where every check that runs has to pass (`tests/check-suites.sh`), and what the program says
+of the settings of a server (`tests/check-settings.sh`). That server refuses most of `kmip`, which runs
 against a real one [every night](#every-night).
 
 ### keytend-kmip-server
 
 How to start the server of [its page](../docs/interop/keytend-kmip-server-0.10.0-rc.1.md) again, for a test: the image is in its
 [release](https://github.com/keytend/keytend-kmip-server/releases/tag/v0.10.0-rc.1), and its documentation says how to check the
-signatures and to load it. In an empty folder, with [`cosmian/certs.sh`](cosmian/certs.sh) for the certificates (`KMIPKIT` is this repository):
+signatures and to load it. In an empty folder, with [`servers/common/certs.sh`](servers/common/certs.sh) for the certificates (`KMIPKIT` is this repository):
 
 ```bash
 IMAGE=localhost/keytend-kmip-server:0.10.0-rc.1
-$KMIPKIT/verifications/cosmian/certs.sh certs
+$KMIPKIT/verifications/servers/common/certs.sh certs
 FP=$(openssl x509 -in certs/client.crt -outform DER | sha256sum | cut -d' ' -f1)
 echo "{\"principals\":{\"$FP\":{\"name\":\"kmipkit\",\"operations\":[$(seq -s, 66)]}}}" > certs/policy.json
 docker run --rm --network none --user $(id -u):$(id -g) -v $PWD/certs:/c $IMAGE generate-master-key --output /c/master.key
