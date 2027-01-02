@@ -19,7 +19,7 @@ Implemented once in **Rust**, with native bindings (zero third-party runtime dep
 
 See [Platforms and requirements](docs/platforms.md) for supported OSes and toolchain versions, [What each language has](docs/languages.md) for feature parity across bindings, and [`kmipkit-agility`](docs/agility.md) for the optional external key-policy package in each language.
 
-## A first request
+## Basic Example (Rust)
 
 Connect over mutual TLS, create and activate an AES-256 key on the KMS, and encrypt with it:
 
@@ -54,19 +54,22 @@ let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).sen
 
 Equivalent quickstarts and runnable examples are available for [Rust](crates/kmipkit/examples/README.md), [C](crates/kmipkit-ffi/examples/README.md), [Java](bindings/java/examples/README.md), [C#](bindings/csharp/examples/README.md), [C++](bindings/cpp/examples/README.md), [Python](bindings/python/examples/README.md), [Go](bindings/go/examples/README.md), and [Node.js](bindings/node/examples/README.md).
 
-## Key features
+## Key Features
 
-- **Complete KMIP 2.0, 2.1, and 3.0 protocol:** All 64 client-to-server operations and 5 server-to-client operations over TLS (port 5696) and HTTPS, in TTLV, JSON, and XML.
-- **Production client transport:** Blocking and `tokio` async clients, connection pools, batches, automatic reconnection, and safe retries for read-only operations ([connections](docs/connections.md)).
-- **Server profiles & vendor extensions:** Strict KMIP by default, adaptable via built-in or YAML [server profiles](docs/profiles.md), automatic server probing ([`kmipkit-probe`](docs/probe.md)), and [vendor extension tables](docs/vendors.md).
-- **Application cryptography workflows:** [Envelope encryption](docs/envelope.md), [encrypted database columns](docs/field-encryption.md) with [blind indexes](docs/blind-index.md), [JWT signing](docs/jwt.md), [platform TLS/signing keys](docs/platform-keys.md), [post-quantum keys](docs/post-quantum.md) (ML-DSA, ML-KEM), [cloud BYOK](docs/byok.md), [certificate monitoring & renewal](docs/certificates.md), and [server-to-server key transfer](docs/transfer.md).
-- **Crypto-agility:** External policies governing key creation, rotation, and migration in all eight languages ([`kmipkit-agility`](docs/agility.md)).
-- **Tools & integrations:** [`kmipkit` CLI](docs/cli.md), [PKCS#11 module](docs/pkcs11.md), [Kubernetes operator & CSI provider](docs/kubernetes.md), [Terraform provider](docs/terraform.md), [Spring Boot starter](docs/java/spring-boot.md), [`KmipKit.AspNetCore`](docs/csharp/aspnetcore.md), [configuration secrets](docs/config-secrets.md), and [IDE plugins](docs/editors.md).
-- **Diagnostics & observability:** Structured error kinds and actionable hints, pre-send validation, secret-redacted message traces, and OpenTelemetry metrics/spans ([diagnostics](docs/diagnostics.md), [telemetry](docs/telemetry.md)).
+| Area | Capabilities |
+|---|---|
+| **Protocol** | KMIP 2.0, 2.1, 3.0 · 64 client & 5 server operations · TTLV, JSON, XML · TLS (5696) & HTTPS |
+| **Transport** | Sync & `tokio` async · [connection pools, batches, reconnect & safe retries](docs/connections.md) |
+| **Interoperability** | [Server profiles](docs/profiles.md) · [`kmipkit-probe`](docs/probe.md) · [vendor extensions](docs/vendors.md) |
+| **Data protection** | [Envelope encryption](docs/envelope.md) · [DB field encryption](docs/field-encryption.md) · [blind indexes](docs/blind-index.md) · [post-quantum](docs/post-quantum.md) (ML-DSA, ML-KEM) |
+| **Key workflows** | [JWT signing](docs/jwt.md) · [platform TLS keys](docs/platform-keys.md) · [cloud BYOK](docs/byok.md) · [certificates](docs/certificates.md) · [server transfer](docs/transfer.md) |
+| **Crypto-agility** | External policies for key creation, rotation & migration ([`kmipkit-agility`](docs/agility.md)) |
+| **Integrations** | [`kmipkit` CLI](docs/cli.md) · [PKCS#11](docs/pkcs11.md) · [Kubernetes](docs/kubernetes.md) · [Terraform](docs/terraform.md) · [Spring Boot](docs/java/spring-boot.md) · [ASP.NET Core](docs/csharp/aspnetcore.md) · [config secrets](docs/config-secrets.md) · [IDEs](docs/editors.md) |
+| **Observability** | Structured errors & hints · pre-send validation · redacted traces ([diagnostics](docs/diagnostics.md)) · [OpenTelemetry](docs/telemetry.md) |
 
-KMIPKit is strictly a client library (not a KMIP server or proxy) and relies on the KMS for key operations and OpenSSL for TLS ([scope and non-goals](docs/evaluating/adoption.md)).
+KMIPKit is strictly a client library (not a KMIP server or proxy): keys stay on the KMS and TLS uses OpenSSL ([scope](docs/evaluating/adoption.md)).
 
-## The KMIP profiles it covers
+## KMIP Profiles
 
 Mandatory OASIS test cases passing per client profile across *KMIP Profiles* 2.0, 2.1, and 3.0 (tested with [profile-compliant TLS settings](docs/client-profiles.md#the-tls-settings); project self-assessment, not an external certification):
 

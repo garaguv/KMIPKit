@@ -45,7 +45,7 @@ not list.
 
 *Yes* is a claim: the clauses of the profile are met, and **all** its mandatory test cases pass.
 *In part* is none: [what is missing](#what-is-not-claimed). The table of the
-[README](../README.md#the-kmip-profiles-it-covers) is made of this one by
+[README](../README.md#kmip-profiles) is made of this one by
 `cargo xtask client-profiles`, which counts the cases.
 
 The tests are of the Rust library. The other seven languages use that same

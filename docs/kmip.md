@@ -121,6 +121,6 @@ is in [interop.md](interop.md#standard-first-flexible-on-request).
   versions this library was built from are listed in
   [the index](README.md#the-documents-that-define-kmip).
 - The [glossary](glossary.md).
-- A first request with KMIPKit: the [README](../README.md#a-first-request),
+- A first request with KMIPKit: the [README](../README.md#basic-example-rust),
   then the guide of your language: [Rust](rust.md), [C](c-abi.md),
   [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Python](python.md), [Go](go.md), [Node.js](node.md).
