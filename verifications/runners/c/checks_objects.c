@@ -3322,7 +3322,7 @@ static void other_formats(session *s)
      *     <Attributes>
      *       <Link>
      *         <LinkType type="Enumeration" value="PKCS_12PasswordLink"/>
-     *         <LinkedObjectIdentifier type="TextString" value="kmipkit-interop-password"/>
+     *         <LinkedObjectIdentifier type="TextString" value="$TEXT"/>
      *       </Link>
      *     </Attributes>
      *     <PrivateKey>

@@ -202,7 +202,7 @@ run "python: envelope.py" envelope "$python" bindings/python/examples/envelope.p
 run "go: envelope" envelope "$work/go/envelope"
 run "node: envelope.ts" envelope node bindings/node/examples/envelope.ts
 
-if [ ${#failed[@]} -ne 0 ]; then
+if [[ ${#failed[@]} -ne 0 ]]; then
     printf 'failed: %s\n' "${failed[@]}" >&2
     exit 1
 fi

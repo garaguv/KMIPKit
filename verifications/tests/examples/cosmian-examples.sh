@@ -19,13 +19,13 @@
 set -u
 certs=$1
 shift
-[ $# -gt 0 ] || set -- rust c java csharp cpp python go node
+[[ $# -gt 0 ]] || set -- rust c java csharp cpp python go node
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$root" || exit 1
 export KMIP_HOST=localhost KMIP_PORT="${KMIP_PORT:-5696}"
 export KMIP_CA="$certs/ca.crt" KMIP_CERT="$certs/client.crt" KMIP_KEY="$certs/client.key"
 export KMIP_PROFILE="${KMIP_PROFILE-Cosmian KMS 5.30.0}"
-[ -n "$KMIP_PROFILE" ] || unset KMIP_PROFILE # empty: standard KMIP
+[[ -n "$KMIP_PROFILE" ]] || unset KMIP_PROFILE # empty: standard KMIP
 target="${CARGO_TARGET_DIR:-$root/target}"
 export KMIPKIT_LIBRARY="$target/debug/libkmipkit_c.so"
 export PKG_CONFIG_PATH="$root/bindings/go/.pkgconfig"
@@ -36,7 +36,7 @@ trap 'rm -rf "$work"' EXIT
 names=(quickstart connect key_lifecycle encrypt sign config_secret wrap_export certificate pool async_pool
     batch profiles diagnostics request_hook jwt tls_key signing_key)
 # EXAMPLES names others, for another server (../../tests/examples/check-examples.sh).
-[ -z "${EXAMPLES:-}" ] || read -ra names <<<"$EXAMPLES"
+[[ -z "${EXAMPLES:-}" ]] || read -ra names <<<"$EXAMPLES"
 failed=()
 ran=0
 # example LANGUAGE NAME COMMAND...: what it prints is shown if it fails.
@@ -78,14 +78,14 @@ for language in "$@"; do
         c) file=crates/kmipkit-ffi/examples/$name.c command=("${file%.c}") ;;
         java)
             file=bindings/java/examples/$camel.java
-            [ -f "$file" ] || file=bindings/java/examples/${camel}Example.java
+            [[ -f "$file" ]] || file=bindings/java/examples/${camel}Example.java
             jar=$(ls bindings/java/target/kmipkit-*[0-9].jar)
             command=(java --enable-native-access=ALL-UNNAMED -Dkmipkit.library.path="$KMIPKIT_LIBRARY"
                 -cp "$jar" "$file")
             ;;
         csharp)
             file=bindings/csharp/examples/$camel.cs
-            [ -f "$file" ] || file=bindings/csharp/examples/${camel}Example.cs
+            [[ -f "$file" ]] || file=bindings/csharp/examples/${camel}Example.cs
             command=(dotnet run --no-build --project bindings/csharp/examples -- "$(basename "$file" .cs)")
             ;;
         cpp) file=bindings/cpp/examples/$name.cpp command=("$(find "$target/examples-cpp" -name "example_$name" -type f)") ;;
@@ -109,13 +109,13 @@ for language in "$@"; do
         esac
         # Not every language has every example, and C++ builds that of the TLS
         # server only with the library it needs.
-        [ -n "${command[0]}" ] || continue
-        [ -e "$file" ] && example "$language" "$name" "${command[@]}"
+        [[ -n "${command[0]}" ]] || continue
+        [[ -e "$file" ]] && example "$language" "$name" "${command[@]}"
     done
     echo "$language: $((ran - before)) examples"
 done
 
-if [ ${#failed[@]} -ne 0 ]; then
+if [[ ${#failed[@]} -ne 0 ]]; then
     printf 'failed: %s\n' "${failed[@]}" >&2
     exit 1
 fi

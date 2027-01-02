@@ -924,12 +924,13 @@ fn module(s: &mut Session) {
         |s| {
             let id = kit::active_aes(s, 256, kit::cipher_usage())?;
             let sealed = with_module(s, "encrypt", &id)?;
-            ensure(sealed.len() == TEXT.len() + 16, || {
-                format!("{} bytes of {}, and the tag", sealed.len(), TEXT.len())
+            ensure(sealed.len() == NONCE_BYTES + TEXT.len() + 16, || {
+                format!("{} bytes for the nonce, ciphertext and tag", sealed.len())
             })?;
             let key = kit::bytes_of(s, &id, ObjectType::SymmetricKey)?;
+            let (nonce, sealed) = sealed.split_at(NONCE_BYTES);
             let (text, tag) = sealed.split_at(TEXT.len());
-            let clear = local::open(local::aes_gcm(&key), &key, &NONCE, b"", text, tag);
+            let clear = local::open(local::aes_gcm(&key), &key, nonce, b"", text, tag);
             ensure(clear.is_ok_and(|clear| clear == TEXT), || {
                 "it does not open with the key".into()
             })
@@ -937,7 +938,7 @@ fn module(s: &mut Session) {
     );
 }
 
-const NONCE: [u8; 12] = [3; 12];
+const NONCE_BYTES: usize = 12;
 
 /// The first argument of this program when it is [`in_a_process`].
 pub const IN_A_PROCESS: &str = "pkcs11-in-a-process";
@@ -978,7 +979,7 @@ fn with_module(s: &mut Session, what: &str, id: &Identifier) -> Checked<Vec<u8>>
 }
 
 /// What [`with_module`] runs: `MODULE sign|encrypt ID`, and it prints the result
-/// in hexadecimal.
+/// in hexadecimal, preceded by the nonce for encryption.
 pub fn in_a_process(arguments: &[String]) -> Result<String, String> {
     use cryptoki::context::{CInitializeArgs, CInitializeFlags, Pkcs11};
     use cryptoki::mechanism::{Mechanism, aead::GcmParams};
@@ -1006,14 +1007,19 @@ pub fn in_a_process(arguments: &[String]) -> Result<String, String> {
     ];
     let found = session.find_objects(&wanted).map_err(text)?;
     let key = *found.first().ok_or("the module does not show the key")?;
-    let done = if signs {
-        session.sign(&Mechanism::EcdsaSha256, key, TEXT)
+    let bytes = if signs {
+        session
+            .sign(&Mechanism::EcdsaSha256, key, TEXT)
+            .map_err(text)?
     } else {
-        let mut nonce = NONCE;
+        let mut nonce = [0; NONCE_BYTES];
+        openssl::rand::rand_bytes(&mut nonce).map_err(|error| error.to_string())?;
         let gcm = GcmParams::new(&mut nonce, b"", 128.into()).map_err(text)?;
-        session.encrypt(&Mechanism::AesGcm(gcm), key, TEXT)
+        let sealed = session
+            .encrypt(&Mechanism::AesGcm(gcm), key, TEXT)
+            .map_err(text)?;
+        nonce.into_iter().chain(sealed).collect()
     };
-    let bytes = done.map_err(text)?;
     Ok(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
 }
 
