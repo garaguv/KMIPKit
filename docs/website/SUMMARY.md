@@ -5,14 +5,12 @@ relative to this file, as on GitHub; `cargo xtask site` fails when a
 Markdown file of the repository is missing here (docs/website/README.md).
 The pages of the operations are written by `cargo xtask operation-pages`. -->
 
-[KMIPKit](../../README.md)
-
 # Introduction
 
-- [What KMIP is](../kmip.md)
-- [Glossary](../glossary.md)
+- [KMIPKit](../../README.md)
+  - [KMIP Overview](../kmip.md)
+  - [KMIP Glossary](../glossary.md)
 - [Platforms and requirements](../platforms.md)
-- [What each language has](../languages.md)
 - [Release notes (2.0.x)](../release-notes/README.md)
   - [2.0.0](../release-notes/2.0.0.md)
 

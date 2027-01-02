@@ -1,6 +1,6 @@
 # KMIPKit
 
-A client library for **KMIP** ([what KMIP is](docs/kmip.md)), the OASIS Key Management Interoperability Protocol spoken by key managers and HSMs to create, manage, use, and retire cryptographic keys without taking them off the server.
+A client library for **KMIP** ([KMIP overview](docs/kmip.md)), the OASIS Key Management Interoperability Protocol spoken by key managers and HSMs to create, manage, use, and retire cryptographic keys without taking them off the server.
 
 Implemented once in **Rust**, with native bindings (zero third-party runtime dependencies) for **C**, **Java**, **C#**, **C++**, **Python**, **Go**, and **Node.js**.
 
@@ -48,7 +48,7 @@ See [The KMIP client profiles](docs/client-profiles.md) for the clause-by-clause
 | Go | `go get github.com/garaguv/KMIPKit/bindings/go` | [Go guide](docs/go.md) |
 | Node.js | `npm install kmipkit` (npm) | [Node.js guide](docs/node.md) |
 
-See [Platforms and requirements](docs/platforms.md) for supported OSes and toolchain versions, [What each language has](docs/languages.md) for feature parity across bindings, and [`kmipkit-agility`](docs/agility.md) for the optional external key-policy package in each language.
+See [Platforms and requirements](docs/platforms.md) for supported OSes and toolchain versions, and [`kmipkit-agility`](docs/agility.md) for the optional external key-policy package in each language.
 
 ## Basic Example (Rust)
 

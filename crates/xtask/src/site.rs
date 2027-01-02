@@ -858,6 +858,7 @@ fn markdown_files(root: &Path) -> Result<Vec<String>, String> {
             || path.starts_with(".claude/")
             || path.starts_with(translations::DIR)
             || path.starts_with(changelog::CHANGES)
+            || path == "docs/languages.md"
             || path == summary
             || !root.join(path).is_file()
         {
