@@ -69,6 +69,7 @@ from .conftest import ROOT, Servers
 from .conftest import test_server as server_program
 
 PYTHON = ROOT / "bindings" / "python"
+VERIFIER = ROOT / "verifications" / "runners" / "python"
 # docs/python/agility.md is the page of another package, kmipkit-agility:
 # its own tests read it.
 GUIDE = [
@@ -82,7 +83,7 @@ GUIDE = [
 READMES = [
     PYTHON / "README.md",
     PYTHON / "examples" / "README.md",
-    ROOT / "verifications" / "python" / "README.md",
+    VERIFIER / "README.md",
 ]
 DOCUMENTS = GUIDE + READMES
 WRITE = bool(os.environ.get("KMIPKIT_WRITE_DOCS"))
@@ -571,7 +572,7 @@ def test_the_commands_name_files_that_exist() -> None:
         if block.language not in ("bash", "sh", "console"):
             continue
         for path in PATH.findall(block.body):
-            places = [ROOT, PYTHON, ROOT / "verifications" / "python", block.document.parent]
+            places = [ROOT, PYTHON, VERIFIER, block.document.parent]
             if not any((place / path).exists() for place in places):
                 problems.append(f"{block.name}: {path}")
     assert not problems, "\n".join(problems)

@@ -3975,7 +3975,7 @@ async function otherFormats(s: Session): Promise<void> {
   //     <Attributes>
   //       <Link>
   //         <LinkType type="Enumeration" value="PKCS_12PasswordLink"/>
-  //         <LinkedObjectIdentifier type="TextString" value="kmipkit-interop-password"/>
+  //         <LinkedObjectIdentifier type="TextString" value="$TEXT"/>
   //       </Link>
   //     </Attributes>
   //     <PrivateKey>

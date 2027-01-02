@@ -269,14 +269,18 @@ fn openpgp_packets(key: &[u8]) -> Vec<u8> {
     openssl::base64::decode_block(&body.collect::<String>()).unwrap_or_default()
 }
 
-/// The password of the archives of the checks.
-const PASSWORD: &str = "kmipkit-interop-password";
+/// Creates a password for one PKCS#12 test archive.
+fn archive_password() -> Checked<kmipkit::Secret<String>> {
+    let mut bytes = [0; 16];
+    local::ok(openssl::rand::rand_bytes(&mut bytes))?;
+    Ok(kmipkit::Secret::new(openssl::base64::encode_block(&bytes)))
+}
 
 /// Tracks an object that a *Link* of the imported key names, or that the server
 /// may have made by another name, if it is of the archive, its certificate or its public key: the server made it. Another is
 /// told, and never destroyed.
-fn track_linked(s: &mut Session, id: &Identifier, archive: &[u8]) -> Checked {
-    let archive = local::ok(Pkcs12::from_der(archive).and_then(|it| it.parse2(PASSWORD)))?;
+fn track_linked(s: &mut Session, id: &Identifier, archive: &[u8], password: &str) -> Checked {
+    let archive = local::ok(Pkcs12::from_der(archive).and_then(|it| it.parse2(password)))?;
     let certificate = archive.cert.expect("the archive has a certificate");
     let key = archive.pkey.expect("the archive has a key");
     let its = match s.go("Get", |c| c.get(id)).map(|got| got.object) {
@@ -2362,7 +2366,9 @@ fn symmetric_formats(s: &mut Session) {
         "the default format of Get",
         "Register (Secret Data, Raw); Get without Key Format Type",
         |s| {
-            let id = super::operations::register_password(s, b"a password")?;
+            let mut password = [0; 10];
+            local::ok(openssl::rand::rand_bytes(&mut password))?;
+            let id = super::operations::register_password(s, &password)?;
             let got = kit::get(s, &id)?;
             let ManagedObject::SecretData(got) = &got else {
                 return Err(Fail::wrong(format!(
@@ -3306,8 +3312,9 @@ fn other_formats(s: &mut Session) {
         "Register (Secret Data: the password); Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link to the secret); Get; Get Attributes (Link); Get of the certificate it links to, which must be the one of the archive",
         |s| {
             let key = local::ec(Nid::X9_62_PRIME256V1);
-            let archive = local::ok(local::pkcs12(key, PASSWORD))?;
-            let secret = super::operations::register_password(s, PASSWORD.as_bytes())?;
+            let password = archive_password()?;
+            let archive = local::ok(local::pkcs12(key, &password))?;
+            let secret = super::operations::register_password(s, password.as_bytes())?;
             let object = ManagedObject::PrivateKey(kit::key_block(
                 KeyFormatType::Pkcs12,
                 &archive,
@@ -3323,7 +3330,7 @@ fn other_formats(s: &mut Session) {
             // Cosmian KMS also makes a public key, which no Link of the
             // private key names: "<identifier>_pk".
             if s.server_is("cosmian") {
-                track_linked(s, &format!("{new_id}_pk").as_str().into(), &archive)?;
+                track_linked(s, &format!("{new_id}_pk").as_str().into(), &archive, &password)?;
             }
             let block = kit::get_block(s, &imported.unique_identifier, Some(KeyFormatType::Pkcs8))?;
             same_key(&private_of(&block)?, key)?;
@@ -3340,7 +3347,7 @@ fn other_formats(s: &mut Session) {
                 if linked == secret {
                     continue;
                 }
-                track_linked(s, &linked, &archive)?;
+                track_linked(s, &linked, &archive, &password)?;
                 if kinds.iter().any(|kind| link.link_type == *kind) {
                     certificate = Some(linked);
                 }
@@ -3349,7 +3356,7 @@ fn other_formats(s: &mut Session) {
                 Fail::wrong(format!("the private key has no link to its certificate: {links:?}"))
             })?;
             let expected = local::ok(
-                Pkcs12::from_der(&archive).and_then(|archive| archive.parse2(PASSWORD)),
+                Pkcs12::from_der(&archive).and_then(|archive| archive.parse2(&password)),
             )?
             .cert
             .expect("the archive has a certificate");
@@ -3371,7 +3378,7 @@ fn other_formats(s: &mut Session) {
     //     <Attributes>
     //       <Link>
     //         <LinkType type="Enumeration" value="PKCS_12PasswordLink"/>
-    //         <LinkedObjectIdentifier type="TextString" value="kmipkit-interop-password"/>
+    //         <LinkedObjectIdentifier type="TextString" value="$TEXT"/>
     //       </Link>
     //     </Attributes>
     //     <PrivateKey>
@@ -3392,7 +3399,8 @@ fn other_formats(s: &mut Session) {
         "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked Object Identifier is the password itself); Get",
         |s| {
             let key = local::ec(Nid::X9_62_PRIME256V1);
-            let archive = local::ok(local::pkcs12(key, PASSWORD))?;
+            let password = archive_password()?;
+            let archive = local::ok(local::pkcs12(key, &password))?;
             let object = ManagedObject::PrivateKey(kit::key_block(
                 KeyFormatType::Pkcs12,
                 &archive,
@@ -3401,14 +3409,14 @@ fn other_formats(s: &mut Session) {
             ));
             let new_id = s.name();
             let imported = s.go("Import", |c| {
-                c.import(new_id.as_str(), object).attribute(Attribute::Link(Link::new(LinkType::Pkcs12PasswordLink, PASSWORD)))
+                c.import(new_id.as_str(), object).attribute(Attribute::Link(Link::new(LinkType::Pkcs12PasswordLink, password.as_str())))
             })?;
             s.track(&imported.unique_identifier);
-            track_linked(s, &format!("{new_id}_pk").as_str().into(), &archive)?;
+            track_linked(s, &format!("{new_id}_pk").as_str().into(), &archive, &password)?;
             let links = kit::attributes(s, &imported.unique_identifier, &[Tag::Link])?;
             for link in &links {
                 if let Attribute::Link(link) = link {
-                    track_linked(s, &link.linked_object, &archive)?;
+                    track_linked(s, &link.linked_object, &archive, &password)?;
                 }
             }
             let block = kit::get_block(s, &imported.unique_identifier, Some(KeyFormatType::Pkcs8))?;
