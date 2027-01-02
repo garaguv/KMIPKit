@@ -2366,9 +2366,8 @@ fn symmetric_formats(s: &mut Session) {
         "the default format of Get",
         "Register (Secret Data, Raw); Get without Key Format Type",
         |s| {
-            let mut password = [0; 10];
-            local::ok(openssl::rand::rand_bytes(&mut password))?;
-            let id = super::operations::register_password(s, &password)?;
+            let password = archive_password()?;
+            let id = super::operations::register_password(s, password.as_bytes())?;
             let got = kit::get(s, &id)?;
             let ManagedObject::SecretData(got) = &got else {
                 return Err(Fail::wrong(format!(
