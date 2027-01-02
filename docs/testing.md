@@ -140,7 +140,7 @@ KMIPKit refuses it.
 The same servers are a program, `kmipkit-test-server`
 (`crates/kmipkit-test-server`), which the tests of every binding start, and
 which serves for a first request by hand when there is no KMIP server
-around ([README](../README.md#try-it-now-without-a-kmip-server)):
+around:
 
 ```bash
 cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs
