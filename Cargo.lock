@@ -521,6 +521,7 @@ dependencies = [
  "log",
  "openssl",
  "rustls",
+ "saphyr-parser",
  "serde_json",
  "tokio",
 ]

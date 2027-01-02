@@ -219,6 +219,18 @@ fn cases(s: &mut Session) {
     let mut products = vendor.expect("it has the suite").parts.iter();
     let product = products.find(|(part, _)| options::vendor_is(part));
     let (row, sent) = ("Those of the product", "the requests of the cases");
+    if let Some(plan) = s.plan.clone() {
+        let files = plan
+            .vendor_cases(s.config)
+            .into_iter()
+            .map(Path::to_path_buf)
+            .collect();
+        oasis::play_all(s, AREA, row, files);
+        if let Some(folder) = options::option("vendor-cases") {
+            play(s, "Those of --vendor-cases", Path::new(&folder));
+        }
+        return;
+    }
     match product {
         Some((product, _)) => play(s, row, &Path::new(CASES).join(product).join("cases")),
         None => s.not_run(AREA, row, "every case", sent, "needs --vendor"),

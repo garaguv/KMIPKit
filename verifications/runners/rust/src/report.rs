@@ -177,7 +177,7 @@ fn stable(text: &str) -> String {
 /// on one line, and shown as written. Markdown would take `<id>` for an
 /// HTML tag and hide it, `*` for emphasis, `&lt;` for a character: each
 /// such character is escaped with a backslash.
-fn cell(text: &str) -> String {
+pub(crate) fn cell(text: &str) -> String {
     let mut out = String::new();
     for ch in stable(text).chars() {
         match ch {
@@ -235,7 +235,7 @@ fn civil(days: i64) -> (i64, i64, i64) {
     (year, month, day)
 }
 
-fn now() -> String {
+pub(crate) fn now() -> String {
     let seconds = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() as i64);
@@ -944,7 +944,7 @@ fn detail(
 
 /// The version of the library this program is built with: the one of its
 /// manifest, not this program's own, which is never published.
-fn library_version() -> &'static str {
+pub(crate) fn library_version() -> &'static str {
     include_str!("../../../../crates/kmipkit/Cargo.toml")
         .lines()
         .find_map(|line| line.strip_prefix("version = \""))
@@ -965,6 +965,7 @@ mod tests {
             config: Config { version, transport },
             outcome,
             notes: Vec::new(),
+            exchanges: Vec::new(),
             seen: crate::recorded::Seen::nothing(),
         }
     }

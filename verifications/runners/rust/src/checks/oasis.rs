@@ -294,7 +294,7 @@ fn name_of(file: &Path) -> String {
 }
 
 /// `BL-M-1` for `BL-M-1-21`, so that a case is the same in every version.
-fn without_version(name: &str) -> String {
+pub(crate) fn without_version(name: &str) -> String {
     for version in ["-20", "-21", "-30"] {
         for step in ["", "-SETUP", "-CLEANUP"] {
             if let Some(start) = name.strip_suffix(&format!("{version}{step}")) {

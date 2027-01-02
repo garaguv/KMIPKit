@@ -39,6 +39,31 @@ pub const FLAGS: &[Flag] = &[
         "The server. The only option that is required.",
     ),
     flag(
+        "capabilities",
+        "FILE",
+        "Verify and report the cells of a Markdown capability declaration.",
+    ),
+    flag(
+        "template",
+        "",
+        "Print a blank Markdown capability declaration.",
+    ),
+    flag(
+        "validate",
+        "FILE",
+        "Validate a capability declaration without connecting.",
+    ),
+    flag(
+        "all",
+        "",
+        "Verify the whole KMIP catalog without a capability declaration.",
+    ),
+    flag(
+        "test",
+        "SELECTOR",
+        "Run one exact check, using the selector from a capability report.",
+    ),
+    flag(
         "suite",
         "LIST",
         "What is tried, separated by commas: kmip (the default), post-quantum, agility, data, \

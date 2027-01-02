@@ -47,6 +47,63 @@ options and the same report. Two reports of the same server made with two
 languages must say the same: a difference is a defect of one of the
 libraries, or something one of them cannot do.
 
+## Verify a capability declaration
+
+The [Markdown template](catalog/capabilities.md) lists the protocol capabilities
+in the verification catalog. Copy it and fill in the cells for your test
+server. Keep the table headings and columns when editing by hand or with an
+AI tool. Explanatory prose and unrelated tables can go outside the capability
+tables. Omitted rows are outside the scope of the declaration.
+
+| Cell | Meaning | What the verifier does |
+|---|---|---|
+| `X` | Declared support | Runs the associated checks and compares their results with the declaration. |
+| `-` | Declared unsupported | Skips the checks for this cell. |
+| `?` | No declaration | Runs the checks and reports what it found under Discovered. |
+| `N/A` | Outside this version of KMIP | Skips this cell. |
+
+Set unused transports to `-`. A test can rely on another operation for setup or
+cleanup. The report names those steps and records any prerequisite that prevented
+the test from running. A capability with no evidence is inconclusive.
+
+From the checkout, using the Rust verifier:
+
+```bash
+cargo run -p kmipkit-verify -- --validate my-kms.md
+cargo run -p kmipkit-verify -- --capabilities my-kms.md \
+    --host kms.example.com --ca ca.pem --cert client.pem --key client-key.pem
+```
+
+With `--all`, the verifier runs the KMIP catalog for the selected versions and
+transports without a declaration. It discovers versions from the server by
+default. Set `--versions` and `--transports` to choose them explicitly. The
+existing `--suite` option selects other suites and their parts.
+
+```bash
+cargo run -p kmipkit-verify -- --all \
+    --host kms.example.com --ca ca.pem --cert client.pem --key client-key.pem
+```
+
+Both modes write one `<name>-results.md` file. The capability matrix links to
+its evidence and the checks to review link to their individual diagnostics.
+Each diagnostic gives the configuration, what the check expected, what happened
+and the available request and response traces, including setup and cleanup.
+The traces show decoded KMIP structures with sensitive fields redacted. A
+request marked as prepared for transport can lack a response if the connection
+fails or KMIPKit cannot decode the reply. The reproduction command uses the
+exact check selector and environment variables for local credential and file
+values.
+
+For a product known to KMIPKit, run `--template --vendor NAME` to include its
+extensions in the template. With `--vendor NAME`, a selected extension also
+runs the XML cases assigned to that capability in the product's
+`vendors/<name>/extensions.yaml`. The library maintainers edit these lists.
+The declaration contains the capability names and cell values.
+
+The Markdown declaration and its report are available through the Rust verifier.
+The commands below describe the suite and claims workflow for the eight
+language-specific programs.
+
 ## Running it
 
 What has passed so far, check by check, in which language and against which server, is in

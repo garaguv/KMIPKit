@@ -1,0 +1,4 @@
+# Additional cases for the rows of "What Cosmian KMS adds to KMIP".
+# Entries name files in cases/. The XML gives the protocol version.
+AES-GCM-SIV:
+  - AES-GCM-SIV-1-21.xml
