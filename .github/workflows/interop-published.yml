@@ -93,7 +93,7 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
       - name: Start Cosmian KMS
-        run: verifications/cosmian/start.sh "$RUNNER_TEMP/certs"
+        run: verifications/servers/cosmian/start.sh "$RUNNER_TEMP/certs"
       # Without --server-settings, which the programs up to 1.4.0 do not know.
       - name: Install, build and run the eight, and compare what they say
         env:

@@ -41,15 +41,15 @@ bindings/csharp/nupkg/
 bindings/csharp-agility/**/bin/
 bindings/csharp-agility/**/obj/
 bindings/csharp-agility/nupkg/
-verifications/csharp/**/bin/
-verifications/csharp/**/obj/
+verifications/runners/csharp/**/bin/
+verifications/runners/csharp/**/obj/
 *.nupkg
 *.snupkg
 
 # CMake build directories (C++ binding and verification battery).
 bindings/cpp/build/
 bindings/cpp-agility/build/
-verifications/cpp/build/
+verifications/runners/cpp/build/
 bindings/csharp-aspnetcore/**/bin/
 bindings/csharp-aspnetcore/**/obj/
 bindings/csharp-aspnetcore/nupkg/

@@ -97,7 +97,7 @@ linking](../../docs/c/building.md).
 | One program per task, against any KMIP server | [`examples/`](examples/README.md) |
 | Every function, structure and field | The headers in [`include/`](include/kmipkit.h) |
 | Writing a binding for another language over this ABI | [`docs/c/bindings.md`](../../docs/c/bindings.md) |
-| Verifying a server, in C | [`verifications/c`](../../verifications/c/README.md) |
+| Verifying a server, in C | [`verifications/runners/c`](../../verifications/runners/c/README.md) |
 
 ## Developing
 

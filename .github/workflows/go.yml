@@ -1,7 +1,7 @@
 name: Go
 
 # The Go package (bindings/go), its examples, and the battery written with
-# it (verifications/go). docs/go.md says how they are made and tested.
+# it (verifications/runners/go). docs/go.md says how they are made and tested.
 
 on:
   push:
@@ -47,7 +47,7 @@ jobs:
         run: cargo xtask go --check
       - name: gofmt
         run: |
-          unformatted="$(gofmt -l bindings/go bindings/go-agility verifications/go)"
+          unformatted="$(gofmt -l bindings/go bindings/go-agility verifications/runners/go)"
           if [ -n "$unformatted" ]; then
             echo "not formatted with gofmt:" >&2
             echo "$unformatted" >&2
@@ -58,7 +58,7 @@ jobs:
           make -C bindings/go
           make -C bindings/go-agility
           export PKG_CONFIG_PATH="$GITHUB_WORKSPACE/bindings/go/.pkgconfig"
-          (cd verifications/go && go vet ./...)
+          (cd verifications/runners/go && go vet ./...)
           # The OpenTelemetry module (its own go.mod, with the Go OpenTelemetry
           # asks for): its tests need no server.
           (cd bindings/go/otel && go vet ./... && go test ./...)
@@ -218,26 +218,26 @@ jobs:
             PKG_CONFIG_PATH="$PKG_CONFIG_PATH:$(brew --prefix openssl@3)/lib/pkgconfig"
           fi
           export PKG_CONFIG_PATH
-          cd verifications/go
+          cd verifications/runners/go
           go build -o kmipkit-verify-go .
           go test ./...
       # There is no KMIP server here: the battery starts, reads its command
       # line and its claims file, and fails as it must when the server
       # cannot be reached.
       - name: Start the battery
-        working-directory: verifications/go
+        working-directory: verifications/runners/go
         run: |
           ./kmipkit-verify-go --help
           if ./kmipkit-verify-go --host 127.0.0.1 --tls-port 1 \
-              --claims ../claims/cosmian-kms-5.30.0.claims --output "$RUNNER_TEMP"; then
+              --claims ../../vendors/cosmian/claims/cosmian-kms-5.30.0.claims --output "$RUNNER_TEMP"; then
             echo "the battery says it ran without a server" >&2
             exit 1
           fi
-          ../check-options.sh ./kmipkit-verify-go
+          ../../tests/check-options.sh ./kmipkit-verify-go
           cargo build -p kmipkit-test-server --locked
-          ../check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+          ../../tests/check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
             ./kmipkit-verify-go
-          ../check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+          ../../tests/check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
             ./kmipkit-verify-go
 
   # One check that stands for every job above: the one the rulesets

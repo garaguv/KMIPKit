@@ -610,20 +610,20 @@ msgid "The library built with cargo (on Windows, against the runner's OpenSSL, w
 msgstr "用 cargo 构建的库（在 Windows 上针对运行器的 OpenSSL，并把其 DLL 复制到库旁边）；用 `uv` 以可编辑方式安装的软件包；`pytest`：软件包的每个测试，针对各测试服务器。"
 
 #: docs/python/install.md
-msgid "The battery of [`verifications/python`](1) installed, its own tests, its command line read, and its failure without a server checked."
-msgstr "安装 [`verifications/python`](1) 的验证用例集，运行它自己的测试，读取其命令行，并检查它在没有服务器时的失败。"
+msgid "The battery of [`verifications/runners/python`](1) installed, its own tests, its command line read, and its failure without a server checked."
+msgstr "安装 [`verifications/runners/python`](1) 的验证用例集，运行它自己的测试，读取其命令行，并检查它在没有服务器时的失败。"
 
 #: docs/python/install.md
 msgid "Every package CI takes from PyPI is a wheel (`--only-binary :all:`, so that no setup script runs) at the version of a requirements file, checked against its SHA-256 there:"
 msgstr "CI 从 PyPI 取得的每个软件包都是 wheel（`--only-binary :all:`，因此不会运行任何安装脚本），使用依赖项文件中的版本，并对照其中的 SHA-256 检查："
 
 #: docs/python/install.md
-msgid "pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one in `bindings/python`, one in `verifications/python`), installed with `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
-msgstr "pytest、ruff 和 mypy，以及它们所需的内容：`requirements-dev.txt`（一个在 `bindings/python` 中，一个在 `verifications/python` 中），用 `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt` 安装；"
+msgid "pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one in `bindings/python`, one in `verifications/runners/python`), installed with `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
+msgstr "pytest、ruff 和 mypy，以及它们所需的内容：`requirements-dev.txt`（一个在 `bindings/python` 中，一个在 `verifications/runners/python` 中），用 `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt` 安装；"
 
 #: docs/python/install.md
-msgid "the battery's `cryptography`, and what it needs: `verifications/python/requirements.txt`, installed the same way;"
-msgstr "验证用例集的 `cryptography` 及其所需的内容：`verifications/python/requirements.txt`，以同样的方式安装；"
+msgid "the battery's `cryptography`, and what it needs: `verifications/runners/python/requirements.txt`, installed the same way;"
+msgstr "验证用例集的 `cryptography` 及其所需的内容：`verifications/runners/python/requirements.txt`，以同样的方式安装；"
 
 #: docs/python/install.md
 msgid "the build backend, hatchling, and what it needs: `bindings/python/requirements-build.txt`, given to the editable install of the package with `--build-constraints`, which installs nothing else (`--no-deps`)."

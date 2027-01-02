@@ -23,17 +23,23 @@ use std::path::Path;
 /// Each language: its folder, and the catalogue it compiles. The others are
 /// compared with the first.
 const LANGUAGES: [(&str, &str); 8] = [
-    ("verifications/rust", "src/catalogue.rs"),
-    ("verifications/c", "catalogue.c"),
-    ("verifications/cpp", "../c/catalogue.c"),
-    ("verifications/go", "catalogue.go"),
+    ("verifications/runners/rust", "src/catalogue.rs"),
+    ("verifications/runners/c", "catalogue.c"),
+    ("verifications/runners/cpp", "../c/catalogue.c"),
+    ("verifications/runners/go", "catalogue.go"),
     (
-        "verifications/java",
+        "verifications/runners/java",
         "src/main/java/io/github/kmipkit/verify/Catalogue.java",
     ),
-    ("verifications/csharp", "KmipKit.Verify/Catalogue.cs"),
-    ("verifications/python", "src/kmipkit_verify/catalogue.py"),
-    ("verifications/node", "src/catalogue.ts"),
+    (
+        "verifications/runners/csharp",
+        "KmipKit.Verify/Catalogue.cs",
+    ),
+    (
+        "verifications/runners/python",
+        "src/kmipkit_verify/catalogue.py",
+    ),
+    ("verifications/runners/node", "src/catalogue.ts"),
 ];
 
 /// The suites that only the program of Rust has (docs/decisions/0082).
@@ -141,7 +147,7 @@ pub fn problems(root: &Path) -> Result<Vec<String>, String> {
             problems.push("the rows of post-quantum (VIEWS) are not the same".into());
         }
         found.extend(problems.into_iter().map(|problem| {
-            format!("{folder}/{catalogue}: {problem} (compared with verifications/rust)")
+            format!("{folder}/{catalogue}: {problem} (compared with verifications/runners/rust)")
         }));
     }
     Ok(found)

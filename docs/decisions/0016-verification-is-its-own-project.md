@@ -18,14 +18,14 @@ verified the same way.
 
 - **The verification is a separate project, `verifications/`, at the root of
   the repository**, with one project per language, as `bindings/` has:
-  `verifications/rust` is the program `kmipkit-verify`. It uses the library
+  `verifications/runners/rust` is the program `kmipkit-verify`. It uses the library
   as any other program does, through its public API.
 - **Nothing in it names a server.** The host, the transports, the KMIP
   versions (by default, those the server offers), the credentials and the
   product are options of the run. The report is named after what the server
   says it is in *Query*.
 - **What a server's documentation claims is data**, a text file in
-  `verifications/claims/`, shared by every language. With it the report
+  `verifications/vendors/`, shared by every language. With it the report
   compares claimed and measured; without it, it shows what was measured.
 - **The catalogue of checks is one for every server.** The checks of what a
   product adds to KMIP run only when the run says the server is that product

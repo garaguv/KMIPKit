@@ -83,7 +83,7 @@
 //!   and makes the branch with the code of one that came in a pull request
 //!   (`vendor_take.rs`; see `docs/vendors.md`).
 //! - `check-comments [--check]`: writes the comment above each check of the
-//!   verification programs from `verifications/checks.txt`
+//!   verification programs from `verifications/catalog/checks.txt`
 //!   (`check_comments.rs`).
 //! - `client-profiles [--check]`: writes the table of the client profiles of the
 //!   README from `docs/client-profiles.md` (`client_profiles.rs`).
@@ -321,7 +321,7 @@ fn print_help() {
          openssl                  whether the OpenSSL inside the packages has support and is the newest of its line, by OpenSSL's page (reads the network)\n  \
          vendor check [FILE...]   all that is wrong in the files of vendors/, or in those files\n  \
          vendor take <number>     from the pull request of a vendor, which has its file alone, the branch with the code\n  \
-         check-comments [--check] write the comment above each check of the verification programs from verifications/checks.txt (--check: fail if out of date)\n  \
+         check-comments [--check] write the comment above each check of the verification programs from verifications/catalog/checks.txt (--check: fail if out of date)\n  \
          client-profiles [--check]\n                           \
          write the table of the client profiles of the README from docs/client-profiles.md (--check: fail if out of date)\n  \
          common-tests             write in docs/languages.md which common tests hold each row\n  \

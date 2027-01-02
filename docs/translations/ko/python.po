@@ -610,20 +610,20 @@ msgid "The library built with cargo (on Windows, against the runner's OpenSSL, w
 msgstr "cargo로 빌드한 라이브러리(Windows에서는 러너의 OpenSSL을 상대로, 그 DLL을 옆에 복사함). `uv`로 편집 가능하게 설치한 패키지. `pytest`: 테스트 서버를 상대로 패키지의 모든 테스트."
 
 #: docs/python/install.md
-msgid "The battery of [`verifications/python`](1) installed, its own tests, its command line read, and its failure without a server checked."
-msgstr "[`verifications/python`](1)의 검증 모음을 설치하고, 그 자체 테스트, 명령줄 읽기, 서버가 없을 때의 실패를 확인함."
+msgid "The battery of [`verifications/runners/python`](1) installed, its own tests, its command line read, and its failure without a server checked."
+msgstr "[`verifications/runners/python`](1)의 검증 모음을 설치하고, 그 자체 테스트, 명령줄 읽기, 서버가 없을 때의 실패를 확인함."
 
 #: docs/python/install.md
 msgid "Every package CI takes from PyPI is a wheel (`--only-binary :all:`, so that no setup script runs) at the version of a requirements file, checked against its SHA-256 there:"
 msgstr "CI가 PyPI에서 가져오는 모든 패키지는 (설정 스크립트가 실행되지 않도록 `--only-binary :all:`로) 요구 사항 파일의 버전인 휠이며, 거기에 있는 SHA-256으로 확인합니다:"
 
 #: docs/python/install.md
-msgid "pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one in `bindings/python`, one in `verifications/python`), installed with `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
-msgstr "pytest, ruff, mypy와 이들에 필요한 것: `requirements-dev.txt`(`bindings/python`에 하나, `verifications/python`에 하나). `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`로 설치."
+msgid "pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one in `bindings/python`, one in `verifications/runners/python`), installed with `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
+msgstr "pytest, ruff, mypy와 이들에 필요한 것: `requirements-dev.txt`(`bindings/python`에 하나, `verifications/runners/python`에 하나). `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`로 설치."
 
 #: docs/python/install.md
-msgid "the battery's `cryptography`, and what it needs: `verifications/python/requirements.txt`, installed the same way;"
-msgstr "검증 모음의 `cryptography`와 그에 필요한 것: `verifications/python/requirements.txt`. 같은 방법으로 설치."
+msgid "the battery's `cryptography`, and what it needs: `verifications/runners/python/requirements.txt`, installed the same way;"
+msgstr "검증 모음의 `cryptography`와 그에 필요한 것: `verifications/runners/python/requirements.txt`. 같은 방법으로 설치."
 
 #: docs/python/install.md
 msgid "the build backend, hatchling, and what it needs: `bindings/python/requirements-build.txt`, given to the editable install of the package with `--build-constraints`, which installs nothing else (`--no-deps`)."

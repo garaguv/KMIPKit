@@ -227,7 +227,7 @@ when every developer and the build machine have the clone in the same
 place. The tests of the binding compile the quickstart (`go vet`) in a module of each
 kind, with the text above as it is, so neither can go stale.
 
-This is how [`verifications/go`](../../verifications/go/README.md), the
+This is how [`verifications/runners/go`](../../verifications/runners/go/README.md), the
 battery written with the package, uses it.
 
 ## How the native library is found
@@ -468,7 +468,7 @@ variables it knows, `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, turn its logs on
 |---|---|---|---|
 | generated code, gofmt, vet | Linux | newest | `cargo xtask go --check`; `gofmt -l`; `go vet` of the package, the examples and the battery; the package built and vetted with `kmipkit_no_async` and `kmipkit_no_probe` against a library without the pool and the probe; crypto-agility built so too. |
 | test | Linux, macOS, Windows | 1.26 and newest | `go test ./...` against the test server; on Linux also `go test -race ./...` and the examples built; on Windows with `kmipkit_manual` and MinGW-w64. |
-| battery | Linux, macOS | newest | [`verifications/go`](../../verifications/go/README.md) built, its own tests, and started. |
+| battery | Linux, macOS | newest | [`verifications/runners/go`](../../verifications/runners/go/README.md) built, its own tests, and started. |
 
 The runners are GitHub's `ubuntu-latest`, `macos-latest` (arm64) and
 `windows-latest` ([platforms](../platforms.md#where-it-is-tested)). Linux on

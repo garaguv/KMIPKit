@@ -467,7 +467,7 @@ for (const operation of answer.operations ?? []) {
 ```
 
 What a server says it supports and what it does are not always the same: the
-[verification battery](../../verifications/node/README.md) tries everything
+[verification battery](../../verifications/runners/node/README.md) tries everything
 and writes what it found.
 
 ## Timeouts, retries and reconnection

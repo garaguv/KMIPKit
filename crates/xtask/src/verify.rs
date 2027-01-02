@@ -454,7 +454,7 @@ impl Tools<'_> {
     fn build(&self, language: Language) -> Result<Command, String> {
         let root = self.root;
         let debug = self.target.join("debug");
-        let project = root.join("verifications").join(language.key());
+        let project = root.join("verifications/runners").join(language.key());
         let exe = env::consts::EXE_SUFFIX;
         match language {
             Language::Rust => {
@@ -570,7 +570,7 @@ impl Tools<'_> {
                         "bindings/java-agility/pom.xml",
                         &["install", "-DskipTests"][..],
                     ),
-                    ("verifications/java/pom.xml", &["package"][..]),
+                    ("verifications/runners/java/pom.xml", &["package"][..]),
                 ] {
                     build(
                         Command::new(&maven)
@@ -623,7 +623,7 @@ impl Tools<'_> {
                 };
                 if !program.exists() {
                     return Err(format!(
-                        "{} is not there: verifications/python/README.md#installing says how \
+                        "{} is not there: verifications/runners/python/README.md#installing says how \
                          it is installed (or leave it out with --languages)",
                         program.display()
                     ));

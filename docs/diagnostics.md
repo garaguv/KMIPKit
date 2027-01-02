@@ -367,7 +367,7 @@ message of an error at most, and says how many there are: the error has it whole
 | Python | `kmipkit.enable_logging(logging.DEBUG)`: to the logger `kmipkit` and its children (`kmipkit.client`...). | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
 | Go | `kmipkit.EnableLogging(slog.LevelDebug, logger)`: to a `*slog.Logger`. | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
 | Node.js | `enableLogging('debug', ({ level, target, text }) => ...)`; without a function, to the standard error. | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
-| The programs [`kmipkit-probe`](probe.md) and [`kmipkit-verify`](../verifications/rust/README.md) | | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
+| The programs [`kmipkit-probe`](probe.md) and [`kmipkit-verify`](../verifications/runners/rust/README.md) | | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. |
 | [Crypto-agility](agility.md) (from 1.6.0 on) | Rust: the same logger. C: `kmip_agility_log_set`, as `kmip_log_set`, which does not reach it: a program calls both. The other languages: the call above, whose lines are then those of both. The target is `kmipkit::agility` (in Java `io.github.kmipkit.agility`, in C# `KmipKit.agility`, in Python `kmipkit.agility`). | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when its library is first used. |
 | The [PKCS#11 module](pkcs11.md) | | `KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when a program first calls it. |
 

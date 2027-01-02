@@ -197,7 +197,7 @@ a `TypeError`, not ignored.
 - **An operation that the server does not have** is refused by the server:
   none of the servers tested has all of them. *[Query](operations/query.md)*
   with `QueryFunction.QUERY_OPERATIONS` asks it, and the
-  [verification battery](../../verifications/node/README.md) tries them.
+  [verification battery](../../verifications/runners/node/README.md) tries them.
 
 ## Not operations
 

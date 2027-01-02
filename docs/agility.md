@@ -216,7 +216,7 @@ so its text is not that of an object made through the hook.
 
 | Server | The default |
 |---|---|
-| Eviden KMS (formerly Cosmian KMS) 5.30.0 | Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](#the-same-examples-in-every-language) run against it every night ([`agility-examples.sh`](../verifications/cosmian/agility-examples.sh)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows. The guard never sends two: a program that writes its own gets no mark (see above), and a policy cannot `fill` one. |
+| Eviden KMS (formerly Cosmian KMS) 5.30.0 | Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](#the-same-examples-in-every-language) run against it every night ([`agility-examples.sh`](../verifications/tests/examples/cosmian-agility-examples.sh)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows. The guard never sends two: a program that writes its own gets no mark (see above), and a policy cannot `fill` one. |
 | Utimaco ESKM 8.54.9 | Works: written by the guard, read back, found by *Locate*, kept by *Register* and given by *Re-key* to the new key, in KMIP 2.0, 2.1 and 3.0 ([2026-12-16](interop/utimaco-eskm-8.54.9.md#18-crypto-agility-changing-keys-and-algorithms)). It takes two instances in one request. |
 
 ## Keys by name, rotation and the inventory

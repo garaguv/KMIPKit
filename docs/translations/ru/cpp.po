@@ -398,8 +398,8 @@ msgid "`windows-latest` (Windows x86-64, MSVC)"
 msgstr "`windows-latest` (Windows x86-64, MSVC)"
 
 #: docs/cpp/install.md
-msgid "and builds the verification battery `verifications/cpp` on Linux. The battery runs against Eviden KMS (formerly Cosmian KMS) 5.31.0 every night, with those of the other languages ([interop](1))."
-msgstr "а в Linux собирает ещё набор проверок `verifications/cpp`. Каждую ночь его запускают с Eviden KMS (ранее Cosmian KMS) 5.31.0, вместе с наборами других языков ([interop](1))."
+msgid "and builds the verification battery `verifications/runners/cpp` on Linux. The battery runs against Eviden KMS (formerly Cosmian KMS) 5.31.0 every night, with those of the other languages ([interop](1))."
+msgstr "а в Linux собирает ещё набор проверок `verifications/runners/cpp`. Каждую ночь его запускают с Eviden KMS (ранее Cosmian KMS) 5.31.0, вместе с наборами других языков ([interop](1))."
 
 #: bindings/cpp/examples/README.md
 msgid "Examples in C++"

@@ -111,7 +111,7 @@ tests that need them are skipped.
 | `tests/test_post_quantum.py` | The example of [post-quantum keys](post-quantum.md), if OpenSSL has ML-DSA and ML-KEM. |
 | `tests/test_docs.py` | This guide: [below](#how-the-guide-is-checked). |
 
-The battery [`verifications/python`](../../verifications/python/README.md)
+The battery [`verifications/runners/python`](../../verifications/runners/python/README.md)
 runs the checks of the Rust battery against a real server, with this
 package: all but those of [the suites that only Rust has](../../verifications/README.md#the-suites).
 

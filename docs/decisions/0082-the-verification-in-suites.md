@@ -83,7 +83,7 @@ may be theirs, and whoever reads the report would look for it in the server. So,
 - An answer of which something could not be read is not taken for the whole: what is not read cannot
   be put back.
 
-`verifications/check-settings.sh` tries all of it with each program, against `kmipkit-test-server`; and
+`verifications/tests/check-settings.sh` tries all of it with each program, against `kmipkit-test-server`; and
 `cargo xtask check` fails if a page that explains a run does not warn of it.
 
 What still happens by reading: *Get* of a certificate makes its *Fresh* attribute false, as KMIP
@@ -181,7 +181,7 @@ Each row of [what each language has](../languages.md).
 | The tasks over the asynchronous pool | `agility:rotate` |
 | A task cancelled once the key was made | None: the moment cannot be chosen with a real server, and the key would be left |
 | A key named by a *Reference* | `agility:migrate`, on a server that names objects so |
-| **Examples** | They run whole against Eviden KMS (formerly Cosmian KMS) every night ([`cosmian/`](../../verifications/cosmian/README.md)) |
+| **Examples** | They run whole against Eviden KMS (formerly Cosmian KMS) every night ([`cosmian/`](../../verifications/servers/cosmian/README.md)) |
 
 And the guides that are of no row:
 
@@ -201,7 +201,7 @@ And the guides that are of no row:
 - The published reports are made again: rows moved from one table to others, and three
   checks are no longer run without being asked for.
 - A program of another language is a translation: the tables, the text of `--list-suites`
-  (`verifications/suites.txt`) and the messages of the options (`check-options.sh`) are the same in the
+  (`verifications/catalog/suites.txt`) and the messages of the options (`check-options.sh`) are the same in the
   eight, and compared. So is what they say of each check that they ran. What is not run is no
   difference: `cargo xtask verify` lists it, with the languages that ran it.
 - `security` has two options more than the first proposal, `--ended-cert` and `--ended-key`: a

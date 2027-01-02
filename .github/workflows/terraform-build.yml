@@ -101,7 +101,7 @@ jobs:
       - name: Run the check of Terraform of the verification
         run: |
           cargo build --locked -p kmipkit-verify -p kmipkit-test-server
-          SUITES=tools:terraform verifications/check-suites.sh \
+          SUITES=tools:terraform verifications/tests/check-suites.sh \
             target/debug/kmipkit-test-server target/debug/kmipkit-verify \
             --terraform "$(command -v "$KMIPKIT_TERRAFORM")" \
             --terraform-provider bindings/go-terraform/bin

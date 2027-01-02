@@ -762,7 +762,7 @@ Claims from: `algorithms.md`, "Encryption schemes", "Message authentication code
 ## The differences
 
 Analysis of the results above, which `kmipkit-verify`
-(`verifications/rust`) generates. What to do
+(`verifications/runners/rust`) generates. What to do
 about each discrepancy is in [what to change, and where](#what-to-change-and-where).
 
 - Server: Eviden KMS 5.31.0 (Docker image, non-FIPS build, mutual TLS), ports
@@ -1249,7 +1249,7 @@ return attributes that only exist from 2.1 (*Rotate Generation* among them).
 
 **Reproduction.** The tolerant twin checks of D6 in the KMIP 2.0
 configurations: they pass only because the suite drops attributes that the
-message's version does not define (`tolerable` in `verifications/rust/src/kit.rs`).
+message's version does not define (`tolerable` in `verifications/runners/rust/src/kit.rs`).
 
 **Standard.** Spec 2.0 §4 does not define *Rotate Generation*; it appears in
 Spec 2.1 §4.50.
@@ -1371,7 +1371,7 @@ the certificate fields are individual attributes (*Certificate Subject CN*,
 *Certificate Subject O*...). Spec 2.1 §6.1.6 "Certify" takes "Attributes".
 
 **Verdict: Eviden KMS.** The suite sends the vendor structure as an
-attribute (`cosmian_subject` in `verifications/rust/src/checks/operations.rs`).
+attribute (`cosmian_subject` in `verifications/runners/rust/src/checks/operations.rs`).
 
 **What the library does.** It sends the standard attributes, as KMIP says,
 and has the structure as a vendor type, named by type in the request
@@ -1616,7 +1616,7 @@ In KMIP 2.1 these three operations answer Operation Not Supported, cleanly, in e
 
 *Whose:* neither. *Rows:* 5 Profile Information; 5 Validation Information; 5 Capability Information.
 
-The check sends Query with Query Profiles, Query Validations or Query Capabilities and counts the base object as supported only if the answer carries at least one of it (`verifications/rust/src/checks/operations.rs`, the loop over `others`). The server answers Success with none. Spec 2.1 section 6.1.40 (2.0 section 6.1.37) says that for Query Validations "zero or more Validation Information fields SHALL be returned" and "a server MAY elect to return no validation information". Profile Information "SHALL be returned ... if the server supports any Profiles", and the text sets no rule for Capability Information. Cosmian's README marks the three as not supported, so an empty answer is allowed and matches the documentation; the row only records that the server does not offer them.
+The check sends Query with Query Profiles, Query Validations or Query Capabilities and counts the base object as supported only if the answer carries at least one of it (`verifications/runners/rust/src/checks/operations.rs`, the loop over `others`). The server answers Success with none. Spec 2.1 section 6.1.40 (2.0 section 6.1.37) says that for Query Validations "zero or more Validation Information fields SHALL be returned" and "a server MAY elect to return no validation information". Profile Information "SHALL be returned ... if the server supports any Profiles", and the text sets no rule for Capability Information. Cosmian's README marks the three as not supported, so an empty answer is allowed and matches the documentation; the row only records that the server does not offer them.
 
 #### D27. *Data* naming an earlier output is encrypted as bytes
 
@@ -2283,7 +2283,7 @@ String (kept as the bytes of the text, or in a new variant). Smallest change;
 needs a twin for D7 and another for D9.
 
 **Option C: nothing.** Users ask for named attributes and use `get` instead
-of `export`. The suite's `tolerable` helper (`verifications/rust/src/kit.rs`) shows the
+of `export`. The suite's `tolerable` helper (`verifications/runners/rust/src/kit.rs`) shows the
 rewriting a caller would otherwise need.
 
 **Upstream issue (draft).**
@@ -2447,7 +2447,7 @@ Information*, *State*, type, algorithm and length.
 Cosmian extension tag; the standard attributes *Certificate Subject CN*, *O*,
 *C* (Spec 2.1 §4.6, Table 39) are refused. The library has no type for that
 structure, but it can carry any item as an attribute, and the suite builds it
-that way (`cosmian_subject` in `verifications/rust/src/checks/operations.rs`), over TTLV.
+that way (`cosmian_subject` in `verifications/runners/rust/src/checks/operations.rs`), over TTLV.
 
 **Library change (optional): a vendor helper.** Nothing is needed to send the
 structure, as the suite shows. A named helper for it would live outside the

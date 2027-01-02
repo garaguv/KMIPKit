@@ -105,7 +105,7 @@ memory, so stopping it removed what the probe left.
 
 ## How it was run
 
-[`verifications/pqctoday`](../../verifications/pqctoday/README.md) builds
+[`verifications/servers/pqctoday`](../../verifications/servers/pqctoday/README.md) builds
 and starts it: KMIP 3.0 on 127.0.0.1:5696, its own certificate and a client
 certificate from a test authority, the default policy (every operation
 allowed), no user names or passwords, and not set up as a certificate
@@ -624,11 +624,11 @@ A check that is the evidence for two tables (for example, *Query Server Informat
 ## The differences
 
 Analysis of the results above, which `kmipkit-verify`
-(`verifications/rust`) generates.
+(`verifications/runners/rust`) generates.
 
 - Server: `pqctoday-kmip` 0.17.0, built from the commit `e8ee385` of
   [`pqctoday-org/pqctoday-hsm`](https://github.com/pqctoday-org/pqctoday-hsm/tree/main/kmip),
-  as [`verifications/pqctoday`](../../verifications/pqctoday/README.md)
+  as [`verifications/servers/pqctoday`](../../verifications/servers/pqctoday/README.md)
   says: KMIP 3.0 only, TTLV over TLS 1.3, client certificates, its default
   policy, everything in memory. It answers *Query* with its version and the
   vendor identification `pqctoday-hsm`, and no server name, which is why the
@@ -892,7 +892,7 @@ authority. *Encapsulate* takes only ML-KEM and its hybrids, not RSA.
 
 | What | Fixed |
 |---|---|
-| The Rust verification computed AES-CCM on its own side with `openssl::symm::encrypt_aead`, which sets the length of the tag after the key: OpenSSL then refuses any tag but one of 12 bytes, and the check failed with "the local OpenSSL computation failed" whatever the server did. The other servers refuse CCM, so no published report was wrong. | `verifications/rust/src/local.rs`: the nonce's and the tag's lengths first, as C, Java, Python and Go did. |
+| The Rust verification computed AES-CCM on its own side with `openssl::symm::encrypt_aead`, which sets the length of the tag after the key: OpenSSL then refuses any tag but one of 12 bytes, and the check failed with "the local OpenSSL computation failed" whatever the server did. The other servers refuse CCM, so no published report was wrong. | `verifications/runners/rust/src/local.rs`: the nonce's and the tag's lengths first, as C, Java, Python and Go did. |
 | An *Export* response without its object was a "library error" in the Rust verification, and a "wrong result" in the other four. | The Rust one now says what the others say: the object is the server's to send. |
 | A server that closes the connection after each answer could not be verified. | `--connection per-request` in the five verifications ([options](../../verifications/README.md)). |
 | *Get Constraints* with no constraints set by the client expected none; KMIP 3.0 (6.1.28) returns the constraints being applied, and the server applies its own. | The check passes on any answer, and notes how many constraints the server reports. |

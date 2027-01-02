@@ -1814,8 +1814,8 @@ msgid "**Claims**"
 msgstr "**表明**（claims）"
 
 #: docs/glossary.md
-msgid "What a server's documentation says it supports, written as data, so that a verification can compare it with what it measures ([`verifications/claims/`](1))."
-msgstr "サーバーのドキュメントが対応していると述べるもの。検証が測定結果と比較できるように、データとして書いています（[`verifications/claims/`](1)）。"
+msgid "What a server's documentation says it supports, written as data, so that a verification can compare it with what it measures ([`verifications/vendors/`](1))."
+msgstr "サーバーのドキュメントが対応していると述べるもの。検証が測定結果と比較できるように、データとして書いています（[`verifications/vendors/`](1)）。"
 
 #: docs/glossary.md
 msgid "**Configuration** (of a verification)"

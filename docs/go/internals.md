@@ -168,7 +168,7 @@ cannot be built or does not start (`server_test.go`).
 macOS and Windows, with Go 1.26 and the newest Go, and with `-race` on
 Linux; builds and vets the package with `kmipkit_no_async` and
 `kmipkit_no_probe`; and builds, tests and
-starts the [battery](../../verifications/go/README.md) on Linux and macOS
+starts the [battery](../../verifications/runners/go/README.md) on Linux and macOS
 ([where it is tested](install.md#where-it-is-tested)). The battery, written
 with the binding, is the same as the Rust and C ones and gives the same
 report against Eviden KMS 5.30.0 ([interop.md](../interop.md)).
@@ -179,7 +179,7 @@ The pages the tests read are the guide (`docs/go.md`, every page of
 `docs/go/` and the page of each operation in `docs/go/operations/`),
 [`bindings/go/README.md`](../../bindings/go/README.md),
 [the examples' README](../../bindings/go/examples/README.md) and
-[the battery's README](../../verifications/go/README.md) (`docPages` in
+[the battery's README](../../verifications/runners/go/README.md) (`docPages` in
 `docs_test.go`). A page is read with its line ends made `\n` and its paths
 resolved from the repository, and the go commands the tests run get the
 test's own `GOFLAGS`, so the checks say the same on Windows with

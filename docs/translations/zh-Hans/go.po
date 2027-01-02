@@ -458,8 +458,8 @@ msgid "A `go.work` is usually not committed; the `replace` is the one to commit 
 msgstr "通常不提交 `go.work`；当每位开发人员和构建机器都把克隆的仓库放在同一位置时，应提交的是 `replace`。绑定的测试在每种模块中按上面的原文编译快速入门程序（`go vet`），因此两者都不会过时。"
 
 #: docs/go/install.md
-msgid "This is how [`verifications/go`](1), the battery written with the package, uses it."
-msgstr "用该软件包编写的验证用例集 [`verifications/go`](1) 就是这样使用它的。"
+msgid "This is how [`verifications/runners/go`](1), the battery written with the package, uses it."
+msgstr "用该软件包编写的验证用例集 [`verifications/runners/go`](1) 就是这样使用它的。"
 
 #: docs/go/install.md
 msgid "How the native library is found"
@@ -794,8 +794,8 @@ msgid "Linux, macOS"
 msgstr "Linux、macOS"
 
 #: docs/go/install.md
-msgid "[`verifications/go`](1) built, its own tests, and started."
-msgstr "构建 [`verifications/go`](1)，运行它自己的测试，并启动它。"
+msgid "[`verifications/runners/go`](1) built, its own tests, and started."
+msgstr "构建 [`verifications/runners/go`](1)，运行它自己的测试，并启动它。"
 
 #: docs/go/install.md
 msgid "The runners are GitHub's `ubuntu-latest`, `macos-latest` (arm64) and `windows-latest` ([platforms](1)). Linux on arm64, 32-bit systems, musl and the BSDs are not tested."

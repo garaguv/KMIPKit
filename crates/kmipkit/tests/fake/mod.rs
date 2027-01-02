@@ -419,7 +419,7 @@ pub struct FakeServer {
     pub settings: Option<Settings>,
     /// Whether it says yes to operations that it does not do and that others
     /// follow, with identifiers, a ticket or bytes that are of nothing: what a
-    /// client sends after them is then seen (`verifications/rust/src/recorded.rs`).
+    /// client sends after them is then seen (`verifications/runners/rust/src/recorded.rs`).
     /// Not by default.
     pub agrees: bool,
     /// How many units of *Usage Limits* each key has left, if it answers the

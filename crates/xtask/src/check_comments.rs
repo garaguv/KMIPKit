@@ -2,9 +2,9 @@
 //! verification programs, in the eight languages: what it tries, the sections
 //! of the standard that say so, and the message it sends.
 //!
-//! What it says is in `verifications/checks.txt`, and what of it is recorded is
+//! What it says is in `verifications/catalog/checks.txt`, and what of it is recorded is
 //! compared with what the program in Rust sends by a test of that program
-//! (`verifications/rust/src/recorded.rs`). The comment of a check is where its
+//! (`verifications/runners/rust/src/recorded.rs`). The comment of a check is where its
 //! first line, `[id]`, is: whoever writes a check writes that line above its
 //! call, and this writes the rest. Above a call that makes the checks of two
 //! entries there are two.
@@ -17,12 +17,12 @@ use crate::extract::SECTIONS;
 use crate::{VERSIONS, csv};
 
 #[allow(dead_code)] // `write` is for the recorder.
-#[path = "../../../verifications/rust/src/checks_file.rs"]
+#[path = "../../../verifications/runners/rust/src/checks_file.rs"]
 pub(crate) mod checks_file;
 
 use checks_file::{Entry, names};
 
-pub(crate) const LIST: &str = "verifications/checks.txt";
+pub(crate) const LIST: &str = "verifications/catalog/checks.txt";
 
 /// How long a line may be.
 const WIDTH: usize = 100;
@@ -105,7 +105,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         let mut found = BTreeSet::new();
         let mut changed = Vec::new();
         crate::common_tests::walk(
-            &root.join("verifications").join(folder),
+            &root.join("verifications/runners").join(folder),
             &mut |path, source| {
                 if path
                     .extension()
@@ -122,14 +122,16 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         for entry in &entries {
             if !found.contains(&entry.id) && (folder == "rust" || is_of_all(entry)) {
                 problems.push(format!(
-                    "verifications/{folder}: no check with the line `[{}]` above it",
+                    "verifications/runners/{folder}: no check with the line `[{}]` above it",
                     entry.id
                 ));
             }
         }
         for id in found {
             if !texts.iter().any(|(known, _)| *known == id) {
-                problems.push(format!("verifications/{folder}: `[{id}]` is not in {LIST}"));
+                problems.push(format!(
+                    "verifications/runners/{folder}: `[{id}]` is not in {LIST}"
+                ));
             }
         }
         for (path, wanted) in changed {
@@ -298,7 +300,8 @@ fn text(entry: &Entry, sections: &Sections) -> Result<Vec<String>, String> {
         Some(why) => out.push(format!("No message here: {why}")),
         None if entry.requests.len() != entry.shows.len() => {
             return Err(
-                "what it `shows` is not recorded (verifications/rust/src/recorded.rs)".into(),
+                "what it `shows` is not recorded (verifications/runners/rust/src/recorded.rs)"
+                    .into(),
             );
         }
         None => {}

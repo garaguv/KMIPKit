@@ -266,7 +266,7 @@ const ALSO: [(&str, &str, &str); 21] = [
     ),
     // Released with `go`, at its version (its tag: release.yml).
     ("go", "bindings/go/otel/go.mod", GO_NEEDS),
-    ("go", "verifications/go/go.mod", GO_NEEDS),
+    ("go", "verifications/runners/go/go.mod", GO_NEEDS),
     ("go", "bindings/go-terraform/go.mod", GO_NEEDS),
     (
         "kubernetes",
@@ -329,7 +329,7 @@ const ALSO: [(&str, &str, &str); 21] = [
 /// of the one just built.
 const NEED_JAR: [(&str, &str, &str); 6] = [
     ("java", "bindings/java-agility/pom.xml", "kmipkit"),
-    ("java", "verifications/java/pom.xml", "kmipkit"),
+    ("java", "verifications/runners/java/pom.xml", "kmipkit"),
     ("java", "bindings/java-spring-boot/pom.xml", "kmipkit"),
     (
         "java-agility",
@@ -338,7 +338,7 @@ const NEED_JAR: [(&str, &str, &str); 6] = [
     ),
     (
         "java-agility",
-        "verifications/java/pom.xml",
+        "verifications/runners/java/pom.xml",
         "kmipkit-agility",
     ),
     (
@@ -1891,7 +1891,7 @@ mod tests {
         let manifest = dir.join("bindings/java-agility/pom.xml");
         fs::create_dir_all(manifest.parent().unwrap()).unwrap();
         fs::write(manifest, own).unwrap();
-        let file = "verifications/java/pom.xml";
+        let file = "verifications/runners/java/pom.xml";
         fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
         for (says, wrong) in [("0.2.0", true), ("0.3.0", false)] {
             fs::write(dir.join(file), own.replace("0.3.0", says)).unwrap();

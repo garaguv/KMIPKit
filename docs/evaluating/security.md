@@ -319,7 +319,7 @@ reported, and the reason is written down:
   in `NOSONAR`, with the rule and the reason in a comment above it. This
   covers the weak algorithms and the test passphrase that the Python
   battery uses on purpose, to check a server's 3DES, SHA-1 and PBKDF2
-  (`verifications/python/src/kmipkit_verify/`), three lines of the Node.js
+  (`verifications/runners/python/src/kmipkit_verify/`), three lines of the Node.js
   code (a file that who runs an example names, the `cargo` of the tests, an
   object identifier taken for an address), and the installs of the
   repository's own Python packages from the checkout in `python.yml`.
@@ -335,7 +335,7 @@ reported, and the reason is written down:
 |---|---|---|
 | `githubactions:S7631`, untrusted code from a fork | `.github/workflows/release.yml`, its checkouts | The workflow runs on `workflow_run` only after a push to `main`, `release/` or `hotfix/` of this repository: the `if` of `plan` checks it, and every other job needs `plan`. A pull request, from a fork or not, starts nothing. The comment at the trigger says so; it cannot go on the checkout lines, whose comment Dependabot rewrites. |
 | `text:S8565`, no lock file | `bindings/python/pyproject.toml` | The package has no dependency (`dependencies = []`). What builds and tests it is locked, with SHA-256, in `requirements-build.txt` and `requirements-dev.txt`, which the rule does not count. |
-| `text:S8566`, no `go.sum` | `verifications/go/go.mod` | Its requirements are the binding and its package of crypto-agility, replaced by directories of this repository. Go keeps no checksum for a directory, so `go.sum` would be empty. |
+| `text:S8566`, no `go.sum` | `verifications/runners/go/go.mod` | Its requirements are the binding and its package of crypto-agility, replaced by directories of this repository. Go keeps no checksum for a directory, so `go.sum` would be empty. |
 
 What is not checked: CodeQL analyses Rust and the workflows, and
 SonarCloud analyses Rust, Python, Go, TypeScript and the workflows. Neither analyses

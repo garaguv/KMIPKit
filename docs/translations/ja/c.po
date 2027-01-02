@@ -430,8 +430,8 @@ msgid "`tests/c/abi.c`, compiled with `-std=c11 -Wall -Wextra -Wpedantic -Werror
 msgstr "`-std=c11 -Wall -Wextra -Wpedantic -Werror` と、アドレスおよび未定義動作のサニタイザーを使ってコンパイルした `tests/c/abi.c` が、ループバックインターフェイス上の、Rust のテストの擬似サーバーに対して実行されます。TLS での KMIP 2.1 と、HTTPS での JSON の KMIP 3.0 で、接続とそのエラー、操作、バッチ、複数のスレッドからのプール、トレース、呼び出し元のトランスポート、ハンドラーを持つリスナー、非同期プールを検査します。名前付きフィールドからの構造体とショートカットは、それぞれ、フィールドごとに書いた同じリクエストと比較し、ショートカットは TLS で往復させます。リークがあると失敗し（サニタイザーが検出できる Linux で）、サーバーに残ったオブジェクトがあっても失敗します。"
 
 #: docs/c-abi.md
-msgid "Every ```` ```c ```` block of this guide, of `docs/c/` and of the READMEs of the crate, its examples and `verifications/c` compiles against the header with every warning an error."
-msgstr "このガイド、`docs/c/`、クレートとそのサンプルと `verifications/c` の README にある、すべての ```` ```c ```` ブロックは、すべての警告をエラーとして、ヘッダーに対してコンパイルされます。"
+msgid "Every ```` ```c ```` block of this guide, of `docs/c/` and of the READMEs of the crate, its examples and `verifications/runners/c` compiles against the header with every warning an error."
+msgstr "このガイド、`docs/c/`、クレートとそのサンプルと `verifications/runners/c` の README にある、すべての ```` ```c ```` ブロックは、すべての警告をエラーとして、ヘッダーに対してコンパイルされます。"
 
 #: docs/c-abi.md
 msgid "A block after `<!-- c-example: path -->` is that file, or with `#name` the part of it between `/* [name] */` and `/* [/name] */`, to the letter. The files are the examples and `tests/c/guide.c`."
@@ -482,8 +482,8 @@ msgid "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi` writes the programs and 
 msgstr "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi` は、異なるときに失敗する代わりに、プログラムとその出力をドキュメントに書き込みます。"
 
 #: docs/c-abi.md
-msgid "CI also builds the examples with `make` and CMake on Linux, macOS and Windows, installs the library and builds a program with pkg-config, and builds the library and a program without the asynchronous pool and the probe ([`ci.yml`](1)). Against a real server, the examples and [`verifications/c`](2) do what their Rust counterparts do ([interop.md](3))."
-msgstr "CI はさらに、Linux、macOS、Windows で `make` と CMake を使ってサンプルをビルドし、ライブラリをインストールして pkg-config でプログラムをビルドし、非同期プールとプローブを除いてライブラリとプログラムをビルドします（[`ci.yml`](1)）。実際のサーバーに対して、サンプルと [`verifications/c`](2) は、Rust の対応するものと同じことを行います（[interop.md](3)）。"
+msgid "CI also builds the examples with `make` and CMake on Linux, macOS and Windows, installs the library and builds a program with pkg-config, and builds the library and a program without the asynchronous pool and the probe ([`ci.yml`](1)). Against a real server, the examples and [`verifications/runners/c`](2) do what their Rust counterparts do ([interop.md](3))."
+msgstr "CI はさらに、Linux、macOS、Windows で `make` と CMake を使ってサンプルをビルドし、ライブラリをインストールして pkg-config でプログラムをビルドし、非同期プールとプローブを除いてライブラリとプログラムをビルドします（[`ci.yml`](1)）。実際のサーバーに対して、サンプルと [`verifications/runners/c`](2) は、Rust の対応するものと同じことを行います（[interop.md](3)）。"
 
 #: docs/c-abi.md
 msgid "A program that wants to be able to change library keeps KMIPKit behind a few functions of its own (`encrypt`, `decrypt`, `new_key`...): nothing in the header works against that. The identifiers are text, keys and data come out as bytes, and there is no global state to unwind. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -8942,8 +8942,8 @@ msgid "**The test server.** `crates/kmipkit-test-server` is the fake server of t
 msgstr "**テストサーバー。** `crates/kmipkit-test-server` は、Rust のテストの擬似サーバーをプログラムにしたものです（[手元に KMIP サーバーがない場合](1)）。ポートを表示し、標準入力の 1 行ごとに、いくつのオブジェクトを保持しているかを示すので、テストは、何も残さなかったことを検査できます。"
 
 #: docs/c/bindings.md
-msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/c`](1) is the one in C)."
-msgstr "**検証スイート。** それぞれのバインディングの `verifications/<language>` に、Rust のものと同じ検査を行う、サーバーの検証があります。サーバーに対するレポートの数値は、同じサーバーに対する Rust のレポートと同じでなければなりません（[`verifications/c`](1) が C のものです）。"
+msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/runners/c`](1) is the one in C)."
+msgstr "**検証スイート。** それぞれのバインディングの `verifications/<language>` に、Rust のものと同じ検査を行う、サーバーの検証があります。サーバーに対するレポートの数値は、同じサーバーに対する Rust のレポートと同じでなければなりません（[`verifications/runners/c`](1) が C のものです）。"
 
 #: docs/c/bindings.md
 msgid "**The documentation.** A binding checks the code of its guide: `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++, `docs_test.go` in Go, the docs test of Python, `docs.test.ts` in Node.js ([testing.md](1))."

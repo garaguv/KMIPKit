@@ -89,7 +89,7 @@ func docPages(t *testing.T) []string {
 	return append(pages,
 		"bindings/go/README.md",
 		"bindings/go/examples/README.md",
-		"verifications/go/README.md")
+		"verifications/runners/go/README.md")
 }
 
 // guidePages are the pages of the guide alone: docs/go.md and docs/go/.

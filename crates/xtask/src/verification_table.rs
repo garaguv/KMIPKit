@@ -625,7 +625,7 @@ mod tests {
     use super::*;
 
     const REPORT: &str = "# X 1.0: KMIP interoperability results\n\n\
-        > **Generated file.** Written by `kmipkit-verify-go` (`verifications/go`), with KMIPKit 1.5.0, on 2026-12-28 10:48 UTC. Do not edit it.\n\n\
+        > **Generated file.** Written by `kmipkit-verify-go` (`verifications/runners/go`), with KMIPKit 1.5.0, on 2026-12-28 10:48 UTC. Do not edit it.\n\n\
         ## 1. Operations\n\n- not here\n\n## 2. Every check\n\nOne line per check.\n\n### Operations\n\n\
         - **Activate**\n    - *a key*: pass. Sent: Create (Encrypt\\|Decrypt); Activate.\n        - noted: pass: no\n\
         - **Archive**\n    - *a key*. Sent: Archive.\n        - every configuration: server refuses Archive: no\n        - noted: pass: no\n\

@@ -3,7 +3,7 @@ name: Java
 # The Java binding (bindings/java), its package of crypto-agility
 # (bindings/java-agility), its Spring Boot starter (bindings/java-spring-boot)
 # and the battery written with it
-# (verifications/java). docs/java.md says how they are made and tested.
+# (verifications/runners/java). docs/java.md says how they are made and tested.
 
 on:
   push:
@@ -131,7 +131,7 @@ jobs:
           # downloads all that the other needs.
           cache-dependency-path: |
             bindings/java*/pom.xml
-            verifications/java/pom.xml
+            verifications/runners/java/pom.xml
       - name: Install Rust
         run: |
           rustup toolchain install stable --profile minimal
@@ -142,7 +142,7 @@ jobs:
         run: |
           mvn -B -ntp -f bindings/java/pom.xml install -DskipTests
           mvn -B -ntp -f bindings/java-agility/pom.xml install -DskipTests
-          mvn -B -ntp -f verifications/java/pom.xml package
+          mvn -B -ntp -f verifications/runners/java/pom.xml package
       # There is no KMIP server here: the battery's command line and claims
       # file are read, and it fails as it must when the server cannot be
       # reached.
@@ -152,27 +152,27 @@ jobs:
             java --enable-native-access=ALL-UNNAMED \
               -Dkmipkit.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_c.so" \
               -Dkmipkit.agility.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_agility_c.so" \
-              -jar verifications/java/target/kmipkit-verify.jar "$@"
+              -jar verifications/runners/java/target/kmipkit-verify.jar "$@"
           }
           run --help
-          if run --host 127.0.0.1 --tls-port 1 --claims verifications/claims/cosmian-kms-5.30.0.claims; then
+          if run --host 127.0.0.1 --tls-port 1 --claims verifications/vendors/cosmian/claims/cosmian-kms-5.30.0.claims; then
             echo "the battery says it ran without a server" >&2
             exit 1
           fi
-          verifications/check-options.sh java --enable-native-access=ALL-UNNAMED \
+          verifications/tests/check-options.sh java --enable-native-access=ALL-UNNAMED \
             -Dkmipkit.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_c.so" \
             -Dkmipkit.agility.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_agility_c.so" \
-            -jar verifications/java/target/kmipkit-verify.jar
-          verifications/check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            -jar verifications/runners/java/target/kmipkit-verify.jar
+          verifications/tests/check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
             java --enable-native-access=ALL-UNNAMED \
             -Dkmipkit.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_c.so" \
             -Dkmipkit.agility.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_agility_c.so" \
-            -jar verifications/java/target/kmipkit-verify.jar
-          verifications/check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            -jar verifications/runners/java/target/kmipkit-verify.jar
+          verifications/tests/check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
             java --enable-native-access=ALL-UNNAMED \
             -Dkmipkit.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_c.so" \
             -Dkmipkit.agility.library.path="$GITHUB_WORKSPACE/target/debug/libkmipkit_agility_c.so" \
-            -jar verifications/java/target/kmipkit-verify.jar
+            -jar verifications/runners/java/target/kmipkit-verify.jar
 
   # One check that stands for every job above: the one the rulesets
   # require (docs/branching.md), so that a job added, renamed or with

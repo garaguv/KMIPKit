@@ -153,7 +153,7 @@ package has:
 | `tests/vectors/oasis/` | The 609 XML test cases OASIS publishes with the KMIP *Profiles* and *Test Cases* of 2.0, 2.1 and 3.0, copied unchanged. Used by the tests only. | Copyright © OASIS Open. The OASIS documents allow copying "in whole or in part, without restriction of any kind, provided that the above copyright notice and this section are included"; the [folder's README](../../tests/vectors/oasis/README.md) has the sources. |
 | `spec/` | The names and numbers of KMIP's tags, enumerations and masks, as CSV, extracted from the OASIS specifications. The library's constants are generated from them. Two tables more have those of PKCS#11, taken from its headers. | The same documents. `spec/sources.csv` has the SHA-256 of each. The headers of PKCS#11, one of OASIS and one in the public domain, are in [`spec/README.md`](../../spec/README.md). |
 | `vendors/cosmian/` | The names and numbers of what Eviden KMS (formerly Cosmian KMS) adds to KMIP, taken from its public repository; each row says where from. | Cosmian's product; see [`vendors/README.md`](../../vendors/README.md) for the rule on what may be published there. |
-| `verifications/claims/` | What the documentation of two servers says they support, rewritten as data: Cosmian's public documentation, and Utimaco's *ESKM User Guide* (Document No. 2021-0046). | A description of each document, with its source. |
+| `verifications/vendors/` | What the documentation of two servers says they support, rewritten as data: Cosmian's public documentation, and Utimaco's *ESKM User Guide* (Document No. 2021-0046). | A description of each document, with its source. |
 
 The OASIS specification documents themselves are not in the repository.
 

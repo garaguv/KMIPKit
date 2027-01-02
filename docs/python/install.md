@@ -302,17 +302,17 @@ every week:
 |---|---|---|---|
 | `checks` | Linux | 3.11 | `cargo xtask python --check` (the generated modules are up to date); `ruff check`, `ruff format --check` and `mypy --strict` over the package, its tests and examples, and over the battery. |
 | `test` | Linux, macOS, Windows | 3.11 and 3.15 | The library built with cargo (on Windows, against the runner's OpenSSL, with its DLLs copied next to it); the package installed editable with `uv`; `pytest`: every test of the package, against the test servers. |
-| `verifier` | Linux | 3.11 | The battery of [`verifications/python`](../../verifications/python/README.md) installed, its own tests, its command line read, and its failure without a server checked. |
+| `verifier` | Linux | 3.11 | The battery of [`verifications/runners/python`](../../verifications/runners/python/README.md) installed, its own tests, its command line read, and its failure without a server checked. |
 
 Every package CI takes from PyPI is a wheel (`--only-binary :all:`, so
 that no setup script runs) at the version of a requirements file, checked
 against its SHA-256 there:
 
 - pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one
-  in `bindings/python`, one in `verifications/python`), installed with
+  in `bindings/python`, one in `verifications/runners/python`), installed with
   `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;
 - the battery's `cryptography`, and what it needs:
-  `verifications/python/requirements.txt`, installed the same way;
+  `verifications/runners/python/requirements.txt`, installed the same way;
 - the build backend, hatchling, and what it needs:
   `bindings/python/requirements-build.txt`, given to the editable install
   of the package with `--build-constraints`, which installs nothing else

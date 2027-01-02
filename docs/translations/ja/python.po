@@ -610,20 +610,20 @@ msgid "The library built with cargo (on Windows, against the runner's OpenSSL, w
 msgstr "cargo でビルドしたライブラリ（Windows では、ランナーの OpenSSL を使い、その DLL を隣にコピー）。`uv` で編集可能な形でインストールしたパッケージ。`pytest`: テストサーバーに対する、パッケージのすべてのテスト。"
 
 #: docs/python/install.md
-msgid "The battery of [`verifications/python`](1) installed, its own tests, its command line read, and its failure without a server checked."
-msgstr "[`verifications/python`](1) の検証スイートのインストール、そのテスト、コマンドラインの読み取り、サーバーなしでの失敗の確認。"
+msgid "The battery of [`verifications/runners/python`](1) installed, its own tests, its command line read, and its failure without a server checked."
+msgstr "[`verifications/runners/python`](1) の検証スイートのインストール、そのテスト、コマンドラインの読み取り、サーバーなしでの失敗の確認。"
 
 #: docs/python/install.md
 msgid "Every package CI takes from PyPI is a wheel (`--only-binary :all:`, so that no setup script runs) at the version of a requirements file, checked against its SHA-256 there:"
 msgstr "CI が PyPI から取得するすべてのパッケージは、要件ファイルにあるバージョンの wheel で（セットアップスクリプトが実行されないように `--only-binary :all:`）、そこにある SHA-256 と照合されます。"
 
 #: docs/python/install.md
-msgid "pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one in `bindings/python`, one in `verifications/python`), installed with `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
-msgstr "pytest、ruff、mypy と、それらに必要なもの: `requirements-dev.txt`（`bindings/python` と `verifications/python` に 1 つずつ）。`uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt` でインストールします。"
+msgid "pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one in `bindings/python`, one in `verifications/runners/python`), installed with `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
+msgstr "pytest、ruff、mypy と、それらに必要なもの: `requirements-dev.txt`（`bindings/python` と `verifications/runners/python` に 1 つずつ）。`uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt` でインストールします。"
 
 #: docs/python/install.md
-msgid "the battery's `cryptography`, and what it needs: `verifications/python/requirements.txt`, installed the same way;"
-msgstr "検証スイートの `cryptography` と、それに必要なもの: `verifications/python/requirements.txt`。同じ方法でインストールします。"
+msgid "the battery's `cryptography`, and what it needs: `verifications/runners/python/requirements.txt`, installed the same way;"
+msgstr "検証スイートの `cryptography` と、それに必要なもの: `verifications/runners/python/requirements.txt`。同じ方法でインストールします。"
 
 #: docs/python/install.md
 msgid "the build backend, hatchling, and what it needs: `bindings/python/requirements-build.txt`, given to the editable install of the package with `--build-constraints`, which installs nothing else (`--no-deps`)."

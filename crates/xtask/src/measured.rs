@@ -33,7 +33,7 @@ type Key = (&'static str, i32, &'static str);
 type Row = (&'static str, &'static [Key]);
 
 /// The rows of "symmetric key generation", as
-/// `verifications/rust/src/checks/algorithms.rs` sends them.
+/// `verifications/runners/rust/src/checks/algorithms.rs` sends them.
 const SYMMETRIC: [Row; 18] = [
     ("AES-128", &[("Aes", 128, "")]),
     ("AES-192", &[("Aes", 192, "")]),

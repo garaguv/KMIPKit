@@ -458,8 +458,8 @@ msgid "A `go.work` is usually not committed; the `replace` is the one to commit 
 msgstr "`go.work`는 보통 커밋하지 않습니다. 모든 개발자와 빌드 컴퓨터가 같은 곳에 복제본을 가지고 있으면 커밋할 것은 `replace`입니다. 바인딩의 테스트는 위의 텍스트 그대로 각 종류의 모듈에서 빠른 시작을 컴파일하므로(`go vet`), 어느 것도 낡을 수 없습니다."
 
 #: docs/go/install.md
-msgid "This is how [`verifications/go`](1), the battery written with the package, uses it."
-msgstr "이 패키지로 작성한 검증 모음인 [`verifications/go`](1)가 이렇게 사용합니다."
+msgid "This is how [`verifications/runners/go`](1), the battery written with the package, uses it."
+msgstr "이 패키지로 작성한 검증 모음인 [`verifications/runners/go`](1)가 이렇게 사용합니다."
 
 #: docs/go/install.md
 msgid "How the native library is found"
@@ -794,8 +794,8 @@ msgid "Linux, macOS"
 msgstr "Linux, macOS"
 
 #: docs/go/install.md
-msgid "[`verifications/go`](1) built, its own tests, and started."
-msgstr "[`verifications/go`](1)를 빌드하고, 그 자체 테스트를 하고, 시작함."
+msgid "[`verifications/runners/go`](1) built, its own tests, and started."
+msgstr "[`verifications/runners/go`](1)를 빌드하고, 그 자체 테스트를 하고, 시작함."
 
 #: docs/go/install.md
 msgid "The runners are GitHub's `ubuntu-latest`, `macos-latest` (arm64) and `windows-latest` ([platforms](1)). Linux on arm64, 32-bit systems, musl and the BSDs are not tested."

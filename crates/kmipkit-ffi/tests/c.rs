@@ -5,7 +5,7 @@
 //!
 //! It also keeps the C of the documentation true (`docs/c-abi.md`, the pages
 //! of `docs/c/` and the READMEs of the crate, its examples and
-//! `verifications/c`). A block of C in those documents is one of three
+//! `verifications/runners/c`). A block of C in those documents is one of three
 //! things:
 //!
 //! - **A fragment**: any ```` ```c ```` block. It is compiled against the
@@ -75,7 +75,7 @@ fn c_documents() -> Vec<PathBuf> {
         "docs/c-abi.md",
         "crates/kmipkit-ffi/README.md",
         "crates/kmipkit-ffi/examples/README.md",
-        "verifications/c/README.md",
+        "verifications/runners/c/README.md",
     ]
     .iter()
     .map(|document| root.join(document))

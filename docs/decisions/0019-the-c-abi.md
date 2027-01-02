@@ -117,7 +117,7 @@ Three shapes were considered:
   fields of a vendor) is a `kmip_call` given to `kmip_send_with`; an
   attribute the library must not check (`Attribute::Other`) is given with
   `kmip_attributes_add_raw`. Both were found missing by writing the
-  verification of a server in C (`verifications/c`), which is what keeps
+  verification of a server in C (`verifications/runners/c`), which is what keeps
   the two interfaces equal.
 - What is strict by default stays strict in C, and what Rust can relax C
   can relax the same way, asked for explicitly: `values_as_given` in a

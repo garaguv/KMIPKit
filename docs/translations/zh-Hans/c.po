@@ -430,8 +430,8 @@ msgid "`tests/c/abi.c`, compiled with `-std=c11 -Wall -Wextra -Wpedantic -Werror
 msgstr "`tests/c/abi.c`，使用 `-std=c11 -Wall -Wextra -Wpedantic -Werror` 以及地址和未定义行为 sanitizer 编译，在回环接口上针对 Rust 测试的模拟服务器运行：连接及其错误、各操作、批处理、由多个线程使用的连接池、跟踪、调用方的传输、监听器及其处理程序，以及异步连接池，使用基于 TLS 的 KMIP 2.1 和基于 HTTPS 的 JSON 形式的 KMIP 3.0；由具名字段构造的结构以及各快捷方法，每个都与逐字段编写的同一请求比较，以及快捷方法基于 TLS 的一次往返。内存泄漏会使其失败（在 sanitizer 能够发现它的 Linux 上），在服务器上留下对象也会。"
 
 #: docs/c-abi.md
-msgid "Every ```` ```c ```` block of this guide, of `docs/c/` and of the READMEs of the crate, its examples and `verifications/c` compiles against the header with every warning an error."
-msgstr "本指南、`docs/c/` 以及该 crate、其示例和 `verifications/c` 的 README 中的每个 ```` ```c ```` 块，都针对头文件编译，并把每个警告当作错误。"
+msgid "Every ```` ```c ```` block of this guide, of `docs/c/` and of the READMEs of the crate, its examples and `verifications/runners/c` compiles against the header with every warning an error."
+msgstr "本指南、`docs/c/` 以及该 crate、其示例和 `verifications/runners/c` 的 README 中的每个 ```` ```c ```` 块，都针对头文件编译，并把每个警告当作错误。"
 
 #: docs/c-abi.md
 msgid "A block after `<!-- c-example: path -->` is that file, or with `#name` the part of it between `/* [name] */` and `/* [/name] */`, to the letter. The files are the examples and `tests/c/guide.c`."
@@ -482,8 +482,8 @@ msgid "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi` writes the programs and 
 msgstr "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi` 会把各程序及其输出写入文档，而不是在两者不同时失败。"
 
 #: docs/c-abi.md
-msgid "CI also builds the examples with `make` and CMake on Linux, macOS and Windows, installs the library and builds a program with pkg-config, and builds the library and a program without the asynchronous pool and the probe ([`ci.yml`](1)). Against a real server, the examples and [`verifications/c`](2) do what their Rust counterparts do ([interop.md](3))."
-msgstr "CI 还在 Linux、macOS 和 Windows 上用 `make` 和 CMake 构建各示例，安装库并用 pkg-config 构建一个程序，以及在没有异步连接池和探测工具的情况下构建库和一个程序（[`ci.yml`](1)）。针对真实的服务器，各示例和 [`verifications/c`](2) 所做的与其 Rust 对应内容相同（[interop.md](3)）。"
+msgid "CI also builds the examples with `make` and CMake on Linux, macOS and Windows, installs the library and builds a program with pkg-config, and builds the library and a program without the asynchronous pool and the probe ([`ci.yml`](1)). Against a real server, the examples and [`verifications/runners/c`](2) do what their Rust counterparts do ([interop.md](3))."
+msgstr "CI 还在 Linux、macOS 和 Windows 上用 `make` 和 CMake 构建各示例，安装库并用 pkg-config 构建一个程序，以及在没有异步连接池和探测工具的情况下构建库和一个程序（[`ci.yml`](1)）。针对真实的服务器，各示例和 [`verifications/runners/c`](2) 所做的与其 Rust 对应内容相同（[interop.md](3)）。"
 
 #: docs/c-abi.md
 msgid "A program that wants to be able to change library keeps KMIPKit behind a few functions of its own (`encrypt`, `decrypt`, `new_key`...): nothing in the header works against that. The identifiers are text, keys and data come out as bytes, and there is no global state to unwind. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -8942,8 +8942,8 @@ msgid "**The test server.** `crates/kmipkit-test-server` is the fake server of t
 msgstr "**测试服务器。** `crates/kmipkit-test-server` 是程序形式的 Rust 测试的模拟服务器（[手边没有 KMIP 服务器](1)）。它会输出其各端口，并在其标准输入每收到一行时说明它持有多少个对象，因此测试可以检查是否没有留下任何对象。"
 
 #: docs/c/bindings.md
-msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/c`](1) is the one in C)."
-msgstr "**验证用例集。** 每个绑定在 `verifications/<language>` 中都有对服务器的验证，其检查与 Rust 的相同：它针对某台服务器的报告，数字必须与 Rust 针对同一台服务器的报告相同（[`verifications/c`](1) 是 C 的）。"
+msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/runners/c`](1) is the one in C)."
+msgstr "**验证用例集。** 每个绑定在 `verifications/<language>` 中都有对服务器的验证，其检查与 Rust 的相同：它针对某台服务器的报告，数字必须与 Rust 针对同一台服务器的报告相同（[`verifications/runners/c`](1) 是 C 的）。"
 
 #: docs/c/bindings.md
 msgid "**The documentation.** A binding checks the code of its guide: `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++, `docs_test.go` in Go, the docs test of Python, `docs.test.ts` in Node.js ([testing.md](1))."
