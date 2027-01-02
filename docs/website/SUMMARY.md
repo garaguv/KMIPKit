@@ -10,10 +10,10 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [KMIP]()
   - [KMIP Overview](../kmip.md)
   - [KMIP Glossary](../glossary.md)
-- [KMIPKit](../../README.md)
-- [Platforms and requirements](../platforms.md)
-- [Release notes (2.0.x)](../release-notes/README.md)
-  - [2.0.0](../release-notes/2.0.0.md)
+- [KMIPKit 2.0.0](../../README.md)
+  - [Platforms and requirements](../platforms.md)
+  - [Release Notes](../release-notes/README.md)
+    - [2.0.0](../release-notes/2.0.0.md)
 
 # Programming with it
 

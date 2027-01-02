@@ -1,4 +1,4 @@
-# Release notes (2.0.x)
+# Release Notes
 
 This section covers every release in the **KMIPKit 2.0** documentation line (`v2.0`).
 
