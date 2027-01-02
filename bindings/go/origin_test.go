@@ -72,9 +72,10 @@ func TestTheServersErrorsAndTheLibrarys(t *testing.T) {
 
 // lineHandler keeps the lines it is given.
 type lineHandler struct {
-	mu    sync.Mutex
-	level slog.Level
-	lines []slog.Record
+	mu        sync.Mutex
+	level     slog.Level
+	lines     []slog.Record
+	debugSeen chan<- struct{}
 }
 
 func (h *lineHandler) Enabled(_ context.Context, level slog.Level) bool { return level >= h.level }
@@ -84,6 +85,12 @@ func (h *lineHandler) Handle(_ context.Context, record slog.Record) error {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.lines = append(h.lines, record)
+	if record.Level == slog.LevelDebug {
+		select {
+		case h.debugSeen <- struct{}{}:
+		default:
+		}
+	}
 	return nil
 }
 
@@ -321,13 +328,26 @@ func TestALineInFlightIsNotForAnotherLogger(t *testing.T) {
 	defer slog.SetDefault(previous)
 	slog.SetDefault(slog.New(others))
 
-	stop := make(chan struct{})
+	ctx, cancel := context.WithCancel(context.Background())
 	var all sync.WaitGroup
+	defer all.Wait()
+	defer cancel()
+
+	debugSeen := make(chan struct{}, 1)
+	detailed := &lineHandler{level: kmipkit.LevelTrace, debugSeen: debugSeen}
+	brief := &lineHandler{level: kmipkit.LevelTrace}
+	kmipkit.EnableLogging(kmipkit.LevelTrace, slog.New(detailed))
 	for range 4 {
 		all.Add(1)
-		go func() { defer all.Done(); connecting(stop) }()
+		go func() { defer all.Done(); connecting(ctx.Done()) }()
 	}
-	detailed, brief := &lineHandler{level: kmipkit.LevelTrace}, &lineHandler{level: kmipkit.LevelTrace}
+	// Wait for one of the workers to log before switching loggers. On a
+	// loaded runner the whole switching loop can finish before a worker logs.
+	select {
+	case <-debugSeen:
+	case <-time.After(10 * time.Second):
+		t.Fatal("none of the connections logged at debug level")
+	}
 	for range 100 {
 		kmipkit.EnableLogging(kmipkit.LevelTrace, slog.New(detailed))
 		time.Sleep(time.Millisecond)
@@ -335,7 +355,7 @@ func TestALineInFlightIsNotForAnotherLogger(t *testing.T) {
 		time.Sleep(time.Millisecond)
 		kmipkit.DisableLogging()
 	}
-	close(stop)
+	cancel()
 	all.Wait()
 	levels, text := others.take()
 	expect(t, len(levels) == 0, "lines for the default logger: "+text)
