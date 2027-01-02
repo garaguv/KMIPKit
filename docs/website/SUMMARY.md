@@ -1033,6 +1033,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [The OASIS case player](../oasis-player.md)
 - [The KMIP client profiles](../client-profiles.md)
 - [Verifying a server](../../verifications/README.md)
+  - [KMIP capability template](../../verifications/catalog/capabilities.md)
   - [Rust](../../verifications/runners/rust/README.md)
   - [Trying your KMS with KMIPKit](../verifying-your-server.md)
   - [Cases of your own, without code](../vendor-cases.md)

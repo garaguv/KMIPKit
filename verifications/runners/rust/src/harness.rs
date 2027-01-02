@@ -3,8 +3,9 @@
 
 use std::cell::RefCell;
 use std::fmt;
+use std::sync::{Arc, Mutex};
 
-use kmipkit::client::{Call, CallOptions, ClientBuilder, Connection};
+use kmipkit::client::{Call, CallOptions, ClientBuilder, Connection, Event};
 use kmipkit::client::{EnumerationNames, ExtensionNames, MaskNames, UnreadableAttributes};
 use kmipkit::protocol::attributes::{Attribute, RevocationReason};
 use kmipkit::protocol::credential::Credential;
@@ -16,6 +17,7 @@ use kmipkit::transport::tls::{TlsConfig, TlsVersion};
 use kmipkit::ttlv::Ttlv;
 use kmipkit::{Client, Error, ErrorKind, Version};
 
+use crate::capabilities::Plan;
 use crate::catalogue::{SUITES, table};
 use crate::options::{self, asks_in, option};
 
@@ -507,9 +509,31 @@ pub struct Record {
     pub outcome: Outcome,
     /// Facts worth showing next to the outcome.
     pub notes: Vec<String>,
+    /// Readable messages in order, labeled by attempt and cleanup.
+    pub exchanges: Vec<Exchange>,
     /// What `recorded.rs` compares with what the comment of the check says.
     #[cfg(test)]
     pub seen: crate::recorded::Seen,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum Phase {
+    Standard,
+    StandardCleanup,
+    Flexible,
+    FlexibleCleanup,
+}
+
+#[derive(Debug, Clone)]
+pub struct Exchange {
+    pub phase: Phase,
+    pub message: String,
+    pub response: bool,
+}
+
+struct Trace {
+    phase: Phase,
+    exchanges: Vec<Exchange>,
 }
 
 fn reason_name(reason: Option<protocol::Enumerated<ResultReason>>) -> String {
@@ -576,6 +600,8 @@ fn classify(step: &str, error: Error, encoding: bool) -> Outcome {
 /// A connection in one configuration, and what the checks did with it.
 pub struct Session {
     pub config: Config,
+    pub plan: Option<Arc<Plan>>,
+    trace: Option<Arc<Mutex<Trace>>>,
     /// How the library behaves in the attempt that is running.
     way: Way,
     client: Option<Client>,
@@ -600,6 +626,8 @@ impl Session {
     pub fn new(config: Config) -> Session {
         Session {
             config,
+            plan: None,
+            trace: None,
             way: Way::Standard,
             client: None,
             reach: Reach::default(),
@@ -630,7 +658,7 @@ impl Session {
 
     /// Another connection, that no check inherits.
     pub fn another_client(&self, way: Way) -> Result<Client, Error> {
-        self.config.connect(way, &Reach::default())
+        self.traced_builder(way, &Reach::default()).connect()
     }
 
     /// How this check connects, for one that wants a pool or says more of the
@@ -641,8 +669,41 @@ impl Session {
 
     /// The same, reaching the server as `reach` says.
     pub fn builder_to(&self, reach: &Reach) -> ClientBuilder {
-        let transport = self.config.transport;
-        transport.builder(Some(self.config.version), self.way, reach)
+        self.traced_builder(self.way, reach)
+    }
+
+    fn traced_builder(&self, way: Way, reach: &Reach) -> ClientBuilder {
+        let builder = self
+            .config
+            .transport
+            .builder(Some(self.config.version), way, reach);
+        let Some(trace) = self.trace.clone() else {
+            return builder;
+        };
+        builder.trace(Self::recorder(trace))
+    }
+
+    fn recorder(trace: Arc<Mutex<Trace>>) -> impl Fn(&Event) + Send + Sync + 'static {
+        move |event| {
+            let (message, response) = match event {
+                Event::Request { message } => (message, false),
+                Event::Response { message, .. } => (message, true),
+                _ => return,
+            };
+            let mut trace = trace.lock().expect("trace lock");
+            let phase = trace.phase;
+            trace.exchanges.push(Exchange {
+                phase,
+                response,
+                message: message.clone(),
+            });
+        }
+    }
+
+    fn phase(&self, phase: Phase) {
+        if let Some(trace) = &self.trace {
+            trace.lock().expect("trace lock").phase = phase;
+        }
     }
 
     /// The client, connecting first if there is no connection.
@@ -656,8 +717,8 @@ impl Session {
                 "connect as the check asks"
             };
             let client = self
-                .config
-                .connect(self.way, &self.reach)
+                .traced_builder(self.way, &self.reach)
+                .connect()
                 .map_err(|error| {
                     Fail(Outcome::Transport {
                         step: step.into(),
@@ -847,7 +908,11 @@ impl Session {
         needs: &[&str],
         body: impl Fn(&mut Session) -> Checked,
     ) {
-        self.ran = options::asks(area, row);
+        self.ran = options::asks(area, row)
+            && self
+                .plan
+                .as_ref()
+                .is_none_or(|plan| plan.selects(area, row, variant, self.config));
         if !self.ran {
             return;
         }
@@ -856,6 +921,16 @@ impl Session {
             return;
         }
         self.notes.clear();
+        if self.plan.is_some() {
+            let trace = Arc::new(Mutex::new(Trace {
+                phase: Phase::Standard,
+                exchanges: Vec::new(),
+            }));
+            if let Some(client) = &mut self.client {
+                client.set_trace(Self::recorder(trace.clone()));
+            }
+            self.trace = Some(trace);
+        }
         let left = self.left_behind.len();
         #[cfg(test)]
         let begun = crate::recorded::begin();
@@ -871,10 +946,12 @@ impl Session {
         // Nor what was left other than it was: a second time would take it for
         // what there was.
         if !outcome.is_pass() && outcome.counts() && self.left_behind.len() == left {
+            self.phase(Phase::StandardCleanup);
             self.clean_up();
             self.notes.clear();
             self.way = Way::Flexible;
             self.client = None;
+            self.phase(Phase::Flexible);
             let flexible = body(self);
             self.reach_as_the_run();
             match flexible {
@@ -886,12 +963,23 @@ impl Session {
                     outcome = flexible;
                 }
             }
+            self.phase(Phase::FlexibleCleanup);
             self.clean_up();
             self.way = Way::Standard;
             self.client = None;
         }
         if option("verbose").is_some() || !outcome.is_pass() {
             println!("[{}] {row} / {variant}: {outcome}", self.config.label());
+        }
+        self.phase(Phase::StandardCleanup);
+        self.clean_up();
+        let exchanges = self.trace.take().map_or_else(Vec::new, |trace| {
+            std::mem::take(&mut trace.lock().expect("trace lock").exchanges)
+        });
+        if self.plan.is_some()
+            && let Some(client) = &mut self.client
+        {
+            client.clear_trace();
         }
         self.records.push(Record {
             area,
@@ -901,10 +989,10 @@ impl Session {
             config: self.config,
             outcome,
             notes: std::mem::take(&mut self.notes),
+            exchanges,
             #[cfg(test)]
             seen,
         });
-        self.clean_up();
     }
 
     /// A check that is tried one way only: no option of the library changes what
@@ -941,7 +1029,11 @@ impl Session {
         sent: &str,
         why: impl Into<String>,
     ) {
-        self.ran = options::asks(area, row);
+        self.ran = options::asks(area, row)
+            && self
+                .plan
+                .as_ref()
+                .is_none_or(|plan| plan.selects(area, row, variant, self.config));
         if !self.ran {
             return;
         }
@@ -955,6 +1047,7 @@ impl Session {
             config: self.config,
             outcome,
             notes: Vec::new(),
+            exchanges: Vec::new(),
             #[cfg(test)]
             seen: crate::recorded::Seen::nothing(),
         });

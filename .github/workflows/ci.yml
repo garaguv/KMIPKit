@@ -183,6 +183,7 @@ jobs:
           cargo build --locked -p kmipkit-verify -p kmipkit-test-server -p kmipkit-cli -p kmipkit-probe \
             -p kmipkit-pkcs11
           verifications/tests/check-options.sh target/debug/kmipkit-verify
+          verifications/tests/check-capabilities.sh target/debug/kmipkit-test-server target/debug/kmipkit-verify
           verifications/tests/check-settings.sh target/debug/kmipkit-test-server target/debug/kmipkit-verify
           SUITES=agility,data,signing,transfer,client,vendor,security,tools \
             verifications/tests/check-suites.sh target/debug/kmipkit-test-server target/debug/kmipkit-verify

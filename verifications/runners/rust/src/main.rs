@@ -38,9 +38,10 @@
 //! reached, an option is wrong), left objects on the server, or the
 //! constraints or the defaults of the server are not those of before.
 
+mod capabilities;
 mod catalogue;
 mod checks;
-#[cfg(test)]
+#[cfg_attr(not(test), allow(dead_code))]
 mod checks_file;
 mod claims;
 mod harness;
@@ -202,6 +203,22 @@ fn run() -> Result<bool, String> {
         print!("{}", options::suites_text());
         return Ok(true);
     }
+    if option("template").is_some() {
+        options::vendor()?;
+        let vendor = catalogue::TABLES
+            .iter()
+            .find(|table| options::vendor_is(table.part));
+        print!("{}", capabilities::template(vendor.map(|table| table.part)));
+        return Ok(true);
+    }
+    let plan = capabilities::Plan::from_options()?;
+    if option("validate").is_some() {
+        println!(
+            "{}",
+            plan.as_ref().expect("validation plan").validation_summary()
+        );
+        return Ok(true);
+    }
     if option("host").is_none() {
         return Err("--host is required (--help lists the options)".into());
     }
@@ -215,13 +232,50 @@ fn run() -> Result<bool, String> {
         }
         None => None,
     };
-    let transports = Transport::selected()?;
-    let asked = asked_versions()?;
+    let transports = match plan.as_ref().and_then(|plan| plan.active_transports()) {
+        Some(transports) if option("transports").is_none() => transports,
+        _ => Transport::selected()?,
+    };
+    let asked = asked_versions()?.or_else(|| plan.as_ref().and_then(|plan| plan.active_versions()));
+    if transports.is_empty() || asked.as_ref().is_some_and(Vec::is_empty) {
+        return Err("the declaration selects no protocol version or transport".into());
+    }
 
     let first = asked
         .as_ref()
         .and_then(|versions| versions.first().copied());
-    let server = identify(transports[0], first)?;
+    let mut discovery_errors = Vec::new();
+    let mut connections = std::collections::BTreeMap::new();
+    let server = if let Some(plan) = &plan {
+        let discovery = plan.configurations(Config::all(
+            asked.as_deref().unwrap_or(Version::ALL),
+            &transports,
+        ));
+        let mut server = None;
+        for config in discovery {
+            match identify(config.transport, asked.as_ref().map(|_| config.version)) {
+                Ok(found) => {
+                    connections.insert(config, true);
+                    if server.is_none() {
+                        server = Some(found);
+                    }
+                    if asked.is_none() {
+                        break;
+                    }
+                }
+                Err(error) => {
+                    connections.insert(config, false);
+                    discovery_errors.push(format!("{}: {error}", config.label()));
+                }
+            }
+        }
+        if asked.is_none() && server.is_none() {
+            return Err(discovery_errors.join("\n"));
+        }
+        server.unwrap_or_default()
+    } else {
+        identify(transports[0], first)?
+    };
     println!("server: {} {}", server.name, server.version);
     let versions = match asked {
         Some(versions) => versions,
@@ -243,6 +297,13 @@ fn run() -> Result<bool, String> {
         }
     };
     let configs = Config::all(&versions, &transports);
+    let configs = match &plan {
+        Some(plan) => plan.configurations(configs),
+        None => configs,
+    };
+    if configs.is_empty() {
+        return Err("no version and transport combination is selected".into());
+    }
 
     // Before anything else is asked, whatever the suites.
     let had = settings::Settings::look(&configs);
@@ -259,6 +320,7 @@ fn run() -> Result<bool, String> {
     for config in &configs {
         println!("--- KMIP {} ---", config.label());
         let mut session = Session::new(*config);
+        session.plan.clone_from(&plan);
         checks::operations::run(&mut session);
         checks::messages::run(&mut session);
         checks::connection::run(&mut session);
@@ -308,7 +370,7 @@ fn run() -> Result<bool, String> {
     }
 
     let command = command();
-    let document = report::render(&report::Run {
+    let run = report::Run {
         records: &records,
         configs: &configs,
         server: &server,
@@ -319,7 +381,11 @@ fn run() -> Result<bool, String> {
         vendor: vendor.map(|vendor| vendor.product),
         profile,
         command: &command,
-    });
+    };
+    let document = match &plan {
+        Some(plan) => capabilities::render(plan, &run, &discovery_errors, &connections),
+        None => report::render(&run),
+    };
     if option("only").is_some() {
         println!("partial run (--only): the report is not written");
     } else {
@@ -331,7 +397,11 @@ fn run() -> Result<bool, String> {
         println!("report written to {}", path.display());
     }
 
-    let mut done = kept;
+    let mut done = kept && connections.values().all(|ok| *ok);
+    if plan.is_some() && records.is_empty() {
+        eprintln!("no check matched the selection");
+        done = false;
+    }
     if !left_behind.is_empty() {
         eprintln!("objects left on the server: {left_behind:?}");
         done = false;
